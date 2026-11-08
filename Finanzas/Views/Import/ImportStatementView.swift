@@ -6,7 +6,6 @@ import UniformTypeIdentifiers
 struct ImportStatementView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppLockController.self) private var lock: AppLockController?
     @State private var model = ImportViewModel()
     @State private var showImporter = false
     @State private var isTargeted = false
@@ -27,21 +26,7 @@ struct ImportStatementView: View {
         }
         .sheetFrame(width: 860, height: 700)
         .background(AppTheme.background)
-        .touchBar {
-            Button(model.step == .result ? loc("Done") : loc("Cancel")) {
-                guard lock?.isLocked != true else { return }
-                dismiss()
-            }
-            .disabled(lock?.isLocked == true)
-            if model.step == .pickFile {
-                Button(loc("Choose file…")) {
-                    guard lock?.isLocked != true else { return }
-                    showImporter = true
-                }
-                .disabled(lock?.isLocked == true)
-                .touchBarItemPrincipal()
-            }
-        }
+        .workflowTouchBar(id: "import", items: importTouchBarItems, principal: "importAction")
         #if DEBUG
         // Lets a debug run open the wizard on a file without the system picker: `-importDemoFile <path>`.
         .task {
@@ -56,6 +41,37 @@ struct ImportStatementView: View {
             case .failure(let error): model.errorMessage = error.localizedDescription
             }
         }
+    }
+
+    private var importTouchBarItems: [TouchBarItem] {
+        var items: [TouchBarItem] = [
+            .button(TouchBarButton(id: "cancelImport", title: model.step == .result ? loc("Done") : loc("Cancel"),
+                                  action: { dismiss() }))
+        ]
+        switch model.step {
+        case .pickFile:
+            items.append(.button(TouchBarButton(id: "importAction", title: loc("Choose file…"), symbol: "folder",
+                                               prominent: true, action: { showImporter = true })))
+        case .mapping:
+            items.append(.button(TouchBarButton(id: "importAction", title: loc("Continue"), symbol: "arrow.right",
+                enabled: model.mapping.isUsable && model.mapping.descriptionColumn != nil, prominent: true,
+                action: { model.confirmMapping() })))
+        case .preview:
+            items.append(.button(TouchBarButton(id: "review", title: loc("Review"), symbol: "checklist",
+                enabled: !model.reviewQueue.isEmpty, action: { model.step = .review })))
+            items.append(.button(TouchBarButton(id: "importAction", title: loc("Import %d movements", model.summary.selected),
+                symbol: "square.and.arrow.down", enabled: model.summary.selected > 0 && model.pendingRateCount == 0,
+                prominent: true, action: { model.commit(context: context) })))
+        case .review:
+            items.append(.button(TouchBarButton(id: "importAction", title: loc("Back to preview"), symbol: "arrow.left",
+                                               action: { model.step = .preview })))
+        case .investmentPreview:
+            let selected = model.investmentPreview?.activities.contains { $0.shouldImport && !$0.isDuplicate } == true
+            items.append(.button(TouchBarButton(id: "importAction", title: loc("Import"), symbol: "square.and.arrow.down",
+                enabled: selected, prominent: true, action: { model.commit(context: context) })))
+        case .chooseSheet, .loading, .result: break
+        }
+        return items
     }
 
     private var toolbar: some View {

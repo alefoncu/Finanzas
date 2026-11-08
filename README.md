@@ -61,8 +61,17 @@ system file picker, and `-demoDraftCurrency USD` to open the new-movement form i
 * Summary: this month so far against the same stretch of the previous month; budgets can carry unspent money over and warn at 80 %.
 * Also: savings goals, subscriptions view, local notifications (no amounts), advanced categorisation rules, tags and split movements,
   foreign-currency movements with manual rates, PDF reports, welcome guide.
-* **Touch Bar** on supported Macs: section navigation, add movement, search, import and PDF report. Entry/edit sheets expose
-  Cancel and Save (with the same validation as their onscreen buttons); import offers a file picker. While locked, only Unlock is available.
+* **Touch Bar** on supported Macs uses native AppKit controls. Tap or hold the section icon to navigate. Movements expose month navigation
+  (tap the month to return to the current one), type filters and selection; fixed expenses, loans, investments and planning have their own controls.
+  Entry/edit sheets expose native Cancel/Save actions with validation; movement forms also offer income/expense and a scrollable category picker.
+  Import follows the wizard's current step, and PDF export has period controls. **View → Customize Touch Bar** can add/reorder search, import,
+  report and lock actions. Typing suggestions retain their system slot. While locked, only Unlock is available; each window owns its own bar.
+
+Native Touch Bar checks (synthetic AppKit controls; no hardware or personal data required):
+
+```bash
+./scripts/test-touchbar.sh
+```
 
 ## Planning
 

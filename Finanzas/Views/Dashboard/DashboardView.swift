@@ -61,6 +61,12 @@ struct DashboardView: View {
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
             .screenBackground()
+            .financeTouchBar(context: "dashboard", items: [
+                .button(TouchBarButton(id: "notices", title: loc("Notices"),
+                    symbol: noticeCount > 0 ? "bell.badge" : "bell", action: { router.showDashboardNotices = true })),
+                .button(TouchBarButton(id: "importStatement", title: loc("Import statement"), symbol: "square.and.arrow.down",
+                    action: { router.showImport = true }))
+            ])
             .navigationTitle(DateFormat.monthYear(now))
             .sheet(isPresented: Binding(get: { router.showDashboardNotices }, set: { router.showDashboardNotices = $0 }), onDismiss: {
                 // Closing with Escape postpones interruptions too; the bell stays available.
@@ -214,25 +220,29 @@ struct DashboardView: View {
                 Button(loc("Remind me tomorrow")) { router.showDashboardNotices = false }
                     .buttonStyle(SecondaryButtonStyle())
                 Spacer()
-                Button(loc("Mark as reviewed")) {
-                    var keys = reviewedKeys
-                    keys.formUnion(snapshot.insights.map { DashboardNoticePolicy.key($0, month: now) })
-                    keys.insert(backupKey)
-                    // Bound persisted history while retaining the current month's decisions.
-                    let prefix = "\(Calendar.current.component(.year, from: now))-\(Calendar.current.component(.month, from: now)):"
-                    keys = Set(keys.filter { $0.hasPrefix(prefix) || $0 == backupKey })
-                    if let data = try? JSONEncoder().encode(Array(keys)), let value = String(data: data, encoding: .utf8) {
-                        reviewedNotices = value
-                    }
-                    router.showDashboardNotices = false
-                }
+                Button(loc("Mark as reviewed"), action: markNoticesReviewed)
                 .buttonStyle(CompactPrimaryButtonStyle())
                 .keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)
         .sheetFrame(width: 620, height: 540)
+        .sheetActionsTouchBar(cancelTitle: loc("Remind me tomorrow"), confirmTitle: loc("Mark as reviewed"),
+                              onCancel: { router.showDashboardNotices = false }, onConfirm: markNoticesReviewed)
         .screenBackground()
+    }
+
+    private func markNoticesReviewed() {
+        var keys = reviewedKeys
+        keys.formUnion(snapshot.insights.map { DashboardNoticePolicy.key($0, month: now) })
+        keys.insert(backupKey)
+        // Bound persisted history while retaining the current month's decisions.
+        let prefix = "\(Calendar.current.component(.year, from: now))-\(Calendar.current.component(.month, from: now)):"
+        keys = Set(keys.filter { $0.hasPrefix(prefix) || $0 == backupKey })
+        if let data = try? JSONEncoder().encode(Array(keys)), let value = String(data: data, encoding: .utf8) {
+            reviewedNotices = value
+        }
+        router.showDashboardNotices = false
     }
 
     private func needsBackup() -> Bool {

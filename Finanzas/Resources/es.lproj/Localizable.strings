@@ -1596,3 +1596,10 @@
 /* Touch Bar */
 "Go to section" = "Ir a sección";
 "Choose file…" = "Elegir archivo…";
+
+/* Native Touch Bar */
+"Active" = "Activas";
+"Closed" = "Cerradas";
+"Update prices" = "Actualizar precios";
+"Previous year" = "Año anterior";
+"Next year" = "Año siguiente";

@@ -77,7 +77,16 @@ struct ReportExportView: View {
         .sheetFrame(width: 460, height: 500)
         .sheetActionsTouchBar(cancelTitle: loc("Close"), confirmTitle: loc("Export PDF…"),
                               isDisabled: report.movementCount == 0,
-                              onCancel: { dismiss() }, onConfirm: { export(report) })
+                              items: [
+                                .segments(TouchBarSegments(id: "reportKind", label: loc("PDF report"),
+                                    options: [loc("Month"), loc("Year")].map { TouchBarSegment(title: $0) },
+                                    selected: kind == .month ? 0 : 1, select: { kind = $0 == 0 ? .month : .year })),
+                                touchBarPeriod(title: period.title, label: kind == .month ? loc("Month") : loc("Year"),
+                                    previousTitle: kind == .month ? loc("Previous month") : loc("Previous year"),
+                                    nextTitle: kind == .month ? loc("Next month") : loc("Next year"), previous: { shift(-1) },
+                                    current: { month = Calendar.current.startOfMonth(for: Date()); year = Calendar.current.component(.year, from: Date()) },
+                                    next: { shift(1) })
+                              ], onCancel: { dismiss() }, onConfirm: { export(report) })
         .background(AppTheme.background)
         .fileExporter(isPresented: $showExporter, document: document, contentType: .pdf, defaultFilename: "Finanzas-\(period.fileStem)") { result in
             switch result {

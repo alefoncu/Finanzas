@@ -53,6 +53,8 @@ struct TransactionsView: View {
             }
             .onGeometryChange(for: Bool.self) { $0.size.height < 680 } action: { compact = $0 }
             .screenBackground()
+            .financeTouchBar(context: "transactions", items: touchBarItems, principal: "period",
+                             isPresented: confirmBulkDelete || showNewTag || pendingDelete != nil)
             .navigationTitle(loc("Transactions"))
             .navigationDestination(for: FinanceTransaction.self) { TransactionDetailView(transaction: $0) }
             .searchable(text: $filter.search, prompt: loc("Search transactions"))
@@ -98,6 +100,23 @@ struct TransactionsView: View {
                 Button(loc("Cancel"), role: .cancel) { newTagText = "" }
             } message: { Text(loc("It is added to every selected movement.")) }
         }
+    }
+
+    private var touchBarItems: [TouchBarItem] {
+        let kinds: [TransactionKind] = [.all, .income, .expense, .transfer]
+        return [
+            touchBarPeriod(title: DateFormat.monthYear(filter.month), enabled: !filter.isSearching,
+                           previous: { shiftMonth(-1) }, current: { filter.month = Date() }, next: { shiftMonth(1) }),
+            .popover(id: "filter", title: "", symbol: "line.3.horizontal.decrease", label: loc("Type"), items: [
+                .segments(TouchBarSegments(id: "kind", label: loc("Type"), options:
+                    [loc("All"), loc("Income"), loc("Expenses"), loc("Transfers")].map { TouchBarSegment(title: $0) },
+                    selected: kinds.firstIndex(of: filter.kind) ?? 0, select: { filter.kind = kinds[$0] })),
+                .button(TouchBarButton(id: "clearFilters", title: loc("Clear filters"), enabled: hasFilters, action: clearFilters))
+            ]),
+            .button(TouchBarButton(id: "selection", title: selecting ? loc("Done") : "", symbol: "checkmark.circle",
+                                  label: selecting ? loc("Finish selecting") : loc("Select"),
+                                  enabled: !transactions.isEmpty, action: toggleSelecting))
+        ]
     }
 
     private var hasFilters: Bool {

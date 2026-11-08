@@ -64,6 +64,12 @@ struct LoansView: View {
                 }
             }
             .screenBackground()
+            .financeTouchBar(context: "loans", items: [
+                .segments(TouchBarSegments(id: "loanFilter", label: loc("Loans and credit cards"),
+                    options: [loc("All loans"), loc("Loans"), loc("Revolving")].map { TouchBarSegment(title: $0) },
+                    selected: filter, select: { filter = $0 }))
+            ], primary: TouchBarButton(id: "newLoan", title: loc("Add loan"), symbol: "plus", prominent: true,
+                                       action: { showAdd = true }), isPresented: showAdd)
             .navigationTitle(loc("Loans and credit cards"))
             .navigationDestination(for: FinanceTransaction.self) { TransactionDetailView(transaction: $0) }
             .navigationDestination(for: Loan.self) { LoanDetailView(loan: $0) }

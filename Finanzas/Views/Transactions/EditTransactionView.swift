@@ -26,7 +26,7 @@ struct EditTransactionView: View {
         }
         .sheetFrame(width: 520, height: 700)
         .sheetActionsTouchBar(confirmTitle: loc("Save changes"), isDisabled: !draft.isValid,
-                              onCancel: { dismiss() }, onConfirm: save)
+                              items: transactionTouchBarItems(draft: $draft), onCancel: { dismiss() }, onConfirm: save)
         .background(AppTheme.background)
         
     }

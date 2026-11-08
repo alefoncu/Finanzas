@@ -47,6 +47,15 @@ struct InvestmentDetailView: View {
         }
         .onAppear { marketSymbol = UserDefaults.standard.string(forKey: DailyMarketPrices.symbolKey(position.id)) ?? "" }
         .screenBackground()
+        .financeTouchBar(context: "investmentDetail", items: [
+            .button(TouchBarButton(id: "back", title: "", symbol: "chevron.backward", label: loc("Back"), action: { dismiss() })),
+            .button(TouchBarButton(id: "holdings", title: "", symbol: "checkmark.seal", label: loc("Confirm holdings"),
+                                  action: { showHoldings = true })),
+            .button(TouchBarButton(id: "price", title: loc("Update price"), symbol: "chart.line.uptrend.xyaxis",
+                                  action: { showPrice = true }))
+        ], primary: TouchBarButton(id: "activity", title: loc("Add activity"), symbol: "plus", prominent: true,
+                                   action: { showActivity = true }),
+                         isPresented: showPrice || showHoldings || showActivity || confirmDelete)
         .navigationTitle(position.name)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
