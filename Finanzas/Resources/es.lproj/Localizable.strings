@@ -1,0 +1,1598 @@
+/* Spanish (es) — keys are the English source strings. */
+"%@ / month" = "%@ / mes";
+"%@ appears to be a monthly payment of about %@." = "%@ parece un pago mensual de unos %@.";
+"%@ left" = "Quedan %@";
+"%@ moved between your own accounts this month (not counted as income or expenses)" = "%@ movidos entre tus cuentas este mes (no cuentan como ingresos ni gastos)";
+"%@ over" = "%@ de más";
+"%@ repaid" = "%@ amortizado";
+"%@ spending is currently %@ of your monthly budget." = "El gasto en %@ ya es el %@ de tu presupuesto mensual.";
+"%d already exist" = "%d ya existen";
+"%d categorized automatically" = "%d categorizados automáticamente";
+"%d duplicates ignored" = "%d duplicados ignorados";
+"%d left to review" = "Quedan %d por revisar";
+"%d manually reviewed" = "%d revisados manualmente";
+"%d movements detected" = "%d movimientos detectados";
+"%d movements imported" = "%d movimientos importados";
+"%d need review" = "%d requieren revisión";
+"%d new categorization rules saved" = "%d nuevas reglas de categorización guardadas";
+"%d rows skipped (not movements or unreadable)" = "%d filas omitidas (no son movimientos o no se pudieron leer)";
+"%d transfers between your accounts (not counted as income or expenses)" = "%d traspasos entre tus cuentas (no cuentan como ingresos ni gastos)";
+"%d transfers between your accounts: not counted as income or expenses" = "%d traspasos entre tus cuentas: no cuentan como ingresos ni gastos";
+"A mathematical simulation, not financial advice." = "Una simulación matemática, no un consejo financiero.";
+"ALL" = "TODO";
+"About" = "Acerca de";
+"Account" = "Cuenta";
+"Activity" = "Actividad";
+"Add" = "Añadir";
+"Add a movement by hand or import your bank statement." = "Añade un movimiento a mano o importa tu extracto bancario.";
+"Add activity" = "Añadir actividad";
+"Add budget" = "Añadir presupuesto";
+"Add investment" = "Añadir inversión";
+"Add loan" = "Añadir préstamo";
+"Add transaction" = "Añadir movimiento";
+"Add your first transaction or import a bank statement to see your month at a glance." = "Añade tu primer movimiento o importa un extracto para ver tu mes de un vistazo.";
+"All" = "Todas";
+"All budgets" = "Todos los presupuestos";
+"All categories" = "Todas las categorías";
+"All local data was deleted." = "Se han borrado todos los datos locales.";
+"All sources" = "Todos los orígenes";
+"Already imported" = "Ya importado";
+"Also record as an expense" = "Registrar también como gasto";
+"Always categorize similar movements this way" = "Categorizar siempre así los movimientos similares";
+"Always classify similar movements this way" = "Clasificar siempre así los movimientos similares";
+"Amount" = "Importe";
+"An estimate based on your recorded data, not a guarantee." = "Una estimación basada en tus datos, no una garantía.";
+"Analyzing file…" = "Analizando archivo…";
+"Annual interest rate (%)" = "Interés anual (%)";
+"App language" = "Idioma de la app";
+"Appearance" = "Apariencia";
+"Asset" = "Activo";
+"Assets" = "Activos";
+"At your current pace you may finish the month with approximately %@ available." = "A tu ritmo actual podrías terminar el mes con aproximadamente %@ disponibles.";
+"At your current pace, you could end the month approximately %@ short." = "A tu ritmo actual podrías terminar el mes con unos %@ de déficit.";
+"At your current pace, you would end the month with approximately %@." = "A tu ritmo actual, terminarías el mes con aproximadamente %@.";
+"Available this month" = "Disponible este mes";
+"Average purchase price" = "Precio medio de compra";
+"Back to preview" = "Volver a la vista previa";
+"Balance" = "Saldo";
+"Bank" = "Banco";
+"Bank import" = "Importación bancaria";
+"Banks" = "Bancos";
+"Between my accounts" = "Entre mis cuentas";
+"Between my own accounts" = "Entre mis propias cuentas";
+"Budgets" = "Presupuestos";
+"Budgets by category" = "Presupuestos por categoría";
+"Buy" = "Compra";
+"By asset" = "Por activo";
+"By type" = "Por tipo";
+"Cancel" = "Cancelar";
+"Cash" = "Efectivo";
+"Cash you already had before your first recorded movement. Used for net worth." = "Dinero que ya tenías antes de tu primer movimiento registrado. Se usa para el patrimonio neto.";
+"Categorization" = "Categorización";
+"Categorization rules" = "Reglas de categorización";
+"Category" = "Categoría";
+"Choose worksheet" = "Elegir hoja";
+"Chosen by you" = "Elegido por ti";
+"Click to choose a file, or drop it here" = "Haz clic para elegir un archivo o suéltalo aquí";
+"Clothing" = "Ropa";
+"Column %d" = "Columna %d";
+"Confirm as recurring" = "Confirmar como recurrente";
+"Confirm columns" = "Confirmar columnas";
+"Continue" = "Continuar";
+"Could not find these columns: %@. Choose them manually." = "No se encontraron estas columnas: %@. Elígelas manualmente.";
+"Could not save: %@" = "No se pudo guardar: %@";
+"Create budget" = "Crear presupuesto";
+"Credit (money in)" = "Abono (entra dinero)";
+"Currency" = "Moneda";
+"Current balance (blank = original)" = "Saldo actual (vacío = original)";
+"Current price (blank = purchase price)" = "Precio actual (vacío = precio de compra)";
+"Current value" = "Valor actual";
+"Dark" = "Oscuro";
+"Dashboard" = "Resumen";
+"Dashed line: projection at the current monthly payment." = "Línea discontinua: proyección con la cuota mensual actual.";
+"Data management" = "Gestión de datos";
+"Date" = "Fecha";
+"Days left (today included)" = "Días restantes (hoy incluido)";
+"Debit (money out)" = "Cargo (sale dinero)";
+"Debt" = "Deuda";
+"Debt reduction" = "Reducción de deuda";
+"Delete" = "Eliminar";
+"Delete all local data?" = "¿Borrar todos los datos locales?";
+"Delete all local data…" = "Borrar todos los datos locales…";
+"Delete everything" = "Borrar todo";
+"Delete loan" = "Eliminar préstamo";
+"Delete position" = "Eliminar posición";
+"Delete this loan and its payment history?" = "¿Eliminar este préstamo y su historial de pagos?";
+"Delete this position and its history?" = "¿Eliminar esta posición y su historial?";
+"Delete this transaction?" = "¿Eliminar este movimiento?";
+"Delete transaction" = "Eliminar movimiento";
+"Deposit" = "Ingreso";
+"Described as a transfer between your own accounts" = "Descrito como traspaso entre tus cuentas";
+"Description" = "Descripción";
+"Dividend" = "Dividendo";
+"Done" = "Hecho";
+"ETF" = "ETF";
+"EUR per 1 %@" = "EUR por 1 %@";
+"EUR per 1 %@ at purchase" = "EUR por 1 %@ en la compra";
+"EUR per 1 %@ today" = "EUR por 1 %@ hoy";
+"Eating Out" = "Comidas fuera";
+"Edit" = "Editar";
+"Edit amount…" = "Editar importe…";
+"Edit limit" = "Editar límite";
+"Edit movement" = "Editar movimiento";
+"Edit transaction" = "Editar movimiento";
+"Education" = "Educación";
+"Enter a valid price or amount." = "Introduce un precio o importe válido.";
+"Enter a valid quantity." = "Introduce una cantidad válida.";
+"Enter an amount greater than zero." = "Introduce un importe mayor que cero.";
+"Estimated payoff" = "Fin estimado";
+"Everything is reviewed" = "Todo revisado";
+"Your financial records stay on this Mac. Bank statements are processed locally and are never uploaded. Configured market quotes are requested from Yahoo Finance using public instrument and currency symbols, without sending your holdings, amounts or transactions." = "Tus registros financieros permanecen en este Mac. Los extractos se procesan en local y nunca se suben. Las cotizaciones configuradas se consultan en Yahoo Finance mediante símbolos públicos de instrumentos y divisas, sin enviar tus posiciones, importes ni movimientos.";
+"Expense" = "Gasto";
+"Expenses" = "Gastos";
+"Expenses by category" = "Gastos por categoría";
+"Expenses this month" = "Gastos del mes";
+"Export all data…" = "Exportar todos los datos…";
+"Export settings…" = "Exportar ajustes…";
+"Exported." = "Exportado.";
+"Extra each month: %@" = "Extra cada mes: %@";
+"Extra principal repayment" = "Amortización extra de capital";
+"Extra repayment" = "Amortización extra";
+"Fee" = "Comisión";
+"Fees" = "Comisiones";
+"Finanzas tracks your finances. It is not a broker and does not give financial advice." = "Finanzas lleva el control de tus finanzas. No es un bróker ni ofrece asesoramiento financiero.";
+"Fund" = "Fondo";
+"General" = "General";
+"Generic transfer: please confirm" = "Transferencia genérica: confírmala";
+"Health" = "Salud";
+"Housing" = "Alquiler y servicios";
+"How is this calculated?" = "¿Cómo se calcula?";
+"Import %d movements" = "Importar %d movimientos";
+"Import bank statement" = "Importar extracto bancario";
+"Import complete" = "Importación completada";
+"Import settings…" = "Importar ajustes…";
+"Import statement" = "Importar extracto";
+"Income" = "Ingresos";
+"Income minus expenses" = "Ingresos menos gastos";
+"Income this month" = "Ingresos del mes";
+"Informational tracking only. This app does not execute trades or give investment advice." = "Solo seguimiento informativo. Esta app no ejecuta operaciones ni da consejos de inversión.";
+"Insights" = "Observaciones";
+"Insurance" = "Seguros";
+"Interest" = "Interés";
+"Interest %@" = "Interés %@";
+"Interest %@ · Principal %@" = "Interés %@ · Capital %@";
+"Interest paid so far" = "Intereses pagados hasta ahora";
+"Interest rate" = "Tipo de interés";
+"Interest saved" = "Intereses ahorrados";
+"Internal Revolut operation" = "Operación interna de Revolut";
+"Invested capital" = "Capital invertido";
+"Investments" = "Inversiones";
+"Investments represent %@ of tracked assets." = "Las inversiones representan el %@ de tus activos registrados.";
+"It's a transfer between my own accounts" = "Es un traspaso entre mis propias cuentas";
+"Keep as is" = "Dejar como está";
+"Kind" = "Tipo";
+"Known merchant: %@" = "Comercio conocido: %@";
+"Largest holding: %@ of the portfolio." = "Mayor posición: %@ de la cartera.";
+"Last updated" = "Última actualización";
+"Leave it off if the payment already appears in an imported bank statement." = "Déjalo desactivado si el pago ya aparece en un extracto importado.";
+"Leisure" = "Ocio";
+"Lender" = "Entidad";
+"Light" = "Claro";
+"Limit" = "Límite";
+"Loan payment" = "Pago de préstamo";
+"Loan payments still due" = "Cuotas de préstamo pendientes";
+"Loans" = "Préstamos";
+"Looks like a payroll payment" = "Parece una nómina";
+"Manual" = "Manual";
+"Manual market price" = "Precio de mercado manual";
+"Marked by you" = "Marcado por ti";
+"Matches a common keyword" = "Coincide con una palabra clave común";
+"Matches a movement of %@ with the opposite amount" = "Coincide con un movimiento de %@ de importe opuesto";
+"Mentions your %@ account" = "Menciona tu cuenta de %@";
+"Merchant or concept" = "Comercio o concepto";
+"Money received from %@ (refund?)" = "Dinero recibido de %@ (¿devolución?)";
+"Month" = "Mes";
+"Month movements" = "Movimientos del mes";
+"Monthly budget" = "Presupuesto mensual";
+"Monthly limit" = "Límite mensual";
+"Monthly limit for %@" = "Límite mensual de %@";
+"Monthly payment" = "Cuota mensual";
+"Monthly savings target" = "Objetivo de ahorro mensual";
+"Months saved" = "Meses ahorrados";
+"Movement" = "Movimiento";
+"My accounts" = "Mis cuentas";
+"My name(s) in transfers" = "Mi(s) nombre(s) en transferencias";
+"Name" = "Nombre";
+"Needs review" = "Requiere revisión";
+"Net worth" = "Patrimonio neto";
+"New investment" = "Nueva inversión";
+"New loan" = "Nuevo préstamo";
+"New transaction" = "Nuevo movimiento";
+"Next month" = "Mes siguiente";
+"Next payment" = "Próximo pago";
+"No active loans." = "No hay préstamos activos.";
+"No activity yet." = "Sin actividad todavía.";
+"No bank movements were found. Check that the file is a statement with dates and amounts." = "No se encontraron movimientos bancarios. Comprueba que el archivo es un extracto con fechas e importes.";
+"No expenses recorded this month." = "No hay gastos registrados este mes.";
+"No limit" = "Sin límite";
+"No payments registered yet." = "Aún no hay pagos registrados.";
+"No price data for %@." = "No hay datos de precio para %@.";
+"No rules yet. When you correct a category while importing, you can ask the app to remember it." = "Aún no hay reglas. Al corregir una categoría durante la importación puedes pedir que se recuerde.";
+"No transactions match" = "Ningún movimiento coincide";
+"No transactions this month." = "No hay movimientos este mes.";
+"Not counted as income or expense." = "No cuenta como ingreso ni gasto.";
+"Not enough price history yet. Record price updates to build the chart." = "Aún no hay suficiente histórico de precios. Registra actualizaciones de precio para construir el gráfico.";
+"Not selected" = "No seleccionado";
+"Not specified" = "Sin especificar";
+"Not spendable cash" = "No es efectivo gastable";
+"Note" = "Nota";
+"Note (optional)" = "Nota (opcional)";
+"Notes" = "Notas";
+"Nothing is uploaded and the original file is not stored." = "No se sube nada y el archivo original no se guarda.";
+"Only changes the currency symbol; amounts are not converted." = "Solo cambia el símbolo de moneda; los importes no se convierten.";
+"Only the last four digits of an account are kept." = "Solo se guardan los cuatro últimos dígitos de una cuenta.";
+"Opening balance" = "Saldo inicial";
+"Original bank description" = "Descripción bancaria original";
+"Original principal" = "Capital inicial";
+"Other" = "Otros";
+"Other assets" = "Otros activos";
+"Outstanding debt" = "Deuda pendiente";
+"Outstanding principal" = "Capital pendiente";
+"Over" = "Excedido";
+"Paid principal" = "Capital pagado";
+"Payment does not cover interest" = "La cuota no cubre los intereses";
+"Payment history" = "Historial de pagos";
+"Performance" = "Rendimiento";
+"Portfolio allocation" = "Distribución de la cartera";
+"Portfolio performance" = "Rendimiento de la cartera";
+"Portfolio value" = "Valor de la cartera";
+"Positions" = "Posiciones";
+"Press Return to apply. Negative = expense." = "Pulsa Intro para aplicar. Negativo = gasto.";
+"Previous month" = "Mes anterior";
+"Price in %@" = "Precio en %@";
+"Price per unit" = "Precio por unidad";
+"Privacy" = "Privacidad";
+"Profit / loss" = "Ganancia / pérdida";
+"Progress" = "Progreso";
+"Purchase date" = "Fecha de compra";
+"Quantity" = "Cantidad";
+"Quick review" = "Revisión rápida";
+"Range" = "Rango";
+"Recent transactions" = "Últimos movimientos";
+"Record activity" = "Registrar actividad";
+"Recurring payments still expected" = "Pagos recurrentes aún esperados";
+"Register payment" = "Registrar pago";
+"Regular payment" = "Pago regular";
+"Remaining" = "Restante";
+"Remove budget" = "Quitar presupuesto";
+"Required" = "Obligatorio";
+"Return" = "Rentabilidad";
+"Review %d uncertain" = "Revisar %d dudosos";
+"Review before importing" = "Revisar antes de importar";
+"Salary" = "Nómina";
+"Save" = "Guardar";
+"Save changes" = "Guardar cambios";
+"Save investment" = "Guardar inversión";
+"Save loan" = "Guardar préstamo";
+"Save transaction" = "Guardar movimiento";
+"Savings" = "Ahorro";
+"Savings target left" = "Objetivo de ahorro pendiente";
+"Search transactions" = "Buscar movimientos";
+"Select all" = "Seleccionar todo";
+"Select none" = "Quitar selección";
+"Selected for import" = "Seleccionado para importar";
+"Sell" = "Venta";
+"Separate several names with commas. Transfers between your own accounts are detected and never counted as income or expenses." = "Separa varios nombres con comas. Los traspasos entre tus cuentas se detectan y nunca cuentan como ingresos ni gastos.";
+"Set limits for the categories that matter." = "Fija límites para las categorías que importan.";
+"Settings" = "Ajustes";
+"Settings imported. %d new rules added." = "Ajustes importados. %d reglas nuevas añadidas.";
+"Sheet %d" = "Hoja %d";
+"Shopping" = "Compras";
+"Source" = "Origen";
+"Spendable until month end" = "Gastable hasta fin de mes";
+"Spending history" = "Histórico de gastos";
+"Spent" = "Gastado";
+"Start date" = "Fecha de inicio";
+"Start over" = "Empezar de nuevo";
+"Stock" = "Acción";
+"Subscriptions" = "Suscripciones";
+"Subscriptions total %@ per month." = "Las suscripciones suman %@ al mes.";
+"Supermarket" = "Supermercado";
+"System" = "Sistema";
+"Taxes" = "Impuestos";
+"Term (months)" = "Plazo (meses)";
+"That file is not a valid settings export." = "Ese archivo no es una exportación de ajustes válida.";
+"The Excel file has no worksheets." = "El archivo de Excel no tiene hojas.";
+"The file could not be read. Check that it is not open elsewhere or protected." = "No se pudo leer el archivo. Comprueba que no esté abierto en otro sitio ni protegido.";
+"The file is empty." = "El archivo está vacío.";
+"The file is too large to import (limit 25 MB)." = "El archivo es demasiado grande para importarlo (límite 25 MB).";
+"The import could not be completed and nothing was saved: %@" = "No se pudo completar la importación y no se guardó nada: %@";
+"The limit applies from this month and carries over until you change it." = "El límite se aplica desde este mes y se mantiene hasta que lo cambies.";
+"The monthly payment does not cover the interest, so this loan would never be repaid." = "La cuota mensual no cubre los intereses, así que este préstamo nunca se amortizaría.";
+"This Excel file looks damaged or is not a valid .xlsx file." = "Este archivo de Excel parece dañado o no es un .xlsx válido.";
+"This app only records your investments. It never trades." = "Esta app solo registra tus inversiones. Nunca opera.";
+"This loan is already fully repaid." = "Este préstamo ya está totalmente amortizado.";
+"This records an investment you already hold. It does not place any order." = "Esto registra una inversión que ya tienes. No envía ninguna orden.";
+"This records history. It does not place any order." = "Esto registra histórico. No envía ninguna orden.";
+"This workbook has several sheets that look like movements. Which one has your bank movements?" = "Este libro tiene varias hojas que parecen movimientos. ¿Cuál contiene tus movimientos bancarios?";
+"Ticker" = "Ticker";
+"Tinted when you go over" = "Se tiñe si te pasas";
+"Top-up of your Revolut account" = "Recarga de tu cuenta Revolut";
+"Total budgeted" = "Total presupuestado";
+"Total monthly payments" = "Total cuotas mensuales";
+"Total outstanding debt" = "Deuda total pendiente";
+"Total return" = "Rentabilidad total";
+"Track what you owe and see when you will be debt free." = "Controla lo que debes y ve cuándo quedarás libre de deudas.";
+"Track your portfolio in one place." = "Sigue tu cartera en un solo lugar.";
+"Transaction" = "Movimiento";
+"Transactions" = "Movimientos";
+"Transactions, budgets, loans, investments and rules will be permanently deleted. This cannot be undone." = "Los movimientos, presupuestos, préstamos, inversiones y reglas se borrarán de forma permanente. No se puede deshacer.";
+"Transfer between my accounts" = "Traspaso entre mis cuentas";
+"Transfer between my own accounts" = "Traspaso entre mis propias cuentas";
+"Transfer to or from your own name" = "Transferencia a o desde tu propio nombre";
+"Transfers" = "Traspasos";
+"Transport" = "Transporte";
+"Travel" = "Viajes";
+"Try another month or clear the filters." = "Prueba otro mes o quita los filtros.";
+"Type" = "Tipo";
+"Update price" = "Actualizar precio";
+"Use either “Amount” or the Debit / Credit pair." = "Usa «Importe» o la pareja Cargo / Abono.";
+"Used to detect transfers between your banks." = "Sirve para detectar traspasos entre tus bancos.";
+"Value" = "Valor";
+"Value in %@" = "Valor en %@";
+"Value over time" = "Valor en el tiempo";
+"Version" = "Versión";
+"We could not be fully sure which column is which. Check each one; we will remember your choice for this file layout." = "No estamos del todo seguros de qué columna es cada una. Revísalas; recordaremos tu elección para este formato de archivo.";
+"Weighted average interest rate" = "Interés medio ponderado";
+"What is this?" = "¿Qué es esto?";
+"What-if simulation" = "Simulación «qué pasaría si»";
+"Withdrawal" = "Retirada";
+"You can spend today" = "Puedes gastar hoy";
+"You cannot sell more than the %@ units held." = "No puedes vender más de las %@ unidades que tienes.";
+"You spent %@ more on %@ than last month." = "Has gastado un %@ más en %@ que el mes pasado.";
+"Your debt decreased by %@ this month." = "Tu deuda ha bajado %@ este mes.";
+"Your financial story starts here." = "Tu historia financiera empieza aquí.";
+"Your known commitments for this month exceed what is left, so there is no safe daily amount." = "Tus compromisos conocidos de este mes superan lo que queda, así que no hay un importe diario seguro.";
+"Your money" = "Tu dinero";
+"Your rule for “%@”" = "Tu regla para «%@»";
+"Your statement is processed locally on this Mac." = "Tu extracto se procesa localmente en este Mac.";
+"e.g. Car loan" = "p. ej. Préstamo coche";
+"e.g. Mercadona" = "p. ej. Mercadona";
+"e.g. Saturday groceries" = "p. ej. compra del sábado";
+"no limit" = "sin límite";
+"remaining" = "restante";
+"spent" = "gastado";
+"“.%@” files are not supported. Export your statement as CSV or XLSX." = "Los archivos «.%@» no son compatibles. Exporta tu extracto como CSV o XLSX.";
+"%d movements were re-categorized." = "Se han re-categorizado %d movimientos.";
+"Looks like interest or dividends" = "Parece un interés o dividendo";
+"No movements could be categorized with confidence." = "Ningún movimiento se pudo categorizar con seguridad.";
+"Re-categorize “Other” movements" = "Re-categorizar movimientos en «Otros»";
+"Similar to movements you categorised before" = "Parecido a movimientos que categorizaste antes";
+"Uses known merchants, your rules and what you categorised before. Only movements in “Other” change." = "Usa comercios conocidos, tus reglas y lo que categorizaste antes. Solo cambian los movimientos en «Otros».";
+"You categorised “%@” like this before" = "Ya categorizaste «%@» así antes";
+
+/* Excel export */
+"Finanzas report" = "Informe Finanzas";
+"Summary" = "Resumen";
+"Loan payments" = "Pagos de préstamos";
+"Investment activity" = "Operaciones de inversión";
+"Guide" = "Guía";
+"Yes" = "Sí";
+"No" = "No";
+"Exported on %@ · currency %@ · data stays on your Mac" = "Exportado el %@ · divisa %@ · los datos no salen de tu Mac";
+"Merchant" = "Comercio";
+"Effect on balance" = "Efecto en saldo";
+"Own transfer" = "Traspaso propio";
+"Visible rows" = "Filas visibles";
+"Loan" = "Préstamo";
+"Payment" = "Pago";
+"Principal" = "Capital";
+"Extra payment" = "Pago extra";
+"Balance after" = "Saldo tras el pago";
+"Totals" = "Totales";
+"Current balance" = "Saldo actual";
+"Annual rate" = "Tipo anual";
+"Start" = "Inicio";
+"Repaid" = "Amortizado";
+"Total paid" = "Total pagado";
+"Interest paid" = "Intereses pagados";
+"Symbol" = "Símbolo";
+"Asset type" = "Tipo de activo";
+"Avg. buy price" = "Precio medio compra";
+"Current price" = "Precio actual";
+"FX at buy (to EUR)" = "Cambio en compra (a EUR)";
+"FX now (to EUR)" = "Cambio actual (a EUR)";
+"Invested (EUR)" = "Invertido (EUR)";
+"Value (EUR)" = "Valor (EUR)";
+"Gain (EUR)" = "Plusvalía (EUR)";
+"Price updated" = "Precio actualizado";
+"Price / amount" = "Precio / importe";
+"FX to EUR" = "Cambio a EUR";
+"Gross amount" = "Importe bruto";
+"Gross (EUR)" = "Bruto (EUR)";
+"In effect since" = "Vigente desde";
+"Average monthly spend" = "Gasto medio mensual";
+"Budget used" = "Presupuesto usado";
+"Spend uses the year selected in Summary" = "El gasto usa el año elegido en Resumen";
+"Year" = "Año";
+"← pick the year to analyse" = "← elige el año a analizar";
+"Selected year · excl. own transfers" = "Año elegido · sin traspasos propios";
+"Net savings" = "Ahorro neto";
+"Savings rate" = "Tasa de ahorro";
+"Share of income you kept" = "Parte de los ingresos que conservas";
+"Current value, kept apart from cash" = "Valor actual, separado del efectivo";
+"Unrealised return" = "Rentabilidad latente";
+"Measured in EUR, FX included" = "En EUR, incluido el tipo de cambio";
+"Sum of current loan balances" = "Suma de saldos pendientes";
+"Records" = "Registros";
+"Transactions in this workbook" = "Movimientos en este libro";
+"Monthly trend" = "Evolución mensual";
+"Net" = "Neto";
+"Total" = "Total";
+"Months with data" = "Meses con datos";
+"Income vs expenses" = "Ingresos vs gastos";
+"Spending by category" = "Gasto por categoría";
+"Share" = "Peso";
+"Where the money went" = "A dónde fue el dinero";
+"Transfers between your own accounts are never counted as income or expenses. Investments are kept apart from spendable cash." = "Los traspasos entre tus cuentas nunca cuentan como ingresos ni gastos. Las inversiones se mantienen aparte del efectivo disponible.";
+"What is inside" = "Qué contiene";
+"Dashboard with live formulas: yearly KPIs, monthly trend, spending by category and budget usage." = "Panel con fórmulas vivas: KPIs del año, evolución mensual, gasto por categoría y uso de presupuestos.";
+"Every income and expense. Filter, sort or add rows freely; the Summary updates on its own." = "Todos los ingresos y gastos. Filtra, ordena o añade filas; el Resumen se actualiza solo.";
+"Monthly limit per category (a limit carries over to later months) against your average monthly spend." = "Límite mensual por categoría (se mantiene en los meses siguientes) frente a tu gasto medio mensual.";
+"Loans with repayment progress, plus the payment history in Loan payments." = "Préstamos con su progreso de amortización; el historial está en Pagos de préstamos.";
+"Positions and activity. Values are in EUR; they are never mixed with spendable cash." = "Posiciones y operaciones. Los valores están en EUR y nunca se mezclan con el efectivo disponible.";
+"How to use it" = "Cómo usarlo";
+"Change the year" = "Cambiar el año";
+"Use the yellow cell at the top of Summary. Everything on that page recalculates." = "Usa la celda amarilla de arriba en Resumen. Toda la página se recalcula.";
+"Add data" = "Añadir datos";
+"Type below the last row of Transactions. Pick Category, Type and Own transfer from the drop-down lists." = "Escribe debajo de la última fila de Movimientos. Elige Categoría, Tipo y Traspaso propio en las listas desplegables.";
+"Calculated columns" = "Columnas calculadas";
+"Columns with a lighter header are formulas. Copy them down when you add rows, and avoid overwriting them." = "Las columnas con cabecera más clara son fórmulas. Cópialas hacia abajo al añadir filas y evita sobrescribirlas.";
+"Own transfers" = "Traspasos propios";
+"Rows marked “Yes” in Own transfer (e.g. BBVA ↔ Revolut) are excluded from income and expenses." = "Las filas marcadas «Sí» en Traspaso propio (p. ej. BBVA ↔ Revolut) no cuentan como ingresos ni gastos.";
+"Colour code" = "Código de colores";
+"Yellow cell" = "Celda amarilla";
+"A selector you can change." = "Un selector que puedes cambiar.";
+"Lighter header" = "Cabecera más clara";
+"A calculated column (formula)." = "Una columna calculada (fórmula).";
+"Red / green" = "Rojo / verde";
+"Expenses and negative results / income and positive results." = "Gastos y resultados negativos / ingresos y resultados positivos.";
+"Generated locally by Finanzas. Nothing in this file was sent to any service." = "Generado localmente por Finanzas. Nada de este archivo se envió a ningún servicio.";
+"Not advice" = "Sin asesoramiento";
+"Figures are your own records and estimates; this workbook gives no financial advice." = "Las cifras son tus propios registros y estimaciones; este libro no ofrece asesoramiento financiero.";
+"Lists (used by the drop-downs)" = "Listas (usadas por los desplegables)";
+"Yes / No" = "Sí / No";
+"Export to Excel…" = "Exportar a Excel…";
+
+/* Added with backups, security, goals, subscriptions, reports and multi-currency */
+"%@ / year" = "%@ / año";
+"%@ at %@ of budget" = "%@ al %@ del presupuesto";
+"%@ budget exceeded" = "Presupuesto de %@ superado";
+"%@ is expected on %@." = "Se espera %@ el %@.";
+"%@ left for %d days after your commitments (estimate)" = "Quedan %@ para %d días tras tus compromisos (estimación)";
+"%@ moved between your own accounts (not counted)" = "%@ movidos entre tus cuentas (no cuentan)";
+"%@ per month" = "%@ al mes";
+"%@ per month across %d payments" = "%@ al mes en %d pagos";
+"%@ stays in %@" = "%@ se queda en %@";
+"%@ to go. Add a contribution to see an estimate." = "Faltan %@. Añade una aportación para ver una estimación.";
+"%@: payment due %@." = "%@: pago el %@.";
+"%d charges expected" = "%d cobros previstos";
+"%d days without a backup" = "%d días sin copia de seguridad";
+"%d movements" = "%d movimientos";
+"%d movements in %@" = "%d movimientos en %@";
+"%d movements in this period" = "%d movimientos en este periodo";
+"%d movements need an exchange rate" = "%d movimientos necesitan un tipo de cambio";
+"%d payments" = "%d pagos";
+"%d payments · about %@ per month" = "%d pagos · unos %@ al mes";
+"%d records added, %d already existed." = "%d registros añadidos, %d ya existían.";
+"A copy of your data is saved every week; you will be warned if it gets old." = "Se guarda una copia de tus datos cada semana y se te avisa si se queda antigua.";
+"A printable monthly or annual summary, generated on this Mac." = "Un resumen mensual o anual para imprimir, generado en este Mac.";
+"A safety copy could not be saved, so nothing was deleted: %@" = "No se pudo guardar una copia de seguridad, así que no se borró nada: %@";
+"A safety copy of your current data could not be saved, so nothing was changed: %@" = "No se pudo guardar una copia de seguridad de tus datos actuales, así que no se cambió nada: %@";
+"Account ends in" = "La cuenta termina en";
+"Add at least one condition." = "Añade al menos una condición.";
+"Add missing data" = "Añadir lo que falta";
+"Add money" = "Añadir dinero";
+"Add part" = "Añadir parte";
+"Add recurring payment" = "Añadir pago recurrente";
+"Add rule" = "Añadir regla";
+"Add some movements to see your safe-to-spend estimate." = "Añade algunos movimientos para ver tu estimación de gasto seguro.";
+"Add tag %@" = "Añadir etiqueta %@";
+"Add what is missing" = "Añadir lo que falta";
+"Add your subscriptions and monthly bills to see what they cost per year and when they are due." = "Añade tus suscripciones y recibos mensuales para ver cuánto cuestan al año y cuándo vencen.";
+"Added." = "Añadido.";
+"After 1 minute" = "Tras 1 minuto";
+"After 15 minutes" = "Tras 15 minutos";
+"After 5 minutes" = "Tras 5 minutos";
+"All copies…" = "Todas las copias…";
+"All current data is replaced by the backup. A safety copy of what you have now is saved first." = "Todos los datos actuales se sustituyen por la copia. Antes se guarda una copia de seguridad de lo que tienes ahora.";
+"All local data was deleted. The safety copy is in the backup list." = "Se borraron todos los datos locales. La copia de seguridad está en la lista de copias.";
+"All tags" = "Todas las etiquetas";
+"Already saved" = "Ya ahorrado";
+"Amount from" = "Importe desde";
+"Amount per month" = "Importe al mes";
+"Amount up to" = "Importe hasta";
+"Annual report" = "Informe anual";
+"Any bank" = "Cualquier banco";
+"Any text" = "Cualquier texto";
+"Apply" = "Aplicar";
+"Apply to existing movements now" = "Aplicar ahora a los movimientos existentes";
+"Archive" = "Archivar";
+"Ask to unlock when you open the app or after a while away." = "Pide desbloquear al abrir la app o tras un tiempo fuera.";
+"At your recent pace you would reach it around %@ (an estimate)." = "Al ritmo reciente lo alcanzarías hacia %@ (una estimación).";
+"Authentication failed. Try again." = "La autenticación falló. Inténtalo de nuevo.";
+"Automatic" = "Automática";
+"Automatic backups" = "Copias de seguridad automáticas";
+"Back" = "Atrás";
+"Back up" = "Copiar";
+"Back up now" = "Hacer copia ahora";
+"Backup copies" = "Copias de seguridad";
+"Backup folder updated." = "Carpeta de copias actualizada.";
+"Backup restored: %d records." = "Copia restaurada: %d registros.";
+"Backup saved (%@)." = "Copia guardada (%@).";
+"Backups" = "Copias de seguridad";
+"Bank statements are read locally and never uploaded or stored." = "Los extractos se leen en local y nunca se suben ni se guardan.";
+"Banks recognised: %@" = "Bancos reconocidos: %@";
+"Behind" = "Retrasada";
+"Budget alerts (80% and over the limit)" = "Alertas de presupuesto (80 % y límite superado)";
+"Budget alerts and upcoming loan or subscription payments." = "Alertas de presupuesto y próximos pagos de préstamos o suscripciones.";
+"Budget almost used" = "Presupuesto casi agotado";
+"Budget exceeded" = "Presupuesto superado";
+"By %@" = "Para el %@";
+"Check the preview: categories are suggested, duplicates and transfers between your accounts are flagged. Then import." = "Revisa la vista previa: se sugieren categorías y se marcan duplicados y traspasos entre tus cuentas. Después, importa.";
+"Choose folder…" = "Elegir carpeta…";
+"Clear" = "Borrar";
+"Close" = "Cerrar";
+"Coming up" = "Próximamente";
+"Commitments exceed what is left this month." = "Los compromisos superan lo que queda este mes.";
+"Completed" = "Completada";
+"Confirm" = "Confirmar";
+"Contains" = "Contiene";
+"Contribution" = "Aportación";
+"Copies are saved in the folder you chose." = "Las copias se guardan en la carpeta que elegiste.";
+"Copies are saved inside the app. Choose a folder (for example in iCloud Drive or an external disk) so they also survive if this Mac fails." = "Las copias se guardan dentro de la app. Elige una carpeta (por ejemplo en iCloud Drive o un disco externo) para que sobrevivan si este Mac falla.";
+"Copy" = "Copiar";
+"Counted as %@ (you can correct the rate to match your bank)." = "Se contará como %@ (puedes corregir el tipo para que coincida con tu banco).";
+"Create goal" = "Crear meta";
+"Day %d of each month" = "Día %d de cada mes";
+"Day of the month: %d" = "Día del mes: %d";
+"Deadline" = "Fecha límite";
+"Delete goal" = "Eliminar meta";
+"Delete this goal?" = "¿Eliminar esta meta?";
+"Delete this recurring payment?" = "¿Eliminar este pago recurrente?";
+"Detected in your movements" = "Detectados en tus movimientos";
+"Diagnostic log" = "Registro de diagnóstico";
+"Download the movements from your bank as CSV or Excel." = "Descarga los movimientos de tu banco como CSV o Excel.";
+"Due %@" = "Vence el %@";
+"Edit goal" = "Editar meta";
+"Edit recurring payment" = "Editar pago recurrente";
+"Edit rule" = "Editar regla";
+"Enabled" = "Activada";
+"Enter an amount for every part." = "Introduce un importe para cada parte.";
+"Enter the exchange rate for the foreign-currency movements first." = "Introduce antes el tipo de cambio de los movimientos en otra divisa.";
+"Enter the exchange rate to convert this amount to %@." = "Introduce el tipo de cambio para convertir este importe a %@.";
+"Enter the exchange rate your bank applied so they count correctly in %@. Without a rate they would be counted at face value." = "Introduce el tipo de cambio que aplicó tu banco para que cuenten bien en %@. Sin tipo se contarían por su valor nominal.";
+"Every 2 weeks" = "Cada 2 semanas";
+"Every day" = "Cada día";
+"Every month" = "Cada mes";
+"Every week" = "Cada semana";
+"Everything stays on this Mac. No account, no servers, no tracking." = "Todo se queda en este Mac. Sin cuenta, sin servidores, sin seguimiento.";
+"Exchange rate" = "Tipo de cambio";
+"Exchange rate for %@" = "Tipo de cambio de %@";
+"Exchange rate: %@ per 1 %@" = "Tipo de cambio: %@ por 1 %@";
+"Expected on %@ · not seen yet" = "Previsto el %@ · aún no ha llegado";
+"Export PDF report…" = "Exportar informe PDF…";
+"Export PDF…" = "Exportar PDF…";
+"Export all data (JSON)…" = "Exportar todos los datos (JSON)…";
+"Export…" = "Exportar…";
+"Finanzas asks to unlock when it opens and after you have been away." = "Finanzas pide desbloquear al abrirse y tras haber estado fuera.";
+"Finanzas is locked" = "Finanzas está bloqueado";
+"Finanzas tracks your finances. It is not a broker and gives no financial advice." = "Finanzas registra tus finanzas. No es un bróker ni da asesoramiento financiero.";
+"Find transactions" = "Buscar movimientos";
+"Folder" = "Carpeta";
+"Generated on this Mac · %@" = "Generado en este Mac · %@";
+"Give your savings a purpose: a trip, an emergency fund, a new laptop." = "Dale un propósito a tus ahorros: un viaje, un fondo de emergencia, un portátil nuevo.";
+"Goals" = "Metas";
+"Goals and savings" = "Metas y ahorro";
+"Goals only track your plan. They do not move or reserve any real money." = "Las metas solo reflejan tu plan. No mueven ni reservan dinero real.";
+"Help" = "Ayuda";
+"History" = "Historial";
+"Icon" = "Icono";
+"Immediately" = "Inmediatamente";
+"Impact" = "Impacto";
+"Import" = "Importar";
+"Import a statement in three steps" = "Importa un extracto en tres pasos";
+"Importing the same period twice is safe: repeated movements are detected and skipped." = "Importar dos veces el mismo periodo es seguro: los movimientos repetidos se detectan y se omiten.";
+"Is exactly" = "Es exactamente";
+"It also locks when the screen locks or the display sleeps." = "También se bloquea cuando se bloquea la pantalla o se apaga el monitor.";
+"It was not turned on: authentication did not succeed." = "No se activó: la autenticación no tuvo éxito.";
+"Its contribution history is deleted too." = "Su historial de aportaciones también se elimina.";
+"Keep the last %d copies" = "Conservar las últimas %d copias";
+"Largest expenses" = "Mayores gastos";
+"Last backup %@ (%d days ago)" = "Última copia: %@ (hace %d días)";
+"Last backup: %@" = "Última copia: %@";
+"Last six months" = "Últimos seis meses";
+"Left" = "Queda";
+"Loan payment coming up" = "Se acerca un pago de préstamo";
+"Lock Finanzas" = "Bloquear Finanzas";
+"Lock after leaving the app" = "Bloquear al salir de la app";
+"Lock with Touch ID or password" = "Bloquear con Touch ID o contraseña";
+"Made on %@" = "Hecha el %@";
+"Matches %d existing movements; %d would change category." = "Coincide con %d movimientos existentes; %d cambiarían de categoría.";
+"Matches movements named" = "Coincide con movimientos llamados";
+"Merchant or description" = "Comercio o descripción";
+"Money you move between your own accounts (for example BBVA ↔ Revolut) is not income or an expense. To spot those transfers, Finanzas needs your name as it appears in transfers." = "El dinero que mueves entre tus propias cuentas (por ejemplo BBVA ↔ Revolut) no es un ingreso ni un gasto. Para detectar esos traspasos, Finanzas necesita tu nombre tal como aparece en las transferencias.";
+"Month by month" = "Mes a mes";
+"Monthly report" = "Informe mensual";
+"Movements in other currencies" = "Movimientos en otras divisas";
+"Net worth today" = "Patrimonio neto hoy";
+"New goal" = "Nueva meta";
+"New recurring payment" = "Nuevo pago recurrente";
+"New rule" = "Nueva regla";
+"Next" = "Siguiente";
+"Next 30 days" = "Próximos 30 días";
+"No backup yet. Make one now." = "Aún no hay copia. Haz una ahora.";
+"No contributions yet." = "Aún no hay aportaciones.";
+"No copies yet." = "Aún no hay copias.";
+"No expenses recorded this period." = "No hay gastos registrados en este periodo.";
+"No history yet." = "Aún no hay historial.";
+"No recurring payments yet." = "Aún no hay pagos recurrentes.";
+"No rules yet. Create one, or correct a category while importing and ask the app to remember it." = "Aún no hay reglas. Crea una, o corrige una categoría al importar y pide a la app que la recuerde.";
+"No savings goals yet." = "Aún no hay metas de ahorro.";
+"Nothing has gone wrong so far." = "Hasta ahora no ha fallado nada.";
+"Nothing is saved until you have reviewed it." = "No se guarda nada hasta que lo hayas revisado.";
+"Nothing to back up yet." = "Todavía no hay nada que copiar.";
+"Nothing was changed or deleted. Copies of your data are kept in the backup folders; you can restore from them once the problem is fixed." = "No se cambió ni borró nada. Las copias de tus datos están en las carpetas de copias; podrás restaurarlas cuando se resuelva el problema.";
+"Notifications" = "Notificaciones";
+"Notifications are blocked. Allow them for Finanzas in System Settings ▸ Notifications." = "Las notificaciones están bloqueadas. Permítelas para Finanzas en Ajustes del Sistema ▸ Notificaciones.";
+"Notifications are created on this Mac and never include amounts." = "Las notificaciones se crean en este Mac y nunca incluyen importes.";
+"On track" = "En camino";
+"Open Finanzas" = "Abrir Finanzas";
+"Opens the editor" = "Abre el editor";
+"Original amount" = "Importe original";
+"Other categories" = "Otras categorías";
+"Overdue" = "Vencida";
+"PDF report" = "Informe PDF";
+"Past movements are not affected." = "Los movimientos pasados no se ven afectados.";
+"Press ⌘I (File ▸ Import bank statement) and choose the file." = "Pulsa ⌘I (Archivo ▸ Importar extracto bancario) y elige el archivo.";
+"Previous" = "Anterior";
+"Protect your data" = "Protege tus datos";
+"Quick add" = "Alta rápida";
+"Quit" = "Salir";
+"Rate" = "Tipo";
+"Reach it by" = "Alcanzarla para";
+"Recurring payment coming up" = "Se acerca un pago recurrente";
+"Recurring payments" = "Pagos recurrentes";
+"Refresh" = "Actualizar";
+"Reminders" = "Recordatorios";
+"Remove part" = "Quitar parte";
+"Remove split" = "Quitar división";
+"Replace and restore" = "Reemplazar y restaurar";
+"Replace everything" = "Reemplazar todo";
+"Reports" = "Informes";
+"Restore" = "Restaurar";
+"Restore backup" = "Restaurar copia";
+"Restore from file…" = "Restaurar desde archivo…";
+"Restore…" = "Restaurar…";
+"Safety copy" = "Copia de seguridad previa";
+"Save rule" = "Guardar regla";
+"Saved towards your goals" = "Ahorrado para tus metas";
+"Saving about %@ per month is enough; you need %@." = "Ahorrar unos %@ al mes es suficiente; necesitas %@.";
+"Savings goals" = "Metas de ahorro";
+"Security" = "Seguridad";
+"Separate several names with commas. You can change this later in Settings." = "Separa varios nombres con comas. Puedes cambiarlo luego en Ajustes.";
+"Show Finanzas in the menu bar" = "Mostrar Finanzas en la barra de menús";
+"Show backups in Finder" = "Mostrar copias en el Finder";
+"Show in Finder" = "Mostrar en el Finder";
+"Show welcome guide" = "Mostrar guía de bienvenida";
+"Skip" = "Omitir";
+"Split across categories" = "Dividir entre categorías";
+"Start using Finanzas" = "Empezar a usar Finanzas";
+"Starting amount" = "Importe inicial";
+"Starts with" = "Empieza por";
+"Step %d of %d" = "Paso %d de %d";
+"Subscriptions only" = "Solo suscripciones";
+"Tag" = "Etiqueta";
+"Tags" = "Etiquetas";
+"Take money out" = "Sacar dinero";
+"Target amount" = "Importe objetivo";
+"Tell it which accounts are yours" = "Indica cuáles son tus cuentas";
+"Text" = "Texto";
+"That file is not a valid Finanzas backup." = "Ese archivo no es una copia de Finanzas válida.";
+"The app recognises this payment when a movement of the month has this merchant text." = "La app reconoce este pago cuando un movimiento del mes tiene este texto de comercio.";
+"The backup contains no data." = "La copia no contiene datos.";
+"The backup could not be restored and your data was not changed: %@" = "No se pudo restaurar la copia y tus datos no se modificaron: %@";
+"The backup could not be saved: %@" = "No se pudo guardar la copia: %@";
+"The deadline has passed; %@ is still missing." = "La fecha límite ya pasó; aún faltan %@.";
+"The lock was not changed: authentication did not succeed." = "El bloqueo no cambió: la autenticación no tuvo éxito.";
+"The main category above keeps whatever the parts below do not cover." = "La categoría principal de arriba conserva lo que no cubran las partes de abajo.";
+"The parts must add up to less than the total." = "Las partes deben sumar menos que el total.";
+"The report could not be created." = "No se pudo crear el informe.";
+"The report is generated on this Mac and contains your data: share it only with people you trust." = "El informe se genera en este Mac y contiene tus datos: compártelo solo con personas de confianza.";
+"These repeat every month. Confirm the ones that are real; nothing is added without your say-so." = "Estos se repiten cada mes. Confirma los que sean reales; no se añade nada sin tu permiso.";
+"This Mac cannot authenticate (no password or Touch ID set up)." = "Este Mac no puede autenticar (no hay contraseña ni Touch ID configurados).";
+"This Mac cannot authenticate: set a login password or Touch ID first." = "Este Mac no puede autenticar: configura antes una contraseña de inicio de sesión o Touch ID.";
+"This backup was made by a newer version of Finanzas (format %d). Update the app to restore it." = "Esta copia la hizo una versión más reciente de Finanzas (formato %d). Actualiza la app para restaurarla.";
+"This log stays on your Mac. It records what went wrong (for example an import that failed) without amounts, account numbers or bank descriptions." = "Este registro se queda en tu Mac. Anota qué falló (por ejemplo una importación) sin importes, números de cuenta ni descripciones bancarias.";
+"Three optional safeguards. You can change them any time in Settings." = "Tres protecciones opcionales. Puedes cambiarlas cuando quieras en Ajustes.";
+"Transactions, budgets, loans, investments, goals and rules will be permanently deleted. A safety copy is saved first, so you can still restore it." = "Los movimientos, presupuestos, préstamos, inversiones, metas y reglas se borrarán de forma permanente. Antes se guarda una copia de seguridad, así que aún podrás restaurarlos.";
+"Trip to Japan" = "Viaje a Japón";
+"Turn off the Finanzas lock" = "Desactivar el bloqueo de Finanzas";
+"Turn on the Finanzas lock" = "Activar el bloqueo de Finanzas";
+"Unlock" = "Desbloquear";
+"Unlock your finances" = "Desbloquea tus finanzas";
+"Upcoming loan and subscription payments" = "Próximos pagos de préstamos y suscripciones";
+"Use Touch ID or your Mac password to continue." = "Usa Touch ID o la contraseña de tu Mac para continuar.";
+"Use default" = "Usar la predeterminada";
+"Warn me after" = "Avisarme tras";
+"Welcome guide" = "Guía de bienvenida";
+"Welcome to Finanzas" = "Te damos la bienvenida a Finanzas";
+"When the movement…" = "Cuando el movimiento…";
+"Yearly cost" = "Coste anual";
+"You have data but no backup yet. A copy protects you if something goes wrong with this Mac." = "Tienes datos pero ninguna copia todavía. Una copia te protege si algo le pasa a este Mac.";
+"You have gone over your %@ budget this month." = "Has superado tu presupuesto de %@ este mes.";
+"You have used 80%% of your %@ budget this month." = "Has usado el 80 %% de tu presupuesto de %@ este mes.";
+"You need about %@ per month. Add a contribution to get started." = "Necesitas unos %@ al mes. Añade una aportación para empezar.";
+"You need about %@ per month; at your recent pace of %@ it would take longer." = "Necesitas unos %@ al mes; a tu ritmo reciente de %@ tardarías más.";
+"You reached this goal." = "Has alcanzado esta meta.";
+"Your current data stays as it is. Only records that are not here yet are added." = "Tus datos actuales se quedan como están. Solo se añaden los registros que aún no existen.";
+"Your data could not be opened" = "No se pudieron abrir tus datos";
+"Your last backup is %d days old." = "Tu última copia tiene %d días.";
+"Your money, clear and private. Track spending, budgets, loans, investments and savings goals in one place." = "Tu dinero, claro y privado. Controla gastos, presupuestos, préstamos, inversiones y metas de ahorro en un solo sitio.";
+"Your recurring payments" = "Tus pagos recurrentes";
+"amount or account" = "importe o cuenta";
+"any account" = "cualquier cuenta";
+"e.g. vacation, house" = "p. ej. vacaciones, casa";
+"no maximum" = "sin máximo";
+"no minimum" = "sin mínimo";
+"per day safe to spend" = "al día de gasto seguro";
+"per year" = "al año";
+"split across categories" = "dividido entre categorías";
+"…categorise it as" = "…categorízalo como";
+
+"Your month" = "Tu mes";
+
+"Understand your spending" = "En qué gastas";
+
+"Recent activity" = "Actividad reciente";
+
+"Your financial position" = "Tu situación financiera";
+
+"See all movements" = "Ver movimientos";
+
+"Show fewer categories" = "Ver menos categorías";
+
+"Show all categories" = "Ver todas las categorías";
+
+"Plan your month" = "Planifica tu mes";
+
+"No spending room" = "Sin margen de gasto";
+
+"Clear filters" = "Limpiar filtros";
+"Day net" = "Neto del día";
+"Transfers are excluded from income and expenses." = "Los traspasos no se incluyen en ingresos ni gastos.";
+"Filters" = "Filtros";
+
+"Budget month" = "Mes de imputación";
+"Budget month: %@" = "Mes de imputación: %@";
+"Choose budget month" = "Elegir mes de imputación";
+"Payroll received from the 25th counts toward the following month. The bank date is kept." = "Las nóminas cobradas desde el día 25 cuentan en el mes siguiente. Se conserva la fecha bancaria.";
+"Received %@ · budget month %@" = "Cobrado el %@ · imputado a %@";
+
+"Use the investment statement preview for this file." = "Utiliza la vista previa de inversiones para este archivo.";
+
+"Card repayment: purchases are counted separately" = "Liquidación de tarjeta: las compras se contabilizan por separado";
+
+"Securities statement" = "Extracto de bolsa";
+
+"CFD statement" = "Extracto de CFD";
+
+"Crypto statement" = "Extracto de cripto";
+
+"Metals statement" = "Extracto de metales";
+
+"Row" = "fila";
+
+"Metal units, not cash. Price and earlier purchase cost need confirmation." = "Unidades de metal, no dinero. Falta confirmar el precio y el coste de compras anteriores.";
+
+"Gross units from the statement; current holdings need confirmation." = "Unidades brutas del extracto; falta confirmar las cantidades actuales.";
+
+"Review investment activity" = "Revisar actividad de inversión";
+
+"Import bank or investment statement" = "Importar extracto bancario o de inversión";
+
+"Activity is recorded separately from income and expenses. Confirm current holdings before valuing this history." = "La actividad se registra por separado de los ingresos y gastos. Confirma las cantidades actuales antes de valorar este historial.";
+
+"%d rows could not be read" = "%d filas no se pudieron leer";
+
+"Amount not provided" = "Importe no disponible";
+
+"Some holdings need confirmation and are excluded from portfolio value and return." = "Algunas posiciones requieren confirmación y están excluidas del valor y la rentabilidad de la cartera.";
+
+"Confirm holdings" = "Confirmar posición";
+
+"Holdings and valuation need confirmation" = "Falta confirmar las cantidades y la valoración";
+
+"Enter your current balance and average cost. The imported activity history is kept separately." = "Introduce la cantidad actual y el coste medio. El historial importado se conserva por separado.";
+
+"Purchase exchange rate (EUR per unit)" = "Cambio de compra (EUR por unidad)";
+
+"Current exchange rate (EUR per unit)" = "Cambio actual (EUR por unidad)";
+
+"Duplicate" = "Duplicado";
+
+"Account ending (optional)" = "Últimos dígitos de cuenta (opcional)";
+"Apply account" = "Aplicar cuenta";
+
+"Transfer fee" = "Comisión de transferencia";
+
+"You have used different categories for this merchant. Please review this movement." = "Has utilizado distintas categorías para este comercio. Revisa este movimiento.";
+"Uses the category you confirmed for this merchant" = "Utiliza la categoría que confirmaste para este comercio";
+
+"Learns from the categories you confirm, entirely on this Mac." = "Aprende de las categorías que confirmas, íntegramente en este Mac.";
+
+"Confirmed by you" = "Confirmado por ti";
+
+"Several movements could match this transfer. Please confirm which account it belongs to." = "Varios movimientos podrían corresponder a este traspaso. Confirma a qué cuenta pertenece.";
+
+"Possible subscriptions and monthly payments. Review the amount and billing frequency before saving." = "Posibles suscripciones y pagos mensuales. Revisa el importe y la frecuencia de cobro antes de guardar.";
+"%d payments · latest %@" = "%d pagos · último %@";
+
+"Fixed expenses" = "Gastos fijos";
+"Plan rent, car insurance, bills and subscriptions with their payment frequency and due dates." = "Planifica el alquiler, el seguro del coche, los recibos y las suscripciones con su frecuencia y vencimiento.";
+"%@ · day %d" = "%@ · día %d";
+"Rent or car insurance" = "Alquiler o seguro del coche";
+"Amount per payment" = "Importe por pago";
+"Frequency" = "Frecuencia";
+"Monthly" = "Mensual";
+"Quarterly" = "Trimestral";
+"Every six months" = "Semestral";
+"Yearly" = "Anual";
+"Payment month" = "Mes de pago";
+"For quarterly or half-yearly expenses, choose one of the payment months." = "Para gastos trimestrales o semestrales, elige uno de los meses de pago.";
+"Use the merchant name from your bank movements to recognise paid expenses. Planning a payment does not create a movement." = "Usa el nombre del comercio que aparece en tus movimientos para reconocer los gastos pagados. Planificar un pago no crea un movimiento.";
+"Review" = "Revisar";
+
+"Cryptocurrencies" = "Criptomonedas";
+"Documented units, including staking rewards. Values use historical statement prices; balances and purchase costs may be incomplete." = "Unidades documentadas, incluidas las recompensas de staking. Valoración con precios históricos del extracto; los saldos y costes de compra pueden estar incompletos.";
+"Historical price" = "Precio histórico";
+"Balance needs confirmation" = "Saldo por confirmar";
+
+"Nominal annual rate (TIN)" = "Tipo nominal anual (TIN)";
+"Pending confirmation" = "Pendiente de confirmar";
+"Contractual maturity" = "Vencimiento contractual";
+"Annual percentage rate (APR)" = "Tasa anual equivalente (TAE)";
+"Next interest review" = "Próxima revisión del interés";
+"Revolving credit card" = "Tarjeta de crédito revolving";
+"Estimate assumes no new purchases or fees and an unchanged rate and payment." = "Estimación sin nuevas compras ni comisiones, manteniendo el tipo y la cuota actuales.";
+
+"Estimated remaining payments" = "Cuotas restantes estimadas";
+
+"Could not save market prices." = "No se pudieron guardar las cotizaciones.";
+
+"Some prices could not be updated. Previous values were kept." = "No se pudieron actualizar algunas cotizaciones. Se conservaron los valores anteriores.";
+
+"Daily closing prices updated." = "Cotizaciones de cierre diario actualizadas.";
+
+"No newer closing prices available." = "No hay cotizaciones de cierre más recientes.";
+
+"Daily market valuation" = "Valoración diaria de mercado";
+
+"Enter the exact Yahoo Finance symbol in this holding's currency. Leave blank for manual prices. Only public symbols are sent; holdings stay on your Mac. Uses completed daily closes while the app is open, or on reopening." = "Introduce el símbolo exacto de Yahoo Finance en la moneda de esta posición. Déjalo vacío para usar precios manuales. Solo se envían símbolos públicos; tu patrimonio permanece en el Mac. Usa cierres diarios completos mientras la app está abierta o al reabrirla.";
+
+"Market symbol (e.g. CCJ, BTC-EUR)" = "Símbolo de mercado (p. ej., CCJ, BTC-EUR)";
+
+"Save market symbol" = "Guardar símbolo de mercado";
+
+"Update market prices" = "Actualizar cotizaciones";
+
+"Configure daily prices in each position. Prices use the last completed market day." = "Configura las cotizaciones diarias en cada posición. Se usa el último día de mercado completo.";
+
+"Estimated remaining interest" = "Intereses restantes estimados";
+
+"Transfer inflows" = "Entradas por traspasos";
+"Transfer outflows" = "Salidas por traspasos";
+"Day income" = "Ingresos del día";
+"Day expenses" = "Gastos del día";
+
+"Updating prices…" = "Actualizando cotizaciones…";
+
+"Portfolio totals include only confirmed positions. The cryptocurrency history below is shown separately." = "Los totales de la cartera incluyen solo posiciones confirmadas. El historial de criptomonedas se muestra por separado debajo.";
+
+"Separate historical view; these values are not added to the portfolio total above." = "Vista histórica independiente; estos valores no se suman al total de la cartera de arriba.";
+
+"Show positions" = "Mostrar posiciones";
+
+"These positions are excluded from portfolio totals until their holdings and valuation are confirmed." = "Estas posiciones se excluyen de los totales de la cartera hasta confirmar sus cantidades y valoración.";
+
+"No positions in this group." = "No hay posiciones en este grupo.";
+
+"All positions" = "Todas las posiciones";
+
+"Active positions" = "Posiciones activas";
+
+"Closed positions" = "Posiciones cerradas";
+
+"Investment view" = "Vista de inversiones";
+
+"Confirmed portfolio" = "Cartera confirmada";
+
+"Cryptocurrency history" = "Historial cripto";
+
+"Historical statement values. Excluded from the confirmed portfolio total." = "Valores históricos del extracto. No se incluyen en el total de la cartera confirmada.";
+
+"No cryptocurrency history yet." = "Todavía no hay historial de criptomonedas.";
+
+"Documented units" = "Unidades documentadas";
+
+"Portfolio value in EUR, including purchases and sales. This is not a return chart." = "Valor de la cartera en EUR, incluidas compras y ventas. No representa la rentabilidad.";
+
+"No confirmed holdings to display." = "No hay posiciones confirmadas que mostrar.";
+
+"Paid-off loans (%@)" = "Préstamos liquidados (%@)";
+
+"%@ active loans" = "%@ préstamos activos";
+
+"Your loans" = "Tus préstamos";
+
+"Compare your payments and open a loan to see its details." = "Compara tus cuotas y abre un préstamo para ver sus detalles.";
+
+"All your loans are paid off." = "Todos tus préstamos están liquidados.";
+
+"TIN" = "TIN";
+
+"Open loan details" = "Abrir detalles del préstamo";
+
+"%@ · Revolving" = "%@ · Revolving";
+
+"Cryptocurrency" = "Criptomoneda";
+
+"Cryptocurrency investments" = "Inversiones en criptomonedas";
+
+"Possible fixed expenses. Review the amount and billing frequency before saving." = "Posibles gastos fijos. Revisa el importe y la frecuencia de cobro antes de guardar.";
+
+"Loans and credit cards" = "Préstamos y tarjetas";
+
+"Credit card payments" = "Pagos de tarjeta de crédito";
+
+"Bank payments to your credit card. These are shown separately from purchases and do not indicate outstanding card debt." = "Pagos del banco a tu tarjeta de crédito. Se muestran separados de las compras y no indican la deuda pendiente de la tarjeta.";
+
+"No credit card payments detected this month." = "No se han detectado pagos de tarjeta de crédito este mes.";
+
+"Paid this month · view details" = "Pagado este mes · ver detalle";
+
+"Open investment" = "Abrir inversión";
+
+"More actions" = "Más acciones";
+
+"Expanded" = "Desplegado";
+
+"Collapsed" = "Contraído";
+
+"Rent" = "Alquiler";
+
+"Dismiss suggestion" = "Descartar sugerencia";
+
+/* Refunds and smarter insights */
+"Refund" = "Devolución";
+"Refund · %@" = "Devolución · %@";
+"You spent %@ more on %@ than by this day last month." = "Llevas un %@ más gastado en %@ que a estas alturas del mes pasado.";
+"At this pace %@ would reach about %@, above its %@ budget." = "A este ritmo, %@ llegaría a unos %@, por encima de su presupuesto de %@.";
+
+/* Local financial planning */
+"%@ balance · %@ payment · %@ nominal rate" = "%@ de saldo · %@ de cuota · %@ de interés nominal";
+"%@ months of essential expenses covered" = "%@ meses de gastos esenciales cubiertos";
+"%@ of recorded income · %d of 6 months with receipts" = "%@ de los ingresos registrados · cobros en %d de 6 meses";
+"%@ spent · %@ target for 30 days" = "%@ gastados · objetivo de %@ para 30 días";
+"%d months to the target" = "%d meses hasta el objetivo";
+"%d months · %@" = "%d meses · %@";
+"%d of 30 days · starts %@" = "%d de 30 días · comienza el %@";
+"10 min: decide alternatives and the next review date." = "10 min: decide las alternativas y la próxima fecha de revisión.";
+"15 min: check comparable market evidence and its date." = "15 min: revisa referencias de mercado comparables y su fecha.";
+"15 min: choose three measurable results." = "15 min: elige tres resultados medibles.";
+"20 min: rehearse the request and likely objections." = "20 min: practica la petición y las posibles objeciones.";
+"30-day launch checklist and results" = "Plan de lanzamiento de 30 días y resultados";
+"30-day spending target" = "Objetivo de gasto para 30 días";
+"A historical scenario, not a prediction. Months with no receipts may reflect missing statements. Salary allocation can differ from the bank booking month." = "Es un escenario histórico, no una predicción. Los meses sin cobros pueden deberse a extractos incompletos. El mes presupuestario de la nómina puede diferir del mes bancario.";
+"A mathematical scenario. Contract fees, changing rates and payment dates can change the actual outcome. No payment is made by the app." = "Es un escenario matemático. Las comisiones, los cambios de tipo y las fechas de pago pueden alterar el resultado real. La app no realiza pagos.";
+"A saved plan could not be read. Restore a valid backup before editing it." = "No se ha podido leer un plan guardado. Restaura una copia válida antes de editarlo.";
+"Acceptable alternatives" = "Alternativas aceptables";
+"Add an idea to create a 30-day experiment and compare it with other projects." = "Añade una idea para crear un experimento de 30 días y compararla con otros proyectos.";
+"Add project" = "Añadir proyecto";
+"Already allocated to emergency savings" = "Ya asignado al fondo de emergencia";
+"Already saved for emergencies" = "Ahorro actual para emergencias";
+"Avalanche" = "Avalancha";
+"Budget limit" = "Límite de presupuesto";
+"Check the planning amounts and required fields." = "Revisa los importes del plan y los campos obligatorios.";
+"Choose your own target. Nothing is cancelled and no money is moved." = "Elige tu propio objetivo. No se cancela ningún servicio ni se mueve dinero.";
+"Company or sector" = "Empresa o sector";
+"Compare project assumptions" = "Comparar hipótesis de los proyectos";
+"Compare repayment strategies" = "Comparar estrategias de pago";
+"Compared with the previous spending pace. A reduction does not establish that this action caused it." = "Comparación con el ritmo de gasto anterior. Una reducción no demuestra que la haya causado esta acción.";
+"Competition" = "Competencia";
+"Complete review" = "Finalizar revisión";
+"Configure comparison" = "Configurar comparación";
+"Confirm constant rates, fixed payments and no new borrowing to compare plans." = "Confirma tipos constantes, cuotas fijas y ausencia de nueva deuda para comparar planes.";
+"Confirm income source" = "Confirmar fuente de ingresos";
+"Confirm your essential monthly expenses to size an emergency fund. You can use a history estimate after checking that all three months are complete." = "Confirma tus gastos esenciales mensuales para calcular el fondo de emergencia. Puedes usar una estimación histórica tras comprobar que los tres meses están completos.";
+"Confirmed source" = "Fuente confirmada";
+"Contribution plan" = "Plan de aportaciones";
+"Contribution scenarios" = "Escenarios de aportación";
+"Costs paid" = "Costes pagados";
+"Coverage: %d months" = "Cobertura: %d meses";
+"Current annual gross salary" = "Salario bruto anual actual";
+"Current monthly savings target" = "Objetivo mensual de ahorro actual";
+"Customer, problem and hypothesis" = "Cliente, problema e hipótesis";
+"Day of month" = "Día del mes";
+"Days 15–21: test a small offer within your time and money limits." = "Días 15–21: prueba una oferta pequeña dentro de tus límites de tiempo y dinero.";
+"Days 1–7: define a customer, a problem and a testable hypothesis." = "Días 1–7: define un cliente, un problema y una hipótesis comprobable.";
+"Days 22–30: record results and decide whether to continue, change or stop." = "Días 22–30: registra resultados y decide si continuar, cambiar o parar.";
+"Days 8–14: gather demand and competition evidence from real conversations." = "Días 8–14: reúne pruebas de demanda y competencia mediante conversaciones reales.";
+"Debt balance" = "Deuda pendiente";
+"Debt balance by repayment strategy" = "Deuda pendiente por estrategia de pago";
+"Debt plans" = "Planes de deuda";
+"Delete project" = "Eliminar proyecto";
+"Delete this project?" = "¿Eliminar este proyecto?";
+"Demand" = "Demanda";
+"Demand, competition and evidence sources" = "Demanda, competencia y fuentes de información";
+"Destination account or purpose" = "Cuenta de destino o finalidad";
+"Dismiss" = "Descartar";
+"Dismissed and postponed" = "Descartadas y pospuestas";
+"Dividends and interest" = "Dividendos e intereses";
+"Ease" = "Facilidad";
+"Edit savings plan" = "Editar plan de ahorro";
+"Edit the three scripts" = "Editar los tres guiones";
+"Editable planning scenarios, without investment returns. The monthly margin uses recorded income and expenses from the previous three full months; missing history can distort it." = "Escenarios editables, sin rentabilidad de inversiones. El margen mensual usa los ingresos y gastos registrados en los tres meses completos anteriores; un historial incompleto puede distorsionarlo.";
+"Emergency fund" = "Fondo de emergencia";
+"Emergency fund and saving priorities" = "Fondo de emergencia y prioridades de ahorro";
+"Emergency fund target" = "Objetivo del fondo de emergencia";
+"Emergency savings balance" = "Saldo del fondo de emergencia";
+"Enter manually" = "Introducir manualmente";
+"Essential monthly expenses" = "Gastos esenciales mensuales";
+"Estimate essential expenses from history" = "Estimar gastos esenciales con el historial";
+"Estimated interest and fees" = "Intereses y comisiones estimados";
+"Estimated monthly margin: %@" = "Margen mensual estimado: %@";
+"Evidence and your assessment" = "Pruebas y valoración personal";
+"Experience" = "Experiencia";
+"Experiment start" = "Inicio del experimento";
+"Extra monthly budget" = "Presupuesto extra mensual";
+"Extra repayment fee assumption (%)" = "Comisión supuesta por amortización extra (%)";
+"First cleared: %@" = "Primera deuda liquidada: %@";
+"Goal priority after the emergency fund" = "Prioridad de metas tras el fondo de emergencia";
+"Higher contribution" = "Aportación mayor";
+"Hours available per week" = "Horas disponibles por semana";
+"Hours spent" = "Horas dedicadas";
+"Hybrid" = "Híbrida";
+"Hybrid small-debt threshold" = "Umbral de deuda pequeña para la estrategia híbrida";
+"I confirm constant rates, fixed payments and no new borrowing for this scenario." = "Confirmo tipos constantes, cuotas fijas y ausencia de nueva deuda para este escenario.";
+"I confirm the previous three full months contain all household expenses." = "Confirmo que los tres meses completos anteriores incluyen todos los gastos del hogar.";
+"I understand the budget constraint. Could we agree on measurable milestones and a review in 90 days? In the meantime, I would like to explore %@. Can we put the next steps and review date in writing?" = "Entiendo la limitación presupuestaria. ¿Podemos acordar objetivos medibles y una revisión dentro de 90 días? Mientras tanto, me gustaría explorar %@. ¿Podemos dejar por escrito los siguientes pasos y la fecha de revisión?";
+"I would like to review my compensation for %@. My recent results include: %@. I would like to discuss an annual gross salary of %@. What would be needed to agree on that level?" = "Me gustaría revisar mi remuneración por %@. Mis resultados recientes incluyen: %@. Quisiera plantear un salario bruto anual de %@. ¿Qué sería necesario para acordar ese nivel?";
+"Idea and limits" = "Idea y límites";
+"Included debts" = "Deudas incluidas";
+"Income concentration scenario" = "Escenario de concentración de ingresos";
+"Income growth" = "Aumentar ingresos";
+"Income sources" = "Fuentes de ingresos";
+"Initial budget limit" = "Límite del presupuesto inicial";
+"Interest %@ · fees %@" = "Intereses %@ · comisiones %@";
+"Largest recorded source: %@ (%@)." = "Mayor fuente registrada: %@ (%@).";
+"Local, editable templates using the details you provide. Annual gross salary is entered manually; it is never inferred from net bank receipts. Market evidence must include a source, date and comparable role." = "Plantillas locales y editables con los datos que introduces. El salario bruto anual se introduce manualmente; nunca se deduce de los abonos netos. Las referencias de mercado deben incluir fuente, fecha y un puesto comparable.";
+"Lowest estimated cost under these assumptions: %@." = "Menor coste estimado con estos supuestos: %@.";
+"Manual project tracking. Avoid counting these figures again as bank transactions." = "Seguimiento manual del proyecto. Evita volver a contabilizar estos importes como movimientos bancarios.";
+"Market evidence: source, date, location and comparable role" = "Referencias de mercado: fuente, fecha, ubicación y puesto comparable";
+"Measurable achievements" = "Logros medibles";
+"Monthly contribution" = "Aportación mensual";
+"Monthly income history" = "Historial mensual de ingresos";
+"Monthly payments and payoff order" = "Pagos mensuales y orden de liquidación";
+"Monthly schedule" = "Calendario mensual";
+"Move up" = "Subir prioridad";
+"Name and classify source" = "Nombrar y clasificar fuente";
+"Next contribution allocation" = "Reparto de la próxima aportación";
+"No completion within 100 years at this contribution" = "Sin fecha de finalización en 100 años con esta aportación";
+"No income recorded in the previous six full months. Add history to analyse sources." = "No hay ingresos registrados en los seis meses completos anteriores. Añade historial para analizar las fuentes.";
+"No new opportunities found. Import more history or review your active actions." = "No se han encontrado nuevas oportunidades. Importa más historial o revisa tus acciones activas.";
+"No positive unit margin" = "Sin margen unitario positivo";
+"No result" = "Sin resultado";
+"Objections and a one-hour rehearsal" = "Objeciones y práctica de una hora";
+"Observed net per hour" = "Resultado neto observado por hora";
+"Observed reduction to date: %@" = "Reducción observada hasta hoy: %@";
+"Observed results" = "Resultados observados";
+"Observed revenue minus costs" = "Ingresos observados menos costes";
+"One shared monthly amount: emergency fund first, then your ordered goals. This preview does not create contributions or reserve an additional amount." = "Un único importe mensual: primero el fondo de emergencia y después las metas ordenadas. Esta vista no crea aportaciones ni reserva un importe adicional.";
+"Pay %@ · balance %@" = "Pago %@ · saldo %@";
+"Planned contribution" = "Aportación planificada";
+"Planning" = "Planificación";
+"Planning area" = "Área de planificación";
+"Possible bank fees. Check the charge and your account conditions." = "Posibles comisiones bancarias. Revisa el cargo y las condiciones de tu cuenta.";
+"Postpone 30 days" = "Posponer 30 días";
+"Prepare and edit scripts" = "Preparar y editar guiones";
+"Prepare salary negotiation" = "Preparar negociación salarial";
+"Previous 30 days" = "30 días anteriores";
+"Price per unit or service" = "Precio por unidad o servicio";
+"Project" = "Proyecto";
+"Project name" = "Nombre del proyecto";
+"Ratings 1–5 are manual. Higher competition and risk mean more exposure, not a better score. No automatic ranking is generated." = "Las valoraciones de 1 a 5 son manuales. Una competencia o un riesgo mayores indican más exposición, no una mejor puntuación. No se genera una clasificación automática.";
+"Recorded costs exceed this project's budget." = "Los costes registrados superan el presupuesto de este proyecto.";
+"Recorded monthly average without this source: %@" = "Media mensual registrada sin esta fuente: %@";
+"Recorded spending · last 30 days" = "Gasto registrado · últimos 30 días";
+"Recurring subscription. Confirm whether you still use it before changing anything." = "Suscripción recurrente. Confirma si aún la usas antes de cambiar nada.";
+"Regenerate scripts from the fields" = "Regenerar guiones con los datos del formulario";
+"Remind me locally before the contribution day" = "Recordarme la aportación mediante una notificación local";
+"Reminders require notifications to be enabled in Settings. No amounts appear in notifications." = "Los recordatorios requieren activar las notificaciones en Ajustes. Las notificaciones no muestran importes.";
+"Rental income" = "Ingresos por alquileres";
+"Replaces the current target used in Safe to spend. It is not added to it." = "Sustituye el objetivo actual de Disponible para gastar. No se suma a él.";
+"Request a raise" = "Solicitar un aumento";
+"Respond to an offer" = "Responder a una oferta";
+"Results and next decision" = "Resultados y próxima decisión";
+"Revenue received" = "Ingresos cobrados";
+"Review again" = "Volver a revisar";
+"Review on %@" = "Revisión el %@";
+"Review opportunities" = "Oportunidades para revisar";
+"Review signals from the last 30 days. These do not prove a purchase was unnecessary or a bill was overpriced. Amounts are not added across overlapping opportunities." = "Señales de los últimos 30 días. No demuestran que una compra fuera innecesaria o una factura excesiva. No se suman importes de oportunidades que se solapan.";
+"Review the estimate and add any annual bills not represented in these months." = "Revisa la estimación y añade los recibos anuales que no estén representados en estos meses.";
+"Review your planned contribution and arrange it with your bank." = "Revisa tu aportación prevista y prográmala en tu banco.";
+"Review your spending action" = "Revisa tu acción de gasto";
+"Revolving cards are approximated with the fixed payment you confirm. Variable payments, rate reviews and new purchases are not modelled." = "Las tarjetas revolving se aproximan con la cuota fija que confirmes. No se simulan cuotas variables, revisiones de tipos ni nuevas compras.";
+"Risk" = "Riesgo";
+"Role" = "Puesto";
+"Salary negotiation" = "Negociación salarial";
+"Saved plans" = "Planes guardados";
+"Savings plan" = "Plan de ahorro";
+"Savings plan reminder" = "Recordatorio del plan de ahorro";
+"Scalability" = "Escalabilidad";
+"Select debts with valid balances, rates and positive payments." = "Selecciona deudas con saldos y tipos válidos y cuotas positivas.";
+"Services or freelance" = "Servicios o trabajo autónomo";
+"Set a 30-day target" = "Fijar un objetivo de 30 días";
+"Several small purchases add up. Choose a realistic limit if you want to reduce them." = "Varias compras pequeñas se acumulan. Elige un límite realista si quieres reducirlas.";
+"Side project experiment" = "Experimento de proyecto secundario";
+"Side projects" = "Proyectos secundarios";
+"Six completed budget months. Transfers between your accounts and purchase refunds are excluded. Confirm payer groups; different payers can belong to the same source." = "Seis meses presupuestarios completos. Se excluyen traspasos propios y devoluciones de compras. Confirma las agrupaciones: distintos pagadores pueden pertenecer a la misma fuente.";
+"Skills and resources" = "Habilidades y recursos";
+"Small contribution" = "Aportación pequeña";
+"Snowball" = "Bola de nieve";
+"Snowball: smallest balance first. Avalanche: highest nominal rate first. Hybrid: clear one debt below your threshold, then use avalanche." = "Bola de nieve: primero el saldo menor. Avalancha: primero el tipo nominal mayor. Híbrida: liquida una deuda inferior a tu umbral y después aplica avalancha.";
+"Source name" = "Nombre de la fuente";
+"Source type" = "Tipo de fuente";
+"Speed" = "Rapidez";
+"Spending opportunities" = "Oportunidades de ahorro";
+"Spending rose compared with the previous 30 days. Check for one-off purchases or seasonal changes." = "El gasto aumentó respecto a los 30 días anteriores. Revisa si hubo compras puntuales o cambios estacionales.";
+"Strategy" = "Estrategia";
+"Success criteria" = "Criterios de éxito";
+"Success criteria after 30 days" = "Criterios de éxito a los 30 días";
+"Suggested payer group" = "Agrupación de pagadores sugerida";
+"Supporting movements" = "Movimientos que lo justifican";
+"Target annual gross salary" = "Objetivo de salario bruto anual";
+"Target spending for 30 days" = "Objetivo de gasto para 30 días";
+"Test ideas within a budget and time limit. Ratings and market evidence are yours; the app does not claim to validate demand or guarantee a first customer. Project figures do not create bank movements." = "Prueba ideas con límites de presupuesto y tiempo. Las valoraciones y pruebas de mercado son tuyas; la app no valida la demanda ni garantiza un primer cliente. Los datos del proyecto no crean movimientos bancarios.";
+"Thank you for the offer for %@. Based on the responsibilities and my experience, I would like to discuss %@ gross per year. My supporting results are: %@. Is there room to adjust the proposal?" = "Gracias por la oferta para %@. Por las responsabilidades y mi experiencia, me gustaría plantear %@ brutos al año. Los resultados que aporto son: %@. ¿Hay margen para ajustar la propuesta?";
+"The app plans and reminds; schedule actual transfers with your bank. Goal contributions are allocations, not proof that money moved." = "La app planifica y recuerda; programa las transferencias reales en tu banco. Las aportaciones a metas son asignaciones, no una confirmación de que se haya movido dinero.";
+"The debts are not cleared within the simulation limit." = "Las deudas no se liquidan dentro del límite de la simulación.";
+"The linked goal is missing or archived. Choose another goal or enter savings manually." = "La meta vinculada no existe o está archivada. Elige otra meta o introduce el ahorro manualmente.";
+"The monthly budget does not reduce total debt. Increase it or review the payments." = "El presupuesto mensual no reduce la deuda total. Auméntalo o revisa las cuotas.";
+"The same monthly budget is used in all three plans. Freed payments are redirected to the remaining debts. The simulation begins next month using current balances." = "Los tres planes usan el mismo presupuesto mensual. Las cuotas liberadas se destinan a las deudas restantes. La simulación comienza el próximo mes con los saldos actuales.";
+"The simulation exceeds its calculation limits." = "La simulación supera sus límites de cálculo.";
+"Three to six months is an editable starting point. Include annual bills and adapt the amount to your household." = "Entre tres y seis meses es un punto de partida editable. Incluye los recibos anuales y adapta el importe a tu hogar.";
+"Too early: ask which results and review date would support a raise. Salary band: ask about the next level and its criteria. No budget: discuss alternatives and confirm a review date." = "Demasiado pronto: pregunta qué resultados y fecha de revisión permitirían un aumento. Banda salarial: pregunta por el siguiente nivel y sus criterios. Sin presupuesto: plantea alternativas y confirma una fecha de revisión.";
+"Turn your financial records into plans you can review and track." = "Convierte tus registros financieros en planes que puedas revisar y seguir.";
+"Unassessed" = "Sin evaluar";
+"Unassigned income" = "Ingreso sin asignar";
+"Unit margin" = "Margen por unidad";
+"Units to recover the initial budget: %@" = "Unidades para recuperar el presupuesto inicial: %@";
+"Use a fee assumption that fits the included contracts, or compare debts separately. Zero means fees are excluded, not that your lender charges none." = "Usa una comisión que se ajuste a los contratos incluidos o compara las deudas por separado. Cero excluye las comisiones del cálculo; no significa que tu entidad no las cobre.";
+"Use history estimate" = "Usar estimación del historial";
+"Use the same source name to combine related payer groups. This label does not change bank movements or their categories." = "Usa el mismo nombre de fuente para unir grupos de pagadores relacionados. Esta etiqueta no modifica los movimientos ni sus categorías.";
+"Use this as the monthly savings target" = "Usar como objetivo mensual de ahorro";
+"Variable cost per unit" = "Coste variable por unidad";
+"When there is no budget" = "Cuando no hay presupuesto";
+"Where your recorded income comes from" = "De dónde vienen tus ingresos registrados";
+"Your 30-day actions" = "Tus acciones de 30 días";
+"Your 30-day review is ready in Planning." = "Tu revisión de 30 días está disponible en Planificación.";
+"[add measurable achievements]" = "[añade logros medibles]";
+"[annual gross target]" = "[objetivo bruto anual]";
+"a bonus, training, flexibility or a review in 90 days" = "un bonus, formación, flexibilidad o una revisión dentro de 90 días";
+"my role" = "mi puesto";
+"Payoff order" = "Orden de liquidación";
+"Cleared: %@" = "Liquidada: %@";
+"Scenarios without investment returns. The monthly margin uses the income and expenses you confirm in the plan." = "Escenarios sin rentabilidad de inversiones. El margen mensual usa los ingresos y gastos que confirmes en el plan.";
+"Confirm income and expenses to assess the monthly margin." = "Confirma los ingresos y gastos para calcular el margen mensual.";
+"Monthly margin assumptions" = "Supuestos del margen mensual";
+"Use confirmed income and expenses" = "Usar ingresos y gastos confirmados";
+"Confirmed monthly net income" = "Ingresos netos mensuales confirmados";
+"Monthly expenses excluding savings" = "Gastos mensuales sin incluir el ahorro";
+"Use three full months for the margin" = "Usar tres meses completos para el margen";
+"For irregular income, enter a cautious monthly scenario. Do not treat missing bank history as zero income or zero expenses." = "Para ingresos irregulares, introduce un escenario mensual prudente. Un historial bancario incompleto no equivale a ingresos o gastos nulos.";
+
+/* Financial independence and percentage-budget scenarios */
+"%@ nominal · %@ in today's money" = "%@ nominales · %@ en dinero de hoy";
+"%@ of your scenario income" = "%@ de los ingresos del escenario";
+"%@ per month · %@ withdrawal assumption" = "%@ al mes · retirada supuesta del %@";
+"%@ recorded / %@ limit" = "%@ registrados / %@ de límite";
+"%d months of essential expenses" = "%d meses de gastos esenciales";
+"%d months of net income" = "%d meses de ingresos netos";
+"1 · Invested capital target" = "1 · Objetivo de capital invertido";
+"2 · Monthly saving and investment" = "2 · Ahorro e inversión mensual";
+"3 · Emergency reserve target" = "3 · Objetivo del fondo de emergencia";
+"4 · Wants and leisure limit" = "4 · Límite de ocio y deseos";
+"4% gives the video's monthly income ×300. This withdrawal assumption is separate from the return used to accumulate capital." = "El 4 % equivale a multiplicar los ingresos mensuales por 300, como en el vídeo. Esta hipótesis de retirada es independiente de la rentabilidad usada para acumular capital.";
+"5 · Needs and fixed essentials limit" = "5 · Límite de necesidades y gastos esenciales";
+"A salary-based reserve is the video's reference. Expense-based coverage uses your essential costs. Existing goals and savings balances are never added to investment capital." = "El vídeo toma el sueldo como referencia para la reserva. La cobertura por gastos usa tus costes esenciales. Las metas y los ahorros existentes nunca se suman al capital invertido.";
+"Above the chosen limit by %@" = "Supera el límite elegido en %@";
+"Account fees over the term" = "Comisiones de la cuenta durante el plazo";
+"Annual investment fee assumption (%)" = "Comisión anual de inversión supuesta (%)";
+"Annual withdrawal assumption (%)" = "Retirada anual supuesta (%)";
+"Assumed annual gross return (%)" = "Rentabilidad bruta anual supuesta (%)";
+"Assumed annual inflation (%)" = "Inflación anual supuesta (%)";
+"Base the reserve on monthly income, as in the video" = "Calcular la reserva con los ingresos mensuales, como en el vídeo";
+"Based on the video's 50/30/20 example. Percentages, emergency coverage and investment assumptions are editable; this is a scenario, not a promise of financial independence." = "Basado en el ejemplo 50/30/20 del vídeo. Puedes editar porcentajes, cobertura y supuestos de inversión; es un escenario, no una promesa de independencia financiera.";
+"Budgeting guidance · Finanzas para Todos" = "Guía de presupuesto · Finanzas para Todos";
+"Calculation sources and assumptions" = "Fuentes y supuestos de cálculo";
+"Capital" = "Capital";
+"Capital target" = "Objetivo de capital";
+"Capital target and investment horizon" = "Objetivo de capital y horizonte de inversión";
+"Cash balance to simulate" = "Saldo en efectivo para simular";
+"Cashback eligibility assumptions" = "Supuestos de elegibilidad de las devoluciones";
+"Cashback rate (%)" = "Porcentaje de devolución (%)";
+"Choose which categories count as needs" = "Elegir qué categorías son necesidades";
+"Chosen emergency target" = "Objetivo de emergencia elegido";
+"Configure bank assumptions" = "Configurar supuestos bancarios";
+"Confirm your income and a positive target before projecting." = "Confirma los ingresos y un objetivo positivo antes de calcular la proyección.";
+"Confirmed emergency balance" = "Saldo de emergencia confirmado";
+"Constant nominal contributions at month end. Returns are compounded monthly after the annual fee assumption; inflation adjusts purchasing power and the target. Taxes on investment sales, market volatility and withdrawal sustainability are not modelled." = "Aportaciones nominales constantes a final de mes. La rentabilidad se capitaliza mensualmente tras la comisión anual supuesta; la inflación ajusta el poder adquisitivo y el objetivo. No se simulan impuestos sobre ventas, volatilidad ni sostenibilidad de las retiradas.";
+"Copy my existing savings plan assumptions" = "Copiar los supuestos de mi plan de ahorro";
+"Current invested capital" = "Capital invertido actual";
+"Desired monthly income in today's money" = "Ingresos mensuales deseados en dinero de hoy";
+"Edit independence scenario" = "Editar escenario de independencia";
+"Eligible purchases per month" = "Compras elegibles al mes";
+"Emergency fund before investment contributions" = "Fondo de emergencia antes de aportar a inversiones";
+"Emergency reserve assumptions" = "Supuestos del fondo de emergencia";
+"Enter only purchases that satisfy the current terms. Required investment contributions remain your invested money and are shown separately from fees. Cashback may have additional conditions and tax consequences." = "Introduce solo compras que cumplan las condiciones vigentes. Las aportaciones obligatorias siguen siendo dinero invertido tuyo y se muestran aparte de las comisiones. Las devoluciones pueden tener otras condiciones y consecuencias fiscales.";
+"Enter your own net monthly income, or load the video's 1,300 example to explore the calculations." = "Introduce tus ingresos netos mensuales o carga el ejemplo de 1.300 del vídeo para explorar los cálculos.";
+"Estimated interest tax" = "Impuesto estimado sobre intereses";
+"Estimated tax on interest (%)" = "Impuesto estimado sobre intereses (%)";
+"Fill the emergency reserve before investing new contributions" = "Completar el fondo de emergencia antes de invertir nuevas aportaciones";
+"Financial independence" = "Independencia financiera";
+"Gross eligible cashback, separate" = "Devoluciones brutas elegibles, por separado";
+"Gross interest over the selected term" = "Intereses brutos durante el plazo elegido";
+"How long the capital target could take" = "Cuánto podría tardar el objetivo de capital";
+"I have checked that the previous three full months of income are complete." = "He comprobado que los tres meses completos anteriores incluyen todos los ingresos.";
+"I have reviewed the rate, term, caps and eligibility for this scenario." = "He revisado el tipo, el plazo, los límites y la elegibilidad de este escenario.";
+"Income and percentage allocation" = "Ingresos y reparto por porcentajes";
+"Initial capital plus investment contributions" = "Capital inicial más aportaciones a inversiones";
+"Interest after estimated tax and fees" = "Intereses tras impuestos estimados y comisiones";
+"Interest and cashback scenario" = "Escenario de intereses y devoluciones";
+"Investment risks · CNMV" = "Riesgos de inversión · CNMV";
+"Limits use your confirmed scenario income. Current-month spending is partial. Own transfers and refunds follow the app's accounting rules; investment purchases and goal allocations are not added to saving entries." = "Los límites usan los ingresos confirmados del escenario. El gasto del mes actual es parcial. Traspasos propios y devoluciones siguen las reglas contables de la app; las compras de inversiones y las asignaciones a metas no se suman a los movimientos de ahorro.";
+"Load the video's example" = "Cargar el ejemplo del vídeo";
+"Maximum cashback per month" = "Devolución máxima al mes";
+"Maximum remunerated balance" = "Saldo máximo remunerado";
+"Monthly account fees" = "Comisiones mensuales de la cuenta";
+"Monthly gross interest is reinvested, with the cap checked each month. Tax and account fees are estimated separately. Cashback is not added to investment forecasts or income; its tax treatment and eligibility depend on the contract." = "Los intereses brutos se reinvierten cada mes y se comprueba el límite remunerado. Impuestos y comisiones se estiman por separado. Las devoluciones no se añaden a las proyecciones ni a los ingresos; su fiscalidad y elegibilidad dependen del contrato.";
+"Needs and fixed essentials" = "Necesidades y gastos esenciales";
+"Needs and fixed essentials (%)" = "Necesidades y gastos esenciales (%)";
+"Net monthly income for this scenario" = "Ingresos netos mensuales del escenario";
+"Open my savings plan" = "Abrir mi plan de ahorro";
+"Other and external transfers to classify" = "Otros gastos y traspasos externos por clasificar";
+"Percentage budget versus recorded spending" = "Presupuesto por porcentajes frente al gasto registrado";
+"Projected emergency reserve, kept separate" = "Fondo de emergencia proyectado, por separado";
+"Projected invested capital in today's money" = "Capital invertido proyectado en dinero de hoy";
+"Projected nominal invested capital" = "Capital invertido nominal proyectado";
+"Projected real capital if contributions start five years later: %@" = "Capital real proyectado si las aportaciones empiezan cinco años después: %@";
+"Projection horizon: %d years" = "Horizonte de proyección: %d años";
+"Real invested capital and the target over time" = "Capital invertido real y objetivo a lo largo del tiempo";
+"Recorded income in this budget month" = "Ingresos registrados en este mes presupuestario";
+"Recorded saving-category entries" = "Movimientos registrados en la categoría Ahorro";
+"Remaining named expense categories count as wants. Other and external-transfer entries remain unclassified until you review their movements. Split movements keep their category portions." = "Las demás categorías de gasto identificadas cuentan como deseos. Otros gastos y traspasos externos quedan sin clasificar hasta que revises sus movimientos. Los movimientos divididos conservan sus partes por categoría.";
+"Remunerated cash scenario" = "Escenario de efectivo remunerado";
+"Replaces the existing monthly savings target. It does not add another reserve or execute investments." = "Sustituye el objetivo mensual de ahorro existente. No añade otra reserva ni ejecuta inversiones.";
+"Required investment contributions, not a fee" = "Aportaciones de inversión exigidas, no comisiones";
+"Required monthly investment, if any" = "Inversión mensual exigida, si existe";
+"Reset percentages to 50/30/20" = "Restablecer porcentajes a 50/30/20";
+"Saving and investment (%)" = "Ahorro e inversión (%)";
+"Scenario" = "Escenario";
+"Start contributions five years later" = "Empezar a aportar cinco años después";
+"Start now" = "Empezar ahora";
+"Target capital in today's money" = "Objetivo de capital en dinero de hoy";
+"Target first reached in the scenario after %d years and %d months." = "En el escenario se alcanza el objetivo por primera vez tras %d años y %d meses.";
+"Term: %d months" = "Plazo: %d meses";
+"The entered rate is effective annual rate (TAE)" = "El tipo introducido es la tasa anual equivalente (TAE)";
+"The projection fills the emergency reserve first, then invests the same monthly allocation. The reserve never counts as invested capital." = "La proyección completa primero el fondo de emergencia y después invierte la misma asignación mensual. La reserva nunca cuenta como capital invertido.";
+"The projection invests the full monthly allocation immediately. It does not assume the emergency reserve is already funded." = "La proyección invierte toda la asignación mensual desde el inicio. No presupone que el fondo de emergencia esté completo.";
+"The scenario exceeds the calculation limits. Shorten the horizon or review the rates." = "El escenario supera los límites de cálculo. Reduce el horizonte o revisa los tipos.";
+"The target is not reached within the selected horizon." = "El objetivo no se alcanza dentro del horizonte elegido.";
+"The three percentages must total 100. Savings and investment share one allocation; they are not two separate 20% amounts." = "Los tres porcentajes deben sumar 100. Ahorro e inversión comparten una asignación; no son dos importes separados del 20 %.";
+"The video's final section is a bank promotion. Enter current terms yourself: rate, eligible balance, duration, caps, fees and purchase eligibility. No advertised offer is assumed to be current." = "La parte final del vídeo es una promoción bancaria. Introduce las condiciones actuales: tipo, saldo elegible, duración, límites, comisiones y compras admitidas. No se presupone que la oferta anunciada siga vigente.";
+"The video's salary ×300 corresponds to annual income divided by a 4% withdrawal assumption. It does not establish a guaranteed yield, dividends or a safe withdrawal rate." = "Multiplicar el sueldo por 300 equivale a dividir los ingresos anuales entre una retirada supuesta del 4 %. No establece una rentabilidad garantizada, unos dividendos ni una tasa segura de retirada.";
+"There is a monthly cashback cap" = "Existe un límite mensual de devolución";
+"There is a remunerated balance cap" = "Existe un límite de saldo remunerado";
+"These are manual assumptions, not verified bank offers. No account is opened and no payment, purchase or investment is executed." = "Son supuestos manuales, no ofertas bancarias verificadas. No se abre ninguna cuenta ni se ejecutan pagos, compras o inversiones.";
+"Use monthly income as the replacement target" = "Usar los ingresos mensuales como objetivo de sustitución";
+"Use the confirmed portfolio value" = "Usar el valor confirmado de la cartera";
+"Use the last three full months of recorded income" = "Usar los ingresos registrados de los tres meses completos anteriores";
+"Use the percentage allocation as my monthly savings target" = "Usar la asignación porcentual como objetivo mensual de ahorro";
+"Uses the app's confirmed valuations in EUR. Unconfirmed import history and the emergency fund are excluded. A portfolio snapshot is not spendable cash." = "Usa las valoraciones confirmadas de la app en EUR. Se excluyen el historial importado sin confirmar y el fondo de emergencia. El valor de la cartera no es efectivo disponible para gastar.";
+"Video reference: three salaries" = "Referencia del vídeo: tres sueldos";
+"Wants and leisure" = "Ocio y deseos";
+"Wants and leisure (%)" = "Ocio y deseos (%)";
+"When off, the rate is nominal annual rate (TIN) with monthly compounding. Both calculations assume monthly gross reinvestment, not the provider's exact payment schedule." = "Si está desactivado, se usa el tipo de interés nominal anual (TIN) con capitalización mensual. Ambos cálculos suponen reinversión bruta mensual, no el calendario exacto de la entidad.";
+"Year %d" = "Año %d";
+"Yearly projection details" = "Detalle anual de la proyección";
+"Years" = "Años";
+"Your income, five planning numbers" = "Tus ingresos, cinco cifras para planificar";
+"Zero return is the initial assumption. You can model losses or gains. A constant scenario does not reproduce market volatility or guarantee income for life." = "El supuesto inicial es una rentabilidad cero. Puedes simular pérdidas o ganancias. Un escenario constante no reproduce la volatilidad ni garantiza ingresos de por vida.";
+"%d-year scenario · annual return %@ · fees %@ · inflation %@" = "Escenario de %d años · rentabilidad anual %@ · comisiones %@ · inflación %@";
+
+"Debt overview" = "Tu deuda, de un vistazo";
+
+"Debt distribution" = "Distribución de la deuda";
+
+"Hide payments" = "Ocultar pagos";
+
+"Show payments" = "Ver pagos";
+
+"Your balances, payments and progress at a glance." = "Consulta tus saldos, cuotas y avances.";
+
+"No loans match this filter." = "No hay préstamos con este filtro.";
+
+"Loan type" = "Tipo de préstamo";
+
+"All loans" = "Todos";
+
+"Revolving" = "Revolving";
+
+"Sort by" = "Ordenar por";
+
+"Highest interest" = "Mayor interés";
+
+"View" = "Vista";
+
+"Cards" = "Fichas";
+
+"List" = "Lista";
+
+"Repayment progress" = "Progreso de amortización";
+
+"Original principal not confirmed" = "Capital inicial sin confirmar";
+
+"Notices (%d)" = "Avisos (%d)";
+
+"Notices" = "Avisos";
+
+"Review your financial notices" = "Revisar tus avisos financieros";
+
+"Your financial notices" = "Tus avisos financieros";
+
+"Important changes and questions, all in one place." = "Cambios importantes y preguntas, en un solo lugar.";
+
+"No notices need your attention right now." = "Ahora mismo no tienes avisos pendientes.";
+
+"Remind me tomorrow" = "Recordar mañana";
+
+"Mark as reviewed" = "Marcar como revisados";
+
+"Recurring payment confirmed" = "Gasto fijo confirmado";
+
+"Could not save recurring payment" = "No se ha podido guardar el gasto fijo";
+
+/* Fixed expenses workbench */
+"Your monthly commitment" = "Tu compromiso mensual";
+"Monthly equivalent · %d confirmed payments" = "Equivalente mensual · %d pagos confirmados";
+"%@ per year" = "%@ al año";
+"Future estimates use your saved amounts. Unmatched past charges are shown separately." = "La previsión usa los importes guardados. Los cobros pasados sin localizar se muestran aparte.";
+"Payment agenda" = "Agenda de pagos";
+"No payments expected in the next 30 days." = "No hay pagos previstos en los próximos 30 días.";
+"Needs a look" = "Para revisar";
+"No review signals" = "Sin avisos que revisar";
+"No discrepancies found in available movements. Checks depend on the history you have added." = "No se han encontrado discrepancias en los cobros recientes. La comprobación depende de los movimientos disponibles.";
+"%d charges not found" = "%d cobros sin localizar";
+"A missing charge may mean the statement is incomplete. Review before changing the plan." = "Puede que falten movimientos en el extracto. Compruébalo antes de cambiar la planificación.";
+"Expected on %@" = "Previsto el %@";
+"Amount differs from your plan" = "Importe distinto al previsto";
+"Saved %@ · observed %@ on %@" = "Guardado: %@ · cobrado: %@ el %@";
+"Review amount" = "Revisar importe";
+"Where it goes" = "Cómo se reparte";
+"Monthly equivalents, including non-monthly bills." = "Equivalentes mensuales, incluidos los recibos de otras frecuencias.";
+"Search payments" = "Buscar pagos";
+"No payments match your filters." = "No hay pagos con estos filtros.";
+"All payments" = "Todos los pagos";
+"Monthly cost" = "Coste mensual";
+"Show" = "Mostrar";
+"per month" = "al mes";
+
+"* Includes historical crypto estimates. Not a current market valuation." = "* Incluye estimaciones históricas de cripto. No es una valoración de mercado actual.";
+
+"Historical estimate" = "Estimación histórica";
+
+"Your crypto is included in the estimated total when a price and EUR exchange rate are available. Confirm balances and costs to calculate returns." = "Tus criptomonedas se incluyen en el total estimado cuando hay un precio y un cambio a euros. Confirma saldos y costes para calcular su rentabilidad.";
+
+"Incomplete balance history" = "Historial de saldo incompleto";
+
+"Missing price" = "Falta el precio";
+
+"EUR exchange rate missing" = "Falta el cambio a euros";
+
+"Included in estimated total" = "Incluida en el total estimado";
+
+"Portfolio with historical estimates" = "Cartera con estimaciones históricas";
+
+"A clear view of your investments" = "Todas tus inversiones, con el origen de cada valoración";
+
+"Crypto · historical estimate" = "Cripto · estimación histórica";
+
+"Historical estimates are not current prices. Unpriced balances are excluded; returns cover confirmed positions only." = "Las estimaciones históricas no son precios actuales. Se excluyen los saldos sin valoración; la rentabilidad solo incluye posiciones confirmadas.";
+
+"Return · confirmed positions" = "Rentabilidad · posiciones confirmadas";
+
+"Confirmed value over time" = "Evolución del valor confirmado";
+
+"Confirmed history only. Historical crypto estimates are excluded. Purchases and sales affect the chart; it does not measure return." = "Solo historial confirmado, sin estimaciones de cripto. Las compras y ventas afectan al gráfico; no mide la rentabilidad.";
+
+"Details" = "Detalles";
+
+"Portfolio · valued in EUR" = "Cartera · valorada en euros";
+"Separate amount · EUR exchange rate needed" = "Importe aparte · falta el cambio a euros";
+
+"Reject" = "Rechazar";
+
+/* Visual system — navigation and page hierarchy */
+"Day to day" = "Día a día";
+"Your future" = "Tu futuro";
+"Your overview" = "Tu resumen";
+"A clear view of your month, your spending and your next steps." = "Tu mes, tus gastos y tus próximos pasos, de un vistazo.";
+"Your balances, repayments and path to becoming debt free." = "Tus saldos, tus cuotas y el camino para saldar tus deudas.";
+"Portfolio value, allocation and performance in one place." = "El valor, la distribución y la evolución de tu cartera.";
+"Know what is coming up and keep recurring costs in view." = "Anticipa los próximos pagos y controla tus gastos habituales.";
+"Review your activity and find exactly what you need." = "Revisa tus movimientos y encuentra lo que necesitas.";
+
+"Your changes were not saved" = "No se guardaron los cambios";
+"OK" = "Aceptar";
+
+/* Singular variants (used when the count is 1) */
+"%d movements [one]" = "%d movimiento";
+"%d movements in %@ [one]" = "%d movimiento en %@";
+"%d movements in this period [one]" = "%d movimiento en este periodo";
+"%d movements need an exchange rate [one]" = "%d movimiento necesita un tipo de cambio";
+"%d movements detected [one]" = "%d movimiento detectado";
+"%d movements imported [one]" = "%d movimiento importado";
+"Import %d movements [one]" = "Importar %d movimiento";
+"%d movements were re-categorized. [one]" = "Se ha re-categorizado %d movimiento.";
+"%d payments [one]" = "%d pago";
+"%d payments · about %@ per month [one]" = "%d pago · unos %@ al mes";
+"%d payments · latest %@ [one]" = "%d pago · último %@";
+"Monthly equivalent · %d confirmed payments [one]" = "Equivalente mensual · %d pago confirmado";
+"%d charges expected [one]" = "%d cobro previsto";
+"%d charges not found [one]" = "%d cobro sin localizar";
+"%d days without a backup [one]" = "%d día sin copia de seguridad";
+"Last backup %@ (%d days ago) [one]" = "Última copia: %@ (hace %d día)";
+"Your last backup is %d days old. [one]" = "Tu última copia tiene %d día.";
+"%d duplicates ignored [one]" = "%d duplicado ignorado";
+"%d already exist [one]" = "%d ya existe";
+"%d need review [one]" = "%d requiere revisión";
+"%d transfers between your accounts (not counted as income or expenses) [one]" = "%d traspaso entre tus cuentas (no cuenta como ingreso ni gasto)";
+"%d transfers between your accounts: not counted as income or expenses [one]" = "%d traspaso entre tus cuentas: no cuenta como ingreso ni gasto";
+"%d rows could not be read [one]" = "%d fila no se pudo leer";
+"%d rows skipped (not movements or unreadable) [one]" = "%d fila omitida (no es un movimiento o no se pudo leer)";
+"%d new categorization rules saved [one]" = "%d nueva regla de categorización guardada";
+"Settings imported. %d new rules added. [one]" = "Ajustes importados. %d regla nueva añadida.";
+"%d months to the target [one]" = "%d mes hasta el objetivo";
+"%d months · %@ [one]" = "%d mes · %@";
+"Coverage: %d months [one]" = "Cobertura: %d mes";
+"%d months of essential expenses [one]" = "%d mes de gastos esenciales";
+"%d months of net income [one]" = "%d mes de ingresos netos";
+"Term: %d months [one]" = "Plazo: %d mes";
+"Projection horizon: %d years [one]" = "Horizonte de proyección: %d año";
+"%d-year scenario · annual return %@ · fees %@ · inflation %@ [one]" = "Escenario de %d año · rentabilidad anual %@ · comisiones %@ · inflación %@";
+"%d records added, %d already existed. [one]" = "%d registro añadido, %d ya existían.";
+"Backup restored: %d records. [one]" = "Copia restaurada: %d registro.";
+"Matches %d existing movements; %d would change category. [one]" = "Coincide con %d movimiento existente; %d cambiarían de categoría.";
+
+"1M" = "1M";
+"3M" = "3M";
+"1Y" = "1A";
+"Spending" = "Gasto";
+"Independence" = "Independencia";
+"e.g. %@" = "p. ej. %@";
+"Same as original" = "Igual que el original";
+"Enter the principal, monthly payment and term to continue. The balance cannot exceed the principal." = "Indica capital, cuota mensual y plazo para continuar. El saldo no puede superar el capital.";
+"Amounts" = "Importes";
+"Schedule" = "Calendario";
+"Same as purchase" = "Igual que la compra";
+"Enter a quantity and a purchase price greater than zero to continue." = "Indica una cantidad y un precio de compra mayores que cero para continuar.";
+"Exchange rates" = "Tipos de cambio";
+"Position" = "Posición";
+"Optional" = "Opcional";
+"Target" = "Objetivo";
+"Trip" = "Viaje";
+"Home" = "Casa";
+"Car" = "Coche";
+"Laptop" = "Portátil";
+"Studies" = "Estudios";
+"Gift" = "Regalo";
+"Camera" = "Cámara";
+"Remove this budget?" = "¿Quitar este presupuesto?";
+"Spending in this category stays; only its monthly limit is removed." = "Los gastos de esta categoría se conservan; solo se quita su límite mensual.";
+"Delete this rule?" = "¿Eliminar esta regla?";
+"Movements already categorized keep their category." = "Los movimientos ya categorizados conservan su categoría.";
+"%d categorized automatically [one]" = "%d categorizado automáticamente";
+"%d manually reviewed [one]" = "%d revisado manualmente";
+"%d left to review [one]" = "Queda %d por revisar";
+"Review %d uncertain [one]" = "Revisar %d dudoso";
+"It's a refund of a purchase…" = "Es la devolución de una compra…";
+"%@ units" = "%@ uds.";
+"Portfolio cash" = "Efectivo de la cartera";
+"CFD account cash" = "Efectivo de la cuenta CFD";
+"Deposits and withdrawals" = "Ingresos y retiradas";
+
+/* Bulk editing and search */
+"Select" = "Seleccionar";
+"Finish selecting" = "Terminar de seleccionar";
+"Select several movements to edit them together" = "Selecciona varios movimientos para editarlos a la vez";
+"Nothing matches in any month. Try other words or an amount." = "No hay coincidencias en ningún mes. Prueba otras palabras o un importe.";
+"Search results" = "Resultados de la búsqueda";
+"In all months" = "En todos los meses";
+"Delete the selected movements?" = "¿Eliminar los movimientos seleccionados?";
+"Delete %d movements" = "Eliminar %d movimientos";
+"Delete %d movements [one]" = "Eliminar %d movimiento";
+"This cannot be undone." = "Esta acción no se puede deshacer.";
+"New tag" = "Nueva etiqueta";
+"New tag…" = "Nueva etiqueta…";
+"e.g. vacation" = "p. ej. vacaciones";
+"It is added to every selected movement." = "Se añade a todos los movimientos seleccionados.";
+"%d selected" = "%d seleccionados";
+"%d selected [one]" = "%d seleccionado";
+"Clear selection" = "Quitar selección";
+"Add tag" = "Añadir etiqueta";
+"Remove tag" = "Quitar etiqueta";
+"%d movements updated" = "%d movimientos actualizados";
+"%d movements updated [one]" = "%d movimiento actualizado";
+"%d unchanged" = "%d sin cambios";
+"%d unchanged [one]" = "%d sin cambios";
+"%d movements deleted" = "%d movimientos eliminados";
+"%d movements deleted [one]" = "%d movimiento eliminado";
+
+/* Month comparison */
+"Compared with last month" = "Frente al mes pasado";
+"Up to day %d of each month" = "Hasta el día %d de cada mes";
+"Last month: %@" = "Mes pasado: %@";
+"Same as last month" = "Igual que el mes pasado";
+"You spend more on" = "Gastas más en";
+"You spend less on" = "Gastas menos en";
+
+/* Budgets: carry-over and near-limit warning */
+"Carry unspent money over to the next month" = "Arrastrar lo no gastado al mes siguiente";
+"Whatever you do not spend this month is added to next month's limit. Overspending is not carried forward." = "Lo que no gastes este mes se suma al límite del siguiente. Si te pasas, no se arrastra la deuda.";
+"Includes %@ from last month" = "Incluye %@ del mes anterior";
+"Close to the limit" = "Cerca del límite";
+"You are close to your %@ budget: %@ used, %@ left." = "Estás cerca del presupuesto de %@: llevas el %@ y te quedan %@.";
+"Carried over" = "Arrastrado";
+"Amber when close, red when over" = "Ámbar si te acercas, rojo si te pasas";
+
+/* Interface pass: pace markers and hero */
+"Ahead of the month's pace" = "Vas por delante del ritmo del mes";
+"Below the month's pace" = "Vas por debajo del ritmo del mes";
+"Day %d of %d" = "Día %d de %d";
+"%d days left" = "Quedan %d días";
+"%d days left [one]" = "Queda %d día";
+"Left until month end" = "Disponible hasta fin de mes";
+"Your daily pace" = "Tu ritmo diario";
+"Estimated month end" = "Previsión a fin de mes";
+"Average" = "Media";
+"Average %@" = "Media %@";
+"You have spent %@ of this month's income" = "Has gastado el %@ de los ingresos de este mes";
+
+/* Loans: dates */
+"Debt-free around" = "Libre de deuda hacia";
+"An estimate at the current payments; it changes if you pay extra." = "Es una estimación con las cuotas actuales; cambia si haces pagos extra.";
+"%d days overdue" = "Vencido hace %d días";
+"%d days overdue [one]" = "Vencido hace %d día";
+"Due today" = "Vence hoy";
+"Tomorrow" = "Mañana";
+"In %d days" = "En %d días";
+
+/* Investments: contribution bar */
+"Contributed %@" = "Aportado %@";
+"Gain %@" = "Ganancia %@";
+"Loss %@" = "Pérdida %@";
+
+/* Touch Bar */
+"Go to section" = "Ir a sección";
+"Choose file…" = "Elegir archivo…";

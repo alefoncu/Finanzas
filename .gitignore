@@ -1,0 +1,38 @@
+# macOS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Generated Xcode project, build output and SwiftPM caches
+Finanzas.xcodeproj/
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.app/
+*.dSYM/
+
+# Local design and audit artifacts
+.hallmark/
+audits/
+auditorias/
+docs/
+REVIEW-*.md
+design.md
+
+# Local credentials, financial records, statements and backups
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.sqlite*
+*.store*
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.pdf
+backups/

@@ -1,0 +1,70 @@
+/* English (en) — keys are the English source strings, so nothing to override. */
+
+"Updating prices…" = "Updating prices…";
+
+"Portfolio totals include only confirmed positions. The cryptocurrency history below is shown separately." = "Portfolio totals include only confirmed positions. The cryptocurrency history below is shown separately.";
+
+"Separate historical view; these values are not added to the portfolio total above." = "Separate historical view; these values are not added to the portfolio total above.";
+
+"Show positions" = "Show positions";
+
+"These positions are excluded from portfolio totals until their holdings and valuation are confirmed." = "These positions are excluded from portfolio totals until their holdings and valuation are confirmed.";
+
+"No positions in this group." = "No positions in this group.";
+
+"All positions" = "All positions";
+
+"Active positions" = "Active positions";
+
+"Closed positions" = "Closed positions";
+
+/* Singular variants (used when the count is 1) */
+"%d movements [one]" = "%d movement";
+"%d movements in %@ [one]" = "%d movement in %@";
+"%d movements in this period [one]" = "%d movement in this period";
+"%d movements need an exchange rate [one]" = "%d movement needs an exchange rate";
+"%d movements detected [one]" = "%d movement detected";
+"%d movements imported [one]" = "%d movement imported";
+"Import %d movements [one]" = "Import %d movement";
+"%d movements were re-categorized. [one]" = "%d movement was re-categorized.";
+"%d payments [one]" = "%d payment";
+"%d payments · about %@ per month [one]" = "%d payment · about %@ per month";
+"%d payments · latest %@ [one]" = "%d payment · latest %@";
+"Monthly equivalent · %d confirmed payments [one]" = "Monthly equivalent · %d confirmed payment";
+"%d charges expected [one]" = "%d charge expected";
+"%d charges not found [one]" = "%d charge not found";
+"%d days without a backup [one]" = "%d day without a backup";
+"Last backup %@ (%d days ago) [one]" = "Last backup %@ (%d day ago)";
+"Your last backup is %d days old. [one]" = "Your last backup is %d day old.";
+"%d duplicates ignored [one]" = "%d duplicate ignored";
+"%d already exist [one]" = "%d already exists";
+"%d need review [one]" = "%d needs review";
+"%d transfers between your accounts (not counted as income or expenses) [one]" = "%d transfer between your accounts (not counted as income or expenses)";
+"%d transfers between your accounts: not counted as income or expenses [one]" = "%d transfer between your accounts: not counted as income or expenses";
+"%d rows could not be read [one]" = "%d row could not be read";
+"%d rows skipped (not movements or unreadable) [one]" = "%d row skipped (not a movement or unreadable)";
+"%d new categorization rules saved [one]" = "%d new categorization rule saved";
+"Settings imported. %d new rules added. [one]" = "Settings imported. %d new rule added.";
+"%d months to the target [one]" = "%d month to the target";
+"%d months · %@ [one]" = "%d month · %@";
+"Coverage: %d months [one]" = "Coverage: %d month";
+"%d months of essential expenses [one]" = "%d month of essential expenses";
+"%d months of net income [one]" = "%d month of net income";
+"Term: %d months [one]" = "Term: %d month";
+"Projection horizon: %d years [one]" = "Projection horizon: %d year";
+"%d-year scenario · annual return %@ · fees %@ · inflation %@ [one]" = "%d-year scenario · annual return %@ · fees %@ · inflation %@";
+"%d records added, %d already existed. [one]" = "%d record added, %d already existed.";
+"Backup restored: %d records. [one]" = "Backup restored: %d record.";
+"Matches %d existing movements; %d would change category. [one]" = "Matches %d existing movement; %d would change category.";
+"%d categorized automatically [one]" = "%d categorized automatically";
+"%d manually reviewed [one]" = "%d manually reviewed";
+"%d left to review [one]" = "%d left to review";
+"Review %d uncertain [one]" = "Review %d uncertain";
+
+/* Bulk editing: singular variants */
+"Delete %d movements [one]" = "Delete %d movement";
+"%d selected [one]" = "%d selected";
+"%d movements updated [one]" = "%d movement updated";
+"%d movements deleted [one]" = "%d movement deleted";
+"%d days left [one]" = "%d day left";
+"%d days overdue [one]" = "%d day overdue";

@@ -1,0 +1,91 @@
+import SwiftUI
+import SwiftData
+
+struct TransactionDetailView: View {
+    let transaction: FinanceTransaction
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var showEdit = false
+    @State private var confirmDelete = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                FinanceCard {
+                    VStack(spacing: 12) {
+                        CategoryIcon(category: transaction.category, size: 56)
+                        Text(transaction.displayTitle).font(.title3.weight(.semibold)).foregroundStyle(AppTheme.textPrimary)
+                        CurrencyText(
+                            amount: transaction.signedAmount, signed: true, font: AppTheme.amountFont(.largeTitle),
+                            color: transaction.type == .income ? AppTheme.positive : AppTheme.textPrimary
+                        )
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+
+                FinanceCard {
+                    VStack(spacing: 14) {
+                        if transaction.isInternalTransfer { row(loc("Kind"), loc("Transfer between my accounts")) }
+                        if transaction.isSplit {
+                            ForEach(transaction.categoryParts, id: \.category) { part in
+                                row(part.category.displayName, CurrencyFormatter.string(part.amount))
+                            }
+                        } else {
+                            row(loc("Category"), transaction.category.displayName)
+                            if transaction.categoryWasConfirmed { row(loc("Categorization"), loc("Confirmed by you")) }
+                        }
+                        if transaction.hasForeignCurrency {
+                            row(loc("Original amount"), CurrencyFormatter.string(transaction.originalAmount, code: transaction.originalCurrencyCode))
+                            row(loc("Exchange rate"), "1 \(transaction.originalCurrencyCode) = \(CurrencyFormatter.editable(transaction.fxRateToBase, maxFractionDigits: 6)) \(AppPreferences.currencyCode)")
+                        }
+                        if !transaction.tags.isEmpty { row(loc("Tags"), transaction.tags.map { "#\($0)" }.joined(separator: " ")) }
+                        if let bank = transaction.bankName { row(loc("Bank"), bank) }
+                        row(loc("Type"), transaction.type.displayName)
+                        row(loc("Date"), DateFormat.full(transaction.date))
+                        if transaction.type == .income && !transaction.isInternalTransfer {
+                            row(loc("Budget month"), DateFormat.monthYear(transaction.accountingDate()))
+                        }
+                        row(loc("Source"), transaction.source.displayName)
+                        if let account = AccountMask.display(transaction.accountIdentifier) { row(loc("Account"), account) }
+                        if !transaction.note.isEmpty { row(loc("Note"), transaction.note) }
+                        if let original = transaction.originalDescription, !original.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(loc("Original bank description")).eyebrowStyle()
+                                Text(original).font(.footnote.monospaced()).foregroundStyle(AppTheme.textPrimary).textSelection(.enabled)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Label(loc("Delete transaction"), systemImage: "trash")
+                }
+                .buttonStyle(SecondaryButtonStyle())
+            }
+            .padding(AppTheme.Spacing.screen)
+            .contentColumn(maxWidth: 620)
+        }
+        .screenBackground()
+        .navigationTitle(loc("Transaction"))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { Button(loc("Edit")) { showEdit = true } }
+        }
+        .sheet(isPresented: $showEdit) { EditTransactionView(transaction: transaction) }
+        .confirmationDialog(loc("Delete this transaction?"), isPresented: $confirmDelete) {
+            Button(loc("Delete"), role: .destructive) {
+                context.delete(transaction)
+                if context.saveOrRollback("transactions") { dismiss() }
+            }
+        }
+    }
+
+    private func row(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).foregroundStyle(AppTheme.textSecondary)
+            Spacer(minLength: 16)
+            Text(value).foregroundStyle(AppTheme.textPrimary).multilineTextAlignment(.trailing)
+        }
+        .font(.subheadline)
+    }
+}
