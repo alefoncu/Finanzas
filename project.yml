@@ -26,6 +26,8 @@ targets:
       path: Finanzas/Info.plist
       properties:
         CFBundleDisplayName: Finanzas
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, es]
         LSApplicationCategoryType: public.app-category.finance
         NSHumanReadableCopyright: ""
