@@ -29,6 +29,7 @@ struct PlanningView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showIncomeGrowth = false
+    @State private var showCreateGoal = false
     @Query private var records: [PlanningRecord]
     @Query private var transactions: [FinanceTransaction]
     @Query private var loans: [Loan]
@@ -72,10 +73,36 @@ struct PlanningView: View {
                 .contentColumn(maxWidth: 1080)
             }
             .screenBackground()
+            .financeTouchBar(context: "planning", items: [
+                .segments(TouchBarSegments(id: "planningArea", label: loc("Planning area"),
+                    options: PlanningTab.allCases.map { TouchBarSegment(title: $0.shortTitle) },
+                    selected: PlanningTab.allCases.firstIndex(of: router.planningTab) ?? 0,
+                    select: { router.planningTab = PlanningTab.allCases[$0] }))
+            ], primary: planningTouchBarPrimary, isPresented: showCreateGoal)
             .navigationTitle(loc("Planning"))
             .navigationDestination(for: FinanceTransaction.self) { TransactionDetailView(transaction: $0) }
             .navigationDestination(for: SavingsGoal.self) { GoalDetailView(goal: $0) }
             .settingsToolbar()
+        }
+    }
+
+    private var planningTouchBarPrimary: TouchBarButton {
+        switch router.planningTab {
+        case .savings:
+            return TouchBarButton(id: "planningAction", title: loc("Create goal"), symbol: "plus", prominent: true,
+                                  action: { showCreateGoal = true })
+        case .debt:
+            return TouchBarButton(id: "planningAction", title: loc("Loans"), symbol: "creditcard",
+                                  action: { router.selection = .loans })
+        case .opportunities:
+            return TouchBarButton(id: "planningAction", title: loc("Fixed expenses"), symbol: "repeat",
+                                  action: { router.selection = .recurring })
+        case .income:
+            return TouchBarButton(id: "planningAction", title: loc("Income growth"), symbol: "chart.line.uptrend.xyaxis",
+                                  action: { showIncomeGrowth.toggle() })
+        case .independence:
+            return TouchBarButton(id: "planningAction", title: loc("Investments"), symbol: "chart.line.uptrend.xyaxis",
+                                  action: { router.selection = .investments })
         }
     }
 
@@ -85,7 +112,7 @@ struct PlanningView: View {
         case .debt: DebtPlansView(records: records, loans: loans)
         case .savings:
             VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
-                GoalsView()
+                GoalsView(showAdd: $showCreateGoal)
                 Divider()
                 SavingsPlanningView(records: records, transactions: transactions, goals: goals, contributions: contributions)
             }

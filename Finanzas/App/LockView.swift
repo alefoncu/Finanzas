@@ -26,7 +26,7 @@ struct LockView: View {
             .padding(40)
         }
         .background(.background)
-        .touchBar { UnlockTouchBarButton() }
+        .unlockTouchBar()
         .task { await lock.unlock() }          // ask right away; the button is there if the user cancels
         .accessibilityElement(children: .contain)
     }

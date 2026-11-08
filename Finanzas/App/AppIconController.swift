@@ -8,6 +8,7 @@ final class AppIconController: NSObject, NSApplicationDelegate {
     private var preference: AppAppearance = .system
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.isAutomaticCustomizeTouchBarMenuItemEnabled = true
         appearanceObservation = NSApp.observe(\.effectiveAppearance, options: [.initial, .new]) { [weak self] _, _ in
             Task { @MainActor in self?.updateIcon() }
         }

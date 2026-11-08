@@ -5,7 +5,7 @@ import SwiftData
 struct GoalsView: View {
     @Query(sort: \SavingsGoal.createdAt) private var goals: [SavingsGoal]
     @Query private var contributions: [GoalContribution]
-    @State private var showAdd = false
+    @Binding var showAdd: Bool
 
     private var ordered: [SavingsGoal] { SavingsGoalAnalytics.sorted(goals, contributions: contributions) }
 
@@ -169,6 +169,12 @@ struct GoalDetailView: View {
             .contentColumn(maxWidth: 680)
         }
         .screenBackground()
+        .financeTouchBar(context: "goalDetail", items: [
+            .button(TouchBarButton(id: "back", title: "", symbol: "chevron.backward", label: loc("Back"), action: { dismiss() })),
+            .button(TouchBarButton(id: "edit", title: loc("Edit"), symbol: "pencil", action: { showEdit = true }))
+        ], primary: TouchBarButton(id: "contribution", title: loc("Add money"), symbol: "plus", prominent: true,
+                                   action: { showContribution = true }),
+                         isPresented: showEdit || showContribution || confirmDelete)
         .navigationTitle(goal.name)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button(loc("Edit")) { showEdit = true } } }
         .sheet(isPresented: $showEdit) { GoalEditorView(goal: goal) }

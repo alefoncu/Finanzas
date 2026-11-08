@@ -52,6 +52,19 @@ struct InvestmentsView: View {
                 .contentColumn(maxWidth: 1200)
             }
             .screenBackground()
+            .financeTouchBar(context: "investments", items: [
+                .popover(id: "positionFilter", title: "", symbol: "line.3.horizontal.decrease", label: loc("All positions"), items: [
+                    .segments(TouchBarSegments(id: "positions", label: loc("All positions"),
+                        options: [loc("All"), loc("Active"), loc("Pending confirmation"), loc("Closed")].map { TouchBarSegment(title: $0) },
+                        selected: PositionFilter.allCases.firstIndex(of: positionFilter) ?? 0,
+                        select: { positionFilter = PositionFilter.allCases[$0] }))
+                ]),
+                .button(TouchBarButton(id: "prices", title: updatingPrices ? loc("Updating prices…") : loc("Update prices"),
+                    symbol: "arrow.clockwise", label: loc("Update market prices"), enabled: !updatingPrices,
+                    action: refreshMarketPrices))
+            ], primary: TouchBarButton(id: "newInvestment", title: loc("Add"), symbol: "plus", label: loc("Add investment"),
+                                       prominent: true, action: { showAdd = true }),
+                             isPresented: showAdd || reviewPosition != nil)
             .navigationTitle(loc("Investments"))
             .navigationDestination(for: InvestmentPosition.self) { InvestmentDetailView(position: $0) }
             .toolbar {
@@ -260,14 +273,17 @@ struct InvestmentsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func refreshMarketPrices() {
+        guard !updatingPrices else { return }
+        updatingPrices = true
+        Task {
+            defer { updatingPrices = false }
+            marketStatus = await DailyPriceCoordinator.shared.refresh(context: context, force: true)
+        }
+    }
+
     private var priceButton: some View {
-        Button {
-            updatingPrices = true
-            Task {
-                defer { updatingPrices = false }
-                marketStatus = await DailyPriceCoordinator.shared.refresh(context: context, force: true)
-            }
-        } label: {
+        Button(action: refreshMarketPrices) {
             HStack(spacing: 8) {
                 ZStack {
                     if showPriceProgress { ProgressView().controlSize(.small) }

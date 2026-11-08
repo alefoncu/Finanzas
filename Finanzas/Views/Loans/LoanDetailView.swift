@@ -31,6 +31,13 @@ struct LoanDetailView: View {
             .contentColumn(maxWidth: 860)
         }
         .screenBackground()
+        .financeTouchBar(context: "loanDetail", items: [
+            .button(TouchBarButton(id: "back", title: "", symbol: "chevron.backward", label: loc("Back"), action: { dismiss() })),
+            .button(TouchBarButton(id: "extraPayment", title: loc("Extra repayment"), symbol: "plus.circle",
+                                  enabled: loan.isActive, action: { paymentSheet = .extra }))
+        ], primary: TouchBarButton(id: "payment", title: loc("Register payment"), symbol: "checkmark.circle",
+                                   enabled: loan.isActive, prominent: true, action: { paymentSheet = .regular }),
+                         isPresented: paymentSheet != nil || confirmDelete)
         .navigationTitle(loan.name)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {

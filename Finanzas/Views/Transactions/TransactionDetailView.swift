@@ -67,6 +67,10 @@ struct TransactionDetailView: View {
             .contentColumn(maxWidth: 620)
         }
         .screenBackground()
+        .financeTouchBar(context: "transactionDetail", items: [
+            .button(TouchBarButton(id: "back", title: "", symbol: "chevron.backward", label: loc("Back"), action: { dismiss() }))
+        ], primary: TouchBarButton(id: "edit", title: loc("Edit"), symbol: "pencil", prominent: true,
+                                   action: { showEdit = true }), isPresented: showEdit || confirmDelete)
         .navigationTitle(loc("Transaction"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) { Button(loc("Edit")) { showEdit = true } }

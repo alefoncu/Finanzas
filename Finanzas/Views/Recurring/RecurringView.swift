@@ -57,6 +57,13 @@ struct RecurringView: View {
                 .contentColumn(maxWidth: 1200)
             }
             .screenBackground()
+            .financeTouchBar(context: "recurring", items: [
+                .segments(TouchBarSegments(id: "recurringFilter", label: loc("Fixed expenses"),
+                    options: [loc("All"), loc("Subscriptions")].map { TouchBarSegment(title: $0) },
+                    selected: subscriptionsOnly ? 1 : 0, select: { subscriptionsOnly = $0 == 1 }))
+            ], primary: TouchBarButton(id: "newRecurring", title: loc("Add"), symbol: "plus",
+                                       label: loc("Add recurring payment"), prominent: true, action: { showAdd = true }),
+                             isPresented: showAdd || reviewing != nil || editing != nil || pendingDelete != nil)
             .navigationTitle(loc("Fixed expenses"))
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
