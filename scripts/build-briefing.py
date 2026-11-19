@@ -47,7 +47,7 @@ steps([('Divisas','Movimientos en moneda extranjera con tipo de cambio manual.')
 note('Los traspasos propios no cuentan como ingreso ni gasto (isInternalTransfer).')))
 # 6 deudas
 P.append(page(6,'05 / GASTOS FIJOS Y DEUDAS',title('Lo que ya sabes que','vendrá. Y cuándo acaba.','Pagos recurrentes, préstamos y tarjetas en un solo lugar.')+
-'<figure class="shot" style="width:128mm"><img src="c_prest.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'+
+'<div class="row2"><figure class="shot" style="width:88mm"><img src="c_prest.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure><figure class="shot" style="width:88mm"><img src="c_fijos.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure></div>'+
 steps([('Detectar lo recurrente','Pagos periódicos detectados automáticamente y vista de suscripciones.'),
 ('Préstamos','Cuadro de amortización, pagos ordinarios y extraordinarios, y estimación de fin de deuda.'),
 ('Tarjetas de crédito','Analítica de tarjetas aparte del gasto del día a día.')])+
@@ -73,15 +73,16 @@ steps([('Barra de menús','La cifra diaria visible de un vistazo, leída del mis
 ('Atajos de Siri','Consultar «seguro para gastar hoy» o añadir un gasto sin abrir la app.'),
 ('Touch Bar nativa','Controles de AppKit contextuales por sección, formularios con Guardar y Cancelar, y personalizable.'),
 ('Avisos e informes','Notificaciones locales sin importes (presupuesto al 80 %, próximos pagos de préstamos y suscripciones, recordatorios), informe PDF mensual o anual y exportación a Excel.'),
-('A tu medida','Español o inglés, modo claro, oscuro o del sistema (el icono del Dock se adapta), ⌘N para añadir un movimiento y guía de bienvenida.')])+
-'<div class="callout"><h2>Hablado y accesible.</h2><p>Resumen hablado de tu mes y respeto a Reducir movimiento.</p></div>'))
+('A tu medida','Español o inglés, modo claro, oscuro o del sistema (el icono del Dock se adapta), ⌘N para añadir un movimiento, guía de bienvenida, resumen hablado y respeto a Reducir movimiento.')])+
+'<figure class="shot" style="width:62mm;margin-top:2mm"><img src="c_aj1.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'))
 # 10 seguridad
 P.append(page(10,'09 / SEGURIDAD Y CONTROL',title('Tus datos,','tus reglas.','Privacidad por diseño y copias para no perder nada.')+
 steps([('Bloqueo y modo privacidad','Touch ID o contraseña opcionales: al abrir, tras 1, 5 o 15 minutos fuera y al bloquear la pantalla. Un modo oculta los importes.'),
 ('Copias de seguridad','JSON rotatorio (semanal por defecto) en la carpeta que elijas. Restaurar combina o reemplaza, siempre con copia previa.'),
 ('Migraciones seguras','Instantánea del almacén antes de cualquier cambio de datos. Una copia dañada se rechaza antes de tocar nada.'),
 ('Tus datos, portables','Exportar todo en JSON, Excel o PDF; exportar e importar ajustes; borrar todos los datos en local (con copia de seguridad previa). Registro de errores redactado, solo en el Mac.')])+
-'<div class="callout"><h2>El control permanece en el usuario.</h2><p>Los datos son locales; el sandbox de macOS limita la app a su red cliente y a los archivos que eliges.</p></div>'))
+'<figure class="shot" style="width:76mm;margin-top:2mm"><img src="c_aj2.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'
++'<div class="callout"><h2>El control permanece en el usuario.</h2><p>Los datos son locales; el sandbox de macOS limita la app a su red cliente y a los archivos que eliges.</p></div>'))
 # 11 técnico
 P.append(page(11,'10 / BAJO EL CAPÓ',title('Nativa de','principio a fin.','SwiftUI, SwiftData y una lógica separada de la interfaz que se prueba sola.')+
 '''<table class="t"><tr><th>Capa</th><th>Contenido</th></tr>
@@ -149,4 +150,6 @@ css+='''
 .shot figcaption{font-size:7pt;color:#6b7785;padding:2mm 4mm;background:#f2f1ee}
 '''
 css+='.flow{margin:6mm 0 4mm}'
+css+='.row2{display:flex;gap:6mm;align-items:flex-start}.row2 .shot{margin-bottom:4mm}.compact .step{margin:5mm 0}.compact .callout{margin-top:5mm;padding:6mm}.compact .sub{margin-bottom:6mm}'
+P=[p.replace('<section class="page ','<section class="page compact ',1) if k in (5,8,9) else p for k,p in enumerate(P)]
 open('briefing.html','w').write(f'<!doctype html><meta charset="utf-8"><title>Finanzas — Briefing de producto</title><style>{css}</style>'+''.join(P))
