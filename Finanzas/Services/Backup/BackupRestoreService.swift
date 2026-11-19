@@ -143,10 +143,16 @@ enum BackupRestoreService {
                 return result
             } catch {
                 context.rollback()
-                if let old = try? decode(previous), let rebuilt = try? build(old) {
-                    try? wipe(context)
+                do {
+                    let rebuilt = try build(try decode(previous))
+                    try wipe(context)
                     _ = insertAll(rebuilt, into: context)
-                    try? context.save()
+                    try context.save()
+                } catch let recoveryError {
+                    // The restore failed and so did putting the previous data back: leave a trace for diagnosis
+                    // (the safety copy made before restoring is still on disk).
+                    context.rollback()
+                    ErrorLog.shared.record(.error, "backup", "Could not put the previous data back after a failed restore.", error: recoveryError)
                 }
                 throw error
             }
