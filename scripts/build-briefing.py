@@ -27,13 +27,9 @@ steps([('Saber cuánto puedes gastar','Para quien quiere una cifra diaria honest
 '<div class="callout"><h2>Sin cuenta. Sin servidor. Sin envíos.</h2><p>Los datos viven en el Mac. La única conexión, opcional, consulta cotizaciones públicas a Yahoo Finance sin enviar posiciones, importes ni movimientos.</p></div>'))
 # 3 resumen
 P.append(page(3,'02 / EL RESUMEN',title('Hoy, cuánto.','Este mes, cómo vas.','La pantalla principal responde primero a una pregunta: ¿cuánto puedo gastar sin pasarme?')+
-'''<div class="tag">ESQUEMA DE PRODUCTO · DATOS FICTICIOS</div>
-<div class="hero"><small>SEGURO PARA GASTAR</small><div class="row"><div><b class="n">38 €</b><span>al día hasta fin de mes</span></div>
-<div class="mini"><small>DISPONIBLE</small><b>912 €</b><small>RITMO DIARIO</small><b>41 €</b><small>PREVISIÓN</small><b>+120 €</b></div></div>
-<div class="bar"><i style="width:77%"></i></div><small>Día 24 de 31</small></div>
-<div class="three"><div><h2>Tu mes, comparado</h2><p>El mes en curso frente al mismo tramo del anterior, con la parte de los ingresos ya gastada y un gráfico de «marea» del mes.</p></div>
+'''<figure class="shot" style="width:182mm"><img src="c_resumen.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure><div class="three"><div><h2>Tu mes, comparado</h2><p>El mes en curso frente al mismo tramo del anterior, con la parte de los ingresos ya gastada y un gráfico de «marea» del mes.</p></div>
 <div><h2>Presupuestos con ritmo</h2><p>Cada barra marca cuánto del mes ha pasado; arrastre del saldo no gastado y aviso al 80 %.</p></div><div><h2>Patrimonio e ideas</h2><p>Patrimonio neto con tu saldo inicial, avisos automáticos (insights) y una curiosidad semanal sobre tus gastos.</p></div></div>'''+
-note('Esquema editorial con importes inventados; no es una captura de la app.','Los cálculos son estimaciones. La app no es un bróker y no da consejo financiero.')))
+note('Los importes son de demostración, no datos reales. Los cálculos son estimaciones.','La app no es un bróker y no da consejo financiero.')))
 # 4 importar
 P.append(page(4,'03 / IMPORTAR EXTRACTOS',title('Del extracto','al movimiento.','Un asistente con vista previa obligatoria: no entra nada que no hayas revisado.')+
 '<div class="callout soft"><small>TRASPASO ENTRE CUENTAS PROPIAS</small><h2>BBVA → Revolut · 300,00 €</h2><p>Ni ingreso ni gasto: no altera el resultado del mes.</p></div>'+
@@ -44,21 +40,21 @@ steps([('Leer el archivo','CSV o XLSX. Detecta el banco, las cabeceras y las col
 note('Los extractos se procesan en local. Los duplicados nunca se importan en silencio.','Tus cuentas y tu nombre en los traspasos se configuran en Ajustes; de cada cuenta solo se guardan los cuatro últimos dígitos.')))
 # 5 movimientos
 P.append(page(5,'04 / MOVIMIENTOS',title('Cada euro,','con su contexto.','Buscar, corregir y organizar sin perder el dato original.')+
-'<div class="tag">TRES FORMAS DE TRABAJAR</div><div class="three"><div><h2>Buscar</h2><p>Sobre todo el histórico, por texto o por importe, y filtros por tipo y mes.</p></div><div><h2>Editar en bloque</h2><p>Seleccionar varios movimientos y cambiar categoría, etiquetas o borrarlos.</p></div><div><h2>Afinar</h2><p>Etiquetas, movimientos divididos y mes de imputación distinto a la fecha.</p></div></div>'+
+'<figure class="shot" style="width:112mm"><img src="c_mov.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure><div class="three"><div><h2>Buscar</h2><p>Sobre todo el histórico, por texto o por importe, y filtros por tipo y mes.</p></div><div><h2>Editar en bloque</h2><p>Seleccionar varios movimientos y cambiar categoría, etiquetas o borrarlos.</p></div><div><h2>Afinar</h2><p>Etiquetas, movimientos divididos y mes de imputación distinto a la fecha.</p></div></div>'+
 steps([('Divisas','Movimientos en moneda extranjera con tipo de cambio manual.'),
 ('Reglas propias','Reglas de comercio avanzadas y aprendizaje de lo que corriges.'),
 ('Seguridad al editar','Los borrados piden confirmación; si guardar falla, el cambio se revierte y se avisa.')])+
 note('Los traspasos propios no cuentan como ingreso ni gasto (isInternalTransfer).')))
 # 6 deudas
 P.append(page(6,'05 / GASTOS FIJOS Y DEUDAS',title('Lo que ya sabes que','vendrá. Y cuándo acaba.','Pagos recurrentes, préstamos y tarjetas en un solo lugar.')+
-'<div class="tag">EJEMPLO · DATOS FICTICIOS</div><div class="hero"><small>PRÉSTAMO · CUENTA ATRÁS</small><div class="row"><div><b class="n">En 4 días</b><span>próximo pago</span></div><div class="mini"><small>LIBRE DE DEUDA</small><b>mar 2029</b></div></div></div>'+
+'<figure class="shot" style="width:128mm"><img src="c_prest.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'+
 steps([('Detectar lo recurrente','Pagos periódicos detectados automáticamente y vista de suscripciones.'),
 ('Préstamos','Cuadro de amortización, pagos ordinarios y extraordinarios, y estimación de fin de deuda.'),
 ('Tarjetas de crédito','Analítica de tarjetas aparte del gasto del día a día.')])+
 note('Reintentar un pago tras un fallo de guardado no duplica su efecto: el pago se revierte y se comprueba con pruebas.')))
 # 7 inversiones
 P.append(page(7,'06 / INVERSIONES',title('Lo que inviertes','no es lo que gastas.','Las inversiones viven aparte del efectivo gastable.')+
-'<div class="tag">ILUSTRACIÓN · DATOS FICTICIOS</div><div class="alloc"><i style="width:46%;background:#0A6CFF">Fondos</i><i style="width:28%;background:#FF704D">Acciones</i><i style="width:16%;background:#E5A00D">Cripto</i><i style="width:10%;background:#24CCEF">Otros</i></div>'+
+'<figure class="shot" style="width:112mm"><img src="c_inv.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'+
 steps([('Posiciones y operaciones','Libro de posiciones, importación de extractos de inversión y cripto.'),
 ('Precios a tu manera','Precios manuales o cierre diario opcional con el símbolo de Yahoo Finance que configures por posición.'),
 ('Aportado y ganancia','Barra de aportación frente a ganancia y peso de cada posición en la cartera.')])+
@@ -146,5 +142,9 @@ h1{font-size:36pt}.big{font-size:44pt}.sub{font-size:13pt;margin-bottom:12mm}
 .tag{font-size:8pt}.note{font-size:8pt}.t{font-size:11pt}.t th{font-size:8pt}.kpis b{font-size:18pt}.kpis span{font-size:9.5pt}
 .alloc{height:14mm}.alloc i{font-size:9pt;padding:4.5mm 3mm}.closing{font-size:28pt}.lead{font-size:17pt}.coverfoot{font-size:13pt}
 header span{font-size:8pt}footer{font-size:7.5pt}.flow span{font-size:12pt}.priv h3{font-size:16pt}.state{padding:4mm 0}
+'''
+css+='''
+.shot{margin:0 0 6mm;border:.3mm solid #d6dde6;border-radius:3mm;overflow:hidden;background:#fff}.shot img{display:block;width:100%}
+.shot figcaption{font-size:7pt;color:#6b7785;padding:2mm 4mm;background:#f2f1ee}
 '''
 open('briefing.html','w').write(f'<!doctype html><meta charset="utf-8"><title>Finanzas — Briefing de producto</title><style>{css}</style>'+''.join(P))
