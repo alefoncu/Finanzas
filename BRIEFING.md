@@ -32,7 +32,9 @@ Navegación lateral con seis secciones (`AppRouter`): **Resumen, Movimientos, Ga
 - **Presupuestos:** con arrastre de saldo no gastado y aviso al 80 %.
 - **Informes y exportación:** PDF por periodo, Excel (`XLSXWriter` propio) y exportación de datos.
 - **Integración con el sistema:** elemento en la barra de menús con la cifra diaria, **App Intents / Atajos** («seguro para gastar hoy», «añadir gasto»), notificaciones locales (sin importes), **Touch Bar nativa** contextual con AppKit, resumen hablado, accesibilidad.
-- **Seguridad y privacidad:** bloqueo opcional con Touch ID/contraseña, **modo privacidad** (ocultar importes), registro de diagnóstico local y redactado.
+- **Ajustes y datos propios:** idioma (ES/EN), apariencia clara/oscura/sistema con icono del Dock adaptado, cuentas propias y nombre(s) en traspasos (solo se guardan los 4 últimos dígitos), saldo inicial, objetivo de ahorro mensual, reglas de categorización, exportación JSON/Excel/PDF, exportar/importar ajustes, borrado total con copia previa, guía de bienvenida y atajo ⌘N.
+- **Patrimonio e ideas:** patrimonio neto, insights automáticos y curiosidad semanal en el Resumen. Avisos locales: presupuesto al 80 %, próximos pagos de préstamos y suscripciones y recordatorios.
+- **Seguridad y privacidad:** bloqueo opcional con Touch ID/contraseña (al abrir, tras 1/5/15 min y al bloquear pantalla), **modo privacidad** (ocultar importes), registro de diagnóstico local y redactado.
 
 ## 3. Reglas de negocio no negociables
 

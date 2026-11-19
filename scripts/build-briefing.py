@@ -31,8 +31,8 @@ P.append(page(3,'02 / EL RESUMEN',title('Hoy, cuánto.','Este mes, cómo vas.','
 <div class="hero"><small>SEGURO PARA GASTAR</small><div class="row"><div><b class="n">38 €</b><span>al día hasta fin de mes</span></div>
 <div class="mini"><small>DISPONIBLE</small><b>912 €</b><small>RITMO DIARIO</small><b>41 €</b><small>PREVISIÓN</small><b>+120 €</b></div></div>
 <div class="bar"><i style="width:77%"></i></div><small>Día 24 de 31</small></div>
-<div class="two"><div><h2>Tu mes, comparado</h2><p>El mes en curso frente al mismo tramo del anterior, con la parte de los ingresos ya gastada y un gráfico de «marea» del mes.</p></div>
-<div><h2>Presupuestos con ritmo</h2><p>Cada barra marca cuánto del mes ha pasado; arrastre del saldo no gastado y aviso al 80 %.</p></div></div>'''+
+<div class="three"><div><h2>Tu mes, comparado</h2><p>El mes en curso frente al mismo tramo del anterior, con la parte de los ingresos ya gastada y un gráfico de «marea» del mes.</p></div>
+<div><h2>Presupuestos con ritmo</h2><p>Cada barra marca cuánto del mes ha pasado; arrastre del saldo no gastado y aviso al 80 %.</p></div><div><h2>Patrimonio e ideas</h2><p>Patrimonio neto con tu saldo inicial, avisos automáticos (insights) y una curiosidad semanal sobre tus gastos.</p></div></div>'''+
 note('Esquema editorial con importes inventados; no es una captura de la app.','Los cálculos son estimaciones. La app no es un bróker y no da consejo financiero.')))
 # 4 importar
 P.append(page(4,'03 / IMPORTAR EXTRACTOS',title('Del extracto','al movimiento.','Un asistente con vista previa obligatoria: no entra nada que no hayas revisado.')+
@@ -41,7 +41,7 @@ steps([('Leer el archivo','CSV o XLSX. Detecta el banco, las cabeceras y las col
 ('Normalizar y categorizar','Comercios conocidos, reglas propias y aprendizaje de tus correcciones. Se conserva siempre la descripción bancaria original.'),
 ('Detectar duplicados y traspasos','Huella SHA-256 para no importar dos veces; palabras clave, titular, recargas de Revolut y emparejamiento de importes opuestos.'),
 ('Revisar y confirmar','Vista previa, revisión de categorías y resultado final. El extracto nunca se sube ni se guarda.')])+
-note('Los extractos se procesan en local. Los duplicados nunca se importan en silencio.')))
+note('Los extractos se procesan en local. Los duplicados nunca se importan en silencio.','Tus cuentas y tu nombre en los traspasos se configuran en Ajustes; de cada cuenta solo se guardan los cuatro últimos dígitos.')))
 # 5 movimientos
 P.append(page(5,'04 / MOVIMIENTOS',title('Cada euro,','con su contexto.','Buscar, corregir y organizar sin perder el dato original.')+
 '<div class="tag">TRES FORMAS DE TRABAJAR</div><div class="three"><div><h2>Buscar</h2><p>Sobre todo el histórico, por texto o por importe, y filtros por tipo y mes.</p></div><div><h2>Editar en bloque</h2><p>Seleccionar varios movimientos y cambiar categoría, etiquetas o borrarlos.</p></div><div><h2>Afinar</h2><p>Etiquetas, movimientos divididos y mes de imputación distinto a la fecha.</p></div></div>'+
@@ -75,14 +75,15 @@ P.append(page(9,'08 / ALREDEDOR DEL MAC',title('Siempre a mano.','Sin abrir la v
 steps([('Barra de menús','La cifra diaria visible de un vistazo, leída del mismo almacén local.'),
 ('Atajos de Siri','Consultar «seguro para gastar hoy» o añadir un gasto sin abrir la app.'),
 ('Touch Bar nativa','Controles de AppKit contextuales por sección, formularios con Guardar y Cancelar, y personalizable.'),
-('Notificaciones e informes','Avisos locales sin importes, informes PDF por periodo y exportación a Excel.')])+
-'<div class="callout"><h2>Hablado y accesible.</h2><p>Resumen hablado, modo claro y oscuro, y respeto a Reducir movimiento.</p></div>'))
+('Avisos e informes','Notificaciones locales sin importes (presupuesto al 80 %, próximos pagos de préstamos y suscripciones, recordatorios), informe PDF mensual o anual y exportación a Excel.'),
+('A tu medida','Español o inglés, modo claro, oscuro o del sistema (el icono del Dock se adapta), ⌘N para añadir un movimiento y guía de bienvenida.')])+
+'<div class="callout"><h2>Hablado y accesible.</h2><p>Resumen hablado de tu mes y respeto a Reducir movimiento.</p></div>'))
 # 10 seguridad
 P.append(page(10,'09 / SEGURIDAD Y CONTROL',title('Tus datos,','tus reglas.','Privacidad por diseño y copias para no perder nada.')+
-steps([('Bloqueo y modo privacidad','Touch ID o contraseña opcionales, y un modo para ocultar importes en pantalla.'),
+steps([('Bloqueo y modo privacidad','Touch ID o contraseña opcionales: al abrir, tras 1, 5 o 15 minutos fuera y al bloquear la pantalla. Un modo oculta los importes.'),
 ('Copias de seguridad','JSON rotatorio (semanal por defecto) en la carpeta que elijas. Restaurar combina o reemplaza, siempre con copia previa.'),
 ('Migraciones seguras','Instantánea del almacén antes de cualquier cambio de datos. Una copia dañada se rechaza antes de tocar nada.'),
-('Diagnóstico local','Registro de errores redactado y guardado solo en el Mac.')])+
+('Tus datos, portables','Exportar todo en JSON, Excel o PDF; exportar e importar ajustes; borrar todos los datos en local (con copia de seguridad previa). Registro de errores redactado, solo en el Mac.')])+
 '<div class="callout"><h2>El control permanece en el usuario.</h2><p>Los datos son locales; el sandbox de macOS limita la app a su red cliente y a los archivos que eliges.</p></div>'))
 # 11 técnico
 P.append(page(11,'10 / BAJO EL CAPÓ',title('Nativa de','principio a fin.','SwiftUI, SwiftData y una lógica separada de la interfaz que se prueba sola.')+
