@@ -42,7 +42,7 @@ struct MonthComparisonCard: View {
             Text(title).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
             CurrencyText(amount: now, signed: signed, font: AppTheme.amountFont(.title2))
             deltaLabel(delta, relative: relative, goodWhenUp: goodWhenUp)
-            Text(loc("Last month: %@", CurrencyFormatter.string(before, signed: signed))).font(.caption).foregroundStyle(AppTheme.textSecondary)
+            Text(loc("Last month: %@", CurrencyFormatter.shown(before, signed: signed))).font(.caption).foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -53,7 +53,7 @@ struct MonthComparisonCard: View {
         let good = (delta > 0) == goodWhenUp
         let color = flat ? AppTheme.textSecondary : (good ? AppTheme.positive : AppTheme.negative)
         let symbol = flat ? "equal" : (delta > 0 ? "arrow.up.right" : "arrow.down.right")
-        var text = flat ? loc("Same as last month") : CurrencyFormatter.string(delta, signed: true)
+        var text = flat ? loc("Same as last month") : CurrencyFormatter.shown(delta, signed: true)
         if !flat, let relative { text += " (" + CurrencyFormatter.percent(relative, signed: true, digits: 0) + ")" }
         return Label(text, systemImage: symbol).font(.caption.weight(.semibold)).foregroundStyle(color)
     }
@@ -66,7 +66,7 @@ struct MonthComparisonCard: View {
                     CategoryIcon(category: change.category, size: 28)
                     Text(change.category.displayName).font(.subheadline)
                     Spacer(minLength: 12)
-                    Text(CurrencyFormatter.string(change.delta, signed: true)).font(.subheadline.weight(.semibold).monospacedDigit())
+                    Text(CurrencyFormatter.shown(change.delta, signed: true)).font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(change.delta > 0 ? AppTheme.negative : AppTheme.positive)
                     if let relative = change.relative {
                         Text(CurrencyFormatter.percent(relative, signed: true, digits: 0)).font(.caption.monospacedDigit())

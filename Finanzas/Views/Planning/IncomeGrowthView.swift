@@ -72,11 +72,11 @@ struct IncomeGrowthView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack { Text(project.name).font(.headline); Spacer(); Button(loc("Edit")) { editingProject = project } }
                 if !project.hypothesis.isEmpty { Text(project.hypothesis) }
-                LabeledContent(loc("Budget limit"), value: CurrencyFormatter.string(project.budget))
+                LabeledContent(loc("Budget limit"), value: CurrencyFormatter.shown(project.budget))
                 LabeledContent(loc("Hours available per week"), value: String(format: "%.1f", locale: AppPreferences.locale, project.weeklyHours))
-                LabeledContent(loc("Observed revenue minus costs"), value: CurrencyFormatter.string(project.actualRevenue - project.actualCosts))
+                LabeledContent(loc("Observed revenue minus costs"), value: CurrencyFormatter.shown(project.actualRevenue - project.actualCosts))
                 if project.actualHours > 0 {
-                    LabeledContent(loc("Observed net per hour"), value: CurrencyFormatter.string((project.actualRevenue - project.actualCosts) / project.actualHours))
+                    LabeledContent(loc("Observed net per hour"), value: CurrencyFormatter.shown((project.actualRevenue - project.actualCosts) / project.actualHours))
                 }
                 Text(loc("Units to recover the initial budget: %@", IncomeGrowthTemplates.breakEvenUnits(project).map(String.init) ?? loc("No positive unit margin"))).font(.caption)
                 Text(loc("Review on %@", DateFormat.full(Calendar.current.date(byAdding: .day, value: 30, to: project.startedAt)!))).font(.caption)

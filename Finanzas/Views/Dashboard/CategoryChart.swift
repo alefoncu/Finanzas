@@ -75,7 +75,7 @@ struct CategoryChart: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.category.displayName).font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.textPrimary)
-                        Text(CurrencyFormatter.string(item.amount)).font(.caption.monospacedDigit())
+                        Text(CurrencyFormatter.shown(item.amount)).font(.caption.monospacedDigit())
                             .foregroundStyle(AppTheme.textSecondary)
                     }
                     Spacer(minLength: 8)

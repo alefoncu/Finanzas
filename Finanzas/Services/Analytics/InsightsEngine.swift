@@ -28,7 +28,7 @@ enum InsightsEngine {
         var insights: [Insight] = []
 
         if let safeToSpend, calendar.component(.day, from: now) >= 3 {
-            let end = CurrencyFormatter.string(safeToSpend.projectedEndBalance)
+            let end = CurrencyFormatter.shown(safeToSpend.projectedEndBalance)
             insights.append(Insight(
                 id: "forecast", symbol: "chart.line.uptrend.xyaxis",
                 text: loc("At your current pace you may finish the month with approximately %@ available.", end),
@@ -64,7 +64,7 @@ enum InsightsEngine {
         if let subscriptions, subscriptions > 0 {
             insights.append(Insight(
                 id: "subscriptions", symbol: "repeat",
-                text: loc("Subscriptions total %@ per month.", CurrencyFormatter.string(subscriptions)),
+                text: loc("Subscriptions total %@ per month.", CurrencyFormatter.shown(subscriptions)),
                 tone: .neutral
             ))
         }
@@ -76,7 +76,7 @@ enum InsightsEngine {
                 text: nearest.isOver
                     ? loc("%@ spending is currently %@ of your monthly budget.", nearest.category.displayName, CurrencyFormatter.percent(nearest.fraction, digits: 0))
                     : loc("You are close to your %@ budget: %@ used, %@ left.", nearest.category.displayName,
-                          CurrencyFormatter.percent(nearest.fraction, digits: 0), CurrencyFormatter.string(nearest.remaining)),
+                          CurrencyFormatter.percent(nearest.fraction, digits: 0), CurrencyFormatter.shown(nearest.remaining)),
                 tone: .attention
             ))
         } else if let risk = budgetAtRisk(progress, now: now, calendar: calendar) {
@@ -84,7 +84,7 @@ enum InsightsEngine {
             insights.append(Insight(
                 id: "budget-pace-\(risk.progress.category.rawValue)", symbol: "speedometer",
                 text: loc("At this pace %@ would reach about %@, above its %@ budget.",
-                          risk.progress.category.displayName, CurrencyFormatter.string(risk.projected), CurrencyFormatter.string(risk.progress.limit)),
+                          risk.progress.category.displayName, CurrencyFormatter.shown(risk.projected), CurrencyFormatter.shown(risk.progress.limit)),
                 tone: .attention
             ))
         }
@@ -93,7 +93,7 @@ enum InsightsEngine {
         if debtReduced > 0 {
             insights.append(Insight(
                 id: "debt", symbol: "arrow.down.right",
-                text: loc("Your debt decreased by %@ this month.", CurrencyFormatter.string(debtReduced)),
+                text: loc("Your debt decreased by %@ this month.", CurrencyFormatter.shown(debtReduced)),
                 tone: .positive
             ))
         }
@@ -109,11 +109,14 @@ enum InsightsEngine {
         for candidate in recurringCandidates.prefix(2) {
             var insight = Insight(
                 id: "recurring-\(candidate.key)", symbol: "arrow.triangle.2.circlepath",
-                text: loc("%@ appears to be a monthly payment of about %@.", candidate.name, CurrencyFormatter.string(candidate.typicalAmount)),
+                text: loc("%@ appears to be a monthly payment of about %@.", candidate.name, CurrencyFormatter.shown(candidate.typicalAmount)),
                 tone: .neutral
             )
             insight.recurringCandidate = candidate
             insights.append(insight)
+        }
+        if let curiosity = WeeklyCuriosity.insight(transactions: transactions, now: now, calendar: calendar) {
+            insights.append(curiosity)
         }
         return insights
     }

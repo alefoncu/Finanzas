@@ -54,7 +54,7 @@ struct BudgetsView: View {
                 Text(loc("Total budgeted")).eyebrowStyle()
                 HStack(alignment: .firstTextBaseline) {
                     CurrencyText(amount: spent, font: AppTheme.amountFont(.title))
-                    Text("/ \(CurrencyFormatter.string(limit))").foregroundStyle(AppTheme.textSecondary)
+                    Text("/ \(CurrencyFormatter.shown(limit))").foregroundStyle(AppTheme.textSecondary)
                 }
                 ProgressBar(progress: limit > 0 ? spent / limit : 0)
             }

@@ -22,10 +22,10 @@ struct SavingsPlanningView: View {
             if plan.monthlyContribution > 0 {
                 FinanceCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        LabeledContent(loc("Monthly contribution"), value: CurrencyFormatter.string(plan.monthlyContribution))
+                        LabeledContent(loc("Monthly contribution"), value: CurrencyFormatter.shown(plan.monthlyContribution))
                         LabeledContent(loc("Day of month"), value: String(plan.day))
                         if !plan.destination.isEmpty { LabeledContent(loc("Destination account or purpose"), value: plan.destination) }
-                        LabeledContent(loc("Current monthly savings target"), value: CurrencyFormatter.string(monthlyTarget))
+                        LabeledContent(loc("Current monthly savings target"), value: CurrencyFormatter.shown(monthlyTarget))
                         if abs(monthlyTarget - plan.monthlyContribution) > 0.004 {
                             Button(loc("Use this as the monthly savings target")) { monthlyTarget = plan.monthlyContribution }
                                 .buttonStyle(SecondaryButtonStyle())
@@ -46,8 +46,8 @@ struct SavingsPlanningView: View {
         return VStack(alignment: .leading, spacing: 18) {
             FinanceCard {
                 VStack(alignment: .leading, spacing: 12) {
-                    LabeledContent(loc("Emergency fund target"), value: CurrencyFormatter.string(target))
-                    LabeledContent(loc("Already allocated to emergency savings"), value: CurrencyFormatter.string(saved))
+                    LabeledContent(loc("Emergency fund target"), value: CurrencyFormatter.shown(target))
+                    LabeledContent(loc("Already allocated to emergency savings"), value: CurrencyFormatter.shown(saved))
                     ProgressBar(progress: target > 0 ? saved / target : 0)
                     Text(loc("%@ months of essential expenses covered", String(format: "%.1f", locale: AppPreferences.locale, saved / plan.essentialMonthly)))
                     if let id = plan.goalID, !goals.contains(where: { $0.id == id && !$0.isArchived }) {
@@ -65,7 +65,7 @@ struct SavingsPlanningView: View {
                             CurrencyText(amount: scenario.contribution, font: AppTheme.amountFont(.title2))
                             Text(scenario.months.map { loc("%d months to the target", $0) } ?? loc("No completion within 100 years at this contribution")).font(.caption)
                             if plan.confirmedMonthlyIncome != nil && plan.confirmedMonthlyExpenses != nil {
-                                Text(loc("Estimated monthly margin: %@", CurrencyFormatter.string(scenario.margin)))
+                                Text(loc("Estimated monthly margin: %@", CurrencyFormatter.shown(scenario.margin)))
                                     .foregroundStyle(scenario.margin < 0 ? AppTheme.negative : AppTheme.textSecondary)
                             } else { PlanningNote(text: loc("Confirm income and expenses to assess the monthly margin.")) }
                         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -81,7 +81,7 @@ struct SavingsPlanningView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(loc("Next contribution allocation")).font(.headline)
                 ForEach(allocations) { allocation in
-                    LabeledContent(allocation.name, value: CurrencyFormatter.string(allocation.amount))
+                    LabeledContent(allocation.name, value: CurrencyFormatter.shown(allocation.amount))
                 }
                 PlanningNote(text: loc("One shared monthly amount: emergency fund first, then your ordered goals. This preview does not create contributions or reserve an additional amount."))
             }

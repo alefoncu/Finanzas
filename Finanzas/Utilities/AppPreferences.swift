@@ -19,6 +19,8 @@ enum AppPreferences {
     static let openingBalanceKey = "openingBalance"
     static let savingsTargetKey = "monthlySavingsTarget"
     static let onboardingDoneKey = "onboardingDone"
+    /// When on, amounts shown by `CurrencyText` are replaced by a mask (screen sharing, public places).
+    static let hideAmountsKey = "hideAmounts"
 
     static let defaultCurrency = "EUR"
     static let supportedCurrencies = ["EUR", "USD", "GBP", "CHF"]

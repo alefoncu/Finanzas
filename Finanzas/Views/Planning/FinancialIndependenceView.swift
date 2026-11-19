@@ -59,7 +59,7 @@ struct FinancialIndependenceView: View {
         let target = FinancialIndependenceAnalytics.targetCapital(monthlyIncome: plan.targetIncome, withdrawalPercent: plan.withdrawalPercent) ?? 0
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 230))], alignment: .leading, spacing: 14) {
             number(loc("1 · Invested capital target"), target,
-                   loc("%@ per month · %@ withdrawal assumption", CurrencyFormatter.string(plan.targetIncome), CurrencyFormatter.percent(plan.withdrawalPercent / 100)))
+                   loc("%@ per month · %@ withdrawal assumption", CurrencyFormatter.shown(plan.targetIncome), CurrencyFormatter.percent(plan.withdrawalPercent / 100)))
             number(loc("2 · Monthly saving and investment"), allocation.saving,
                    loc("%@ of your scenario income", CurrencyFormatter.percent(plan.savingPercent / 100)))
             number(loc("3 · Emergency reserve target"), plan.emergencyTarget,
@@ -93,13 +93,13 @@ struct FinancialIndependenceView: View {
                                   previous: { month = Calendar.current.addingMonths(-1, to: month) },
                                   next: { month = Calendar.current.addingMonths(1, to: month) })
                 }
-                LabeledContent(loc("Recorded income in this budget month"), value: CurrencyFormatter.string(observed.income))
+                LabeledContent(loc("Recorded income in this budget month"), value: CurrencyFormatter.shown(observed.income))
                 comparisonRow(loc("Needs and fixed essentials"), spent: observed.needs, limit: allocation.needs)
                 comparisonRow(loc("Wants and leisure"), spent: observed.wants, limit: allocation.wants)
                 if abs(observed.unclassified) > 0.004 {
-                    LabeledContent(loc("Other and external transfers to classify"), value: CurrencyFormatter.string(observed.unclassified))
+                    LabeledContent(loc("Other and external transfers to classify"), value: CurrencyFormatter.shown(observed.unclassified))
                 }
-                LabeledContent(loc("Recorded saving-category entries"), value: CurrencyFormatter.string(observed.savingEntries))
+                LabeledContent(loc("Recorded saving-category entries"), value: CurrencyFormatter.shown(observed.savingEntries))
                 PlanningNote(text: loc("Limits use your confirmed scenario income. Current-month spending is partial. Own transfers and refunds follow the app's accounting rules; investment purchases and goal allocations are not added to saving entries."))
                 if abs(savingsTarget - allocation.saving) > 0.004 {
                     Button(loc("Use the percentage allocation as my monthly savings target")) { savingsTarget = allocation.saving }
@@ -121,9 +121,9 @@ struct FinancialIndependenceView: View {
 
     private func comparisonRow(_ title: String, spent: Double, limit: Double) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            LabeledContent(title, value: loc("%@ recorded / %@ limit", CurrencyFormatter.string(spent), CurrencyFormatter.string(limit)))
+            LabeledContent(title, value: loc("%@ recorded / %@ limit", CurrencyFormatter.shown(spent), CurrencyFormatter.shown(limit)))
             ProgressBar(progress: limit > 0 ? max(0, spent) / limit : 0)
-            if spent > limit { Text(loc("Above the chosen limit by %@", CurrencyFormatter.string(spent - limit))).font(.caption).foregroundStyle(AppTheme.negative) }
+            if spent > limit { Text(loc("Above the chosen limit by %@", CurrencyFormatter.shown(spent - limit))).font(.caption).foregroundStyle(AppTheme.negative) }
         }
     }
 
@@ -131,9 +131,9 @@ struct FinancialIndependenceView: View {
         FinanceCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text(loc("Emergency fund before investment contributions")).font(.headline)
-                LabeledContent(loc("Video reference: three salaries"), value: CurrencyFormatter.string(plan.monthlyIncome * 3))
-                LabeledContent(loc("Chosen emergency target"), value: CurrencyFormatter.string(plan.emergencyTarget))
-                LabeledContent(loc("Confirmed emergency balance"), value: CurrencyFormatter.string(plan.emergencySaved))
+                LabeledContent(loc("Video reference: three salaries"), value: CurrencyFormatter.shown(plan.monthlyIncome * 3))
+                LabeledContent(loc("Chosen emergency target"), value: CurrencyFormatter.shown(plan.emergencyTarget))
+                LabeledContent(loc("Confirmed emergency balance"), value: CurrencyFormatter.shown(plan.emergencySaved))
                 ProgressBar(progress: plan.emergencyTarget > 0 ? plan.emergencySaved / plan.emergencyTarget : 0)
                 PlanningNote(text: plan.emergencyFirst ? loc("The projection fills the emergency reserve first, then invests the same monthly allocation. The reserve never counts as invested capital.") : loc("The projection invests the full monthly allocation immediately. It does not assume the emergency reserve is already funded."))
                 Button(loc("Open my savings plan")) { router.planningTab = .savings }.buttonStyle(SecondaryButtonStyle())
@@ -152,14 +152,14 @@ struct FinancialIndependenceView: View {
             else if let last = current.points.last {
                 FinanceCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        LabeledContent(loc("Target capital in today's money"), value: CurrencyFormatter.string(current.targetCapital))
-                        LabeledContent(loc("Projected nominal invested capital"), value: CurrencyFormatter.string(last.capital))
-                        LabeledContent(loc("Projected invested capital in today's money"), value: CurrencyFormatter.string(last.realCapital))
-                        LabeledContent(loc("Initial capital plus investment contributions"), value: CurrencyFormatter.string(last.investedContributions))
-                        LabeledContent(loc("Projected emergency reserve, kept separate"), value: CurrencyFormatter.string(last.emergencyBalance))
+                        LabeledContent(loc("Target capital in today's money"), value: CurrencyFormatter.shown(current.targetCapital))
+                        LabeledContent(loc("Projected nominal invested capital"), value: CurrencyFormatter.shown(last.capital))
+                        LabeledContent(loc("Projected invested capital in today's money"), value: CurrencyFormatter.shown(last.realCapital))
+                        LabeledContent(loc("Initial capital plus investment contributions"), value: CurrencyFormatter.shown(last.investedContributions))
+                        LabeledContent(loc("Projected emergency reserve, kept separate"), value: CurrencyFormatter.shown(last.emergencyBalance))
                         Text(current.reachedMonth.map { loc("Target first reached in the scenario after %d years and %d months.", $0 / 12, $0 % 12) } ?? loc("The target is not reached within the selected horizon."))
                         if delayed.error == nil, let later = delayed.points.last {
-                            Text(loc("Projected real capital if contributions start five years later: %@", CurrencyFormatter.string(later.realCapital)))
+                            Text(loc("Projected real capital if contributions start five years later: %@", CurrencyFormatter.shown(later.realCapital)))
                         }
                     }
                 }
@@ -189,14 +189,14 @@ struct FinancialIndependenceView: View {
                 .chartYAxis {
                     AxisMarks { value in
                         AxisGridLine().foregroundStyle(AppTheme.separator)
-                        AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.compact(amount)) } }
+                        AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount)) } }
                     }
                 }
                 .frame(height: 260).accessibilityLabel(loc("Real invested capital and the target over time"))
                 DisclosureGroup(loc("Yearly projection details")) {
                     LazyVStack(alignment: .leading, spacing: 10) {
                         ForEach(current.points) { point in
-                            LabeledContent(loc("Year %d", point.month / 12), value: loc("%@ nominal · %@ in today's money", CurrencyFormatter.string(point.capital), CurrencyFormatter.string(point.realCapital)))
+                            LabeledContent(loc("Year %d", point.month / 12), value: loc("%@ nominal · %@ in today's money", CurrencyFormatter.shown(point.capital), CurrencyFormatter.shown(point.realCapital)))
                         }
                     }.padding(.top, 10)
                 }
@@ -216,12 +216,12 @@ struct FinancialIndependenceView: View {
                 PlanningNote(text: loc("The video's final section is a bank promotion. Enter current terms yourself: rate, eligible balance, duration, caps, fees and purchase eligibility. No advertised offer is assumed to be current."))
                 if let result = FinancialIndependenceAnalytics.bankBenefits(plan.bank) {
                     Text(loc("Term: %d months", plan.bank.months)).font(.callout)
-                    LabeledContent(loc("Gross interest over the selected term"), value: CurrencyFormatter.string(result.grossInterest))
-                    LabeledContent(loc("Estimated interest tax"), value: CurrencyFormatter.string(result.estimatedInterestTax))
-                    LabeledContent(loc("Account fees over the term"), value: CurrencyFormatter.string(result.accountFees))
-                    LabeledContent(loc("Interest after estimated tax and fees"), value: CurrencyFormatter.string(result.netInterestAfterFees))
-                    LabeledContent(loc("Gross eligible cashback, separate"), value: CurrencyFormatter.string(result.grossCashback))
-                    LabeledContent(loc("Required investment contributions, not a fee"), value: CurrencyFormatter.string(result.requiredInvestment))
+                    LabeledContent(loc("Gross interest over the selected term"), value: CurrencyFormatter.shown(result.grossInterest))
+                    LabeledContent(loc("Estimated interest tax"), value: CurrencyFormatter.shown(result.estimatedInterestTax))
+                    LabeledContent(loc("Account fees over the term"), value: CurrencyFormatter.shown(result.accountFees))
+                    LabeledContent(loc("Interest after estimated tax and fees"), value: CurrencyFormatter.shown(result.netInterestAfterFees))
+                    LabeledContent(loc("Gross eligible cashback, separate"), value: CurrencyFormatter.shown(result.grossCashback))
+                    LabeledContent(loc("Required investment contributions, not a fee"), value: CurrencyFormatter.shown(result.requiredInvestment))
                     PlanningNote(text: loc("Monthly gross interest is reinvested, with the cap checked each month. Tax and account fees are estimated separately. Cashback is not added to investment forecasts or income; its tax treatment and eligibility depend on the contract."))
                 }
             }

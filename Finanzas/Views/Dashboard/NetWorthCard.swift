@@ -19,7 +19,7 @@ struct NetWorthCard: View {
                     line(loc("Assets"), summary.totalAssets, bold: true)
                     line(loc("Debt"), -summary.debt, color: summary.debt > 0 ? AppTheme.negative : AppTheme.textPrimary)
                     if monthlyDebtPayments > 0 {
-                        Text(loc("%@ / month", CurrencyFormatter.string(monthlyDebtPayments)))
+                        Text(loc("%@ / month", CurrencyFormatter.shown(monthlyDebtPayments)))
                             .font(.caption).foregroundStyle(AppTheme.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }
@@ -33,7 +33,7 @@ struct NetWorthCard: View {
         HStack {
             Text(title).foregroundStyle(AppTheme.textSecondary)
             Spacer()
-            Text(CurrencyFormatter.string(amount))
+            Text(CurrencyFormatter.shown(amount))
                 .font(.system(size: 13, weight: bold ? .semibold : .medium).monospacedDigit())
                 .foregroundStyle(color)
                 .fixedSize(horizontal: true, vertical: false)

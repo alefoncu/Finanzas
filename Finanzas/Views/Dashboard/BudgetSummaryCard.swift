@@ -86,7 +86,7 @@ private struct BudgetTile: View {
             ProgressBar(progress: card.limit == nil ? 0 : card.fraction, tint: card.isNearLimit ? AppTheme.warningFill : card.category.color, height: 4, marker: card.limit == nil ? nil : BudgetPace.elapsedFraction())
             Text(caption).font(.caption2.monospacedDigit()).foregroundStyle(card.isOver ? AppTheme.negative : (card.isNearLimit ? AppTheme.warning : AppTheme.textSecondary))
             if card.carriedOver > 0.005 {
-                Label(loc("Includes %@ from last month", CurrencyFormatter.compact(card.carriedOver)), systemImage: "arrow.uturn.forward")
+                Label(loc("Includes %@ from last month", CurrencyFormatter.shownCompact(card.carriedOver)), systemImage: "arrow.uturn.forward")
                     .font(.caption2).foregroundStyle(AppTheme.textSecondary).labelStyle(.titleAndIcon)
             }
         }
@@ -99,10 +99,10 @@ private struct BudgetTile: View {
     }
 
     private var caption: String {
-        guard let limit = card.limit else { return "\(CurrencyFormatter.compact(card.spent)) · \(loc("no limit"))" }
+        guard let limit = card.limit else { return "\(CurrencyFormatter.shownCompact(card.spent)) · \(loc("no limit"))" }
         return card.isOver
-            ? "\(CurrencyFormatter.compact(card.spent)) · \(loc("%@ over", CurrencyFormatter.compact(card.spent - limit)))"
-            : "\(CurrencyFormatter.compact(card.spent)) · \(loc("%@ left", CurrencyFormatter.compact(limit - card.spent)))"
+            ? "\(CurrencyFormatter.shownCompact(card.spent)) · \(loc("%@ over", CurrencyFormatter.shownCompact(card.spent - limit)))"
+            : "\(CurrencyFormatter.shownCompact(card.spent)) · \(loc("%@ left", CurrencyFormatter.shownCompact(limit - card.spent)))"
     }
 
     private func commit() {

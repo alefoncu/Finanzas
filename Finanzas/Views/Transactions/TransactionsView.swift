@@ -342,13 +342,13 @@ struct TransactionsView: View {
                                 switch filter.kind {
                                 case .all:
                                     Text(loc("Day net"))
-                                    Text(CurrencyFormatter.string(group.net, signed: true)).monospacedDigit()
+                                    Text(CurrencyFormatter.shown(group.net, signed: true)).monospacedDigit()
                                 case .income:
                                     Text(loc("Day income"))
-                                    Text(CurrencyFormatter.string(group.net)).monospacedDigit()
+                                    Text(CurrencyFormatter.shown(group.net)).monospacedDigit()
                                 case .expense:
                                     Text(loc("Day expenses"))
-                                    Text(CurrencyFormatter.string(-group.net)).monospacedDigit()
+                                    Text(CurrencyFormatter.shown(-group.net)).monospacedDigit()
                                 case .transfer:
                                     Text(loc("%d movements", group.transactions.count))
                                 }

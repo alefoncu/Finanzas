@@ -106,7 +106,7 @@ struct InvestmentDetailView: View {
                     CurrencyText(amount: position.currentPrice, code: position.currencyCode, font: AppTheme.amountFont(.largeTitle))
                 }
                 if position.hasCompleteValuation { HStack(spacing: 8) {
-                    Text(CurrencyFormatter.string(position.unrealizedGainEUR, code: "EUR", signed: true))
+                    Text(CurrencyFormatter.shown(position.unrealizedGainEUR, code: "EUR", signed: true))
                     Text(CurrencyFormatter.percent(position.returnPercentage, signed: true, digits: 2))
                 }
                 .font(.headline.monospacedDigit()).foregroundStyle(position.unrealizedGainEUR.signColor)
@@ -121,20 +121,20 @@ struct InvestmentDetailView: View {
                 if let holding = documentedHolding {
                     row(loc("Documented units"), holding.quantity.formatted(.number.precision(.fractionLength(0...12)).locale(AppPreferences.locale)) + " " + holding.symbol)
                     if holding.price > 0 && !holding.hasUnmatchedWithdrawal {
-                        row(loc("Historical price"), CurrencyFormatter.string(holding.price, code: holding.currency))
+                        row(loc("Historical price"), CurrencyFormatter.shown(holding.price, code: holding.currency))
                     }
                     Text(loc("Documented units, including staking rewards. Values use historical statement prices; balances and purchase costs may be incomplete."))
                         .font(.caption).foregroundStyle(AppTheme.textSecondary)
                 }
                 if position.hasCompleteValuation {
                 row(loc("Quantity"), position.quantity.formatted(.number.precision(.fractionLength(0...12)).locale(AppPreferences.locale)))
-                row(loc("Average purchase price"), CurrencyFormatter.string(position.averagePurchasePrice, code: position.currencyCode))
-                row(loc("Invested capital"), CurrencyFormatter.string(position.investedCapitalEUR, code: "EUR"))
-                row(loc("Current value"), CurrencyFormatter.string(position.currentValueEUR, code: "EUR"))
+                row(loc("Average purchase price"), CurrencyFormatter.shown(position.averagePurchasePrice, code: position.currencyCode))
+                row(loc("Invested capital"), CurrencyFormatter.shown(position.investedCapitalEUR, code: "EUR"))
+                row(loc("Current value"), CurrencyFormatter.shown(position.currentValueEUR, code: "EUR"))
                 if position.currencyCode != "EUR" {
-                    row(loc("Value in %@", position.currencyCode), CurrencyFormatter.string(position.currentValueNative, code: position.currencyCode))
+                    row(loc("Value in %@", position.currencyCode), CurrencyFormatter.shown(position.currentValueNative, code: position.currencyCode))
                 }
-                row(loc("Profit / loss"), CurrencyFormatter.string(position.unrealizedGainEUR, code: "EUR", signed: true), color: position.unrealizedGainEUR.signColor)
+                row(loc("Profit / loss"), CurrencyFormatter.shown(position.unrealizedGainEUR, code: "EUR", signed: true), color: position.unrealizedGainEUR.signColor)
                 row(loc("Return"), CurrencyFormatter.percent(position.returnPercentage, signed: true, digits: 2), color: position.unrealizedGainEUR.signColor)
                 }
                 row(loc("Currency"), documentedHolding?.currency ?? position.currencyCode)
@@ -156,9 +156,9 @@ struct InvestmentDetailView: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text(tx.hasKnownAmount ? CurrencyFormatter.string(tx.grossAmount, code: tx.currencyCode) : loc("Amount not provided")).font(.subheadline.monospacedDigit())
+                            Text(tx.hasKnownAmount ? CurrencyFormatter.shown(tx.grossAmount, code: tx.currencyCode) : loc("Amount not provided")).font(.subheadline.monospacedDigit())
                             if tx.quantity > 0 {
-                                Text("\(tx.quantity.formatted(.number.precision(.fractionLength(0...12)))) × \(CurrencyFormatter.string(tx.price, code: tx.currencyCode))")
+                                Text("\(tx.quantity.formatted(.number.precision(.fractionLength(0...12)))) × \(CurrencyFormatter.shown(tx.price, code: tx.currencyCode))")
                                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
                             }
                         }

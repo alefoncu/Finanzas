@@ -54,9 +54,9 @@ struct CategorizationRulesView: View {
     private func conditions(_ rule: MerchantCategoryRule) -> String {
         var parts: [String] = []
         if !rule.merchantPattern.isEmpty { parts.append(rule.matchMode.displayName.lowercased()) }
-        if rule.minAmount > 0 && rule.maxAmount > 0 { parts.append("\(CurrencyFormatter.compact(rule.minAmount))–\(CurrencyFormatter.compact(rule.maxAmount))") }
-        else if rule.minAmount > 0 { parts.append("≥ \(CurrencyFormatter.compact(rule.minAmount))") }
-        else if rule.maxAmount > 0 { parts.append("≤ \(CurrencyFormatter.compact(rule.maxAmount))") }
+        if rule.minAmount > 0 && rule.maxAmount > 0 { parts.append("\(CurrencyFormatter.shownCompact(rule.minAmount))–\(CurrencyFormatter.shownCompact(rule.maxAmount))") }
+        else if rule.minAmount > 0 { parts.append("≥ \(CurrencyFormatter.shownCompact(rule.minAmount))") }
+        else if rule.maxAmount > 0 { parts.append("≤ \(CurrencyFormatter.shownCompact(rule.maxAmount))") }
         if !rule.accountDigits.isEmpty { parts.append("•••• \(rule.accountDigits)") }
         if !rule.bankName.isEmpty { parts.append(rule.bankName) }
         return parts.isEmpty ? " " : parts.joined(separator: " · ")

@@ -29,7 +29,7 @@ struct IncomeSourcesView: View {
                         Button(loc("Name and classify source")) { editing = source }.buttonStyle(SecondaryButtonStyle())
                         DisclosureGroup(loc("Monthly income history")) {
                             ForEach(0..<6, id: \.self) { index in
-                                LabeledContent(DateFormat.monthYear(Calendar.current.addingMonths(index - 6, to: Calendar.current.startOfMonth(for: Date()))), value: CurrencyFormatter.string(source.monthly[index]))
+                                LabeledContent(DateFormat.monthYear(Calendar.current.addingMonths(index - 6, to: Calendar.current.startOfMonth(for: Date()))), value: CurrencyFormatter.shown(source.monthly[index]))
                             }
                         }
                     }
@@ -41,7 +41,7 @@ struct IncomeSourcesView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(loc("Income concentration scenario")).font(.headline)
                         Text(loc("Largest recorded source: %@ (%@).", largest.name, CurrencyFormatter.percent(largest.share)))
-                        Text(loc("Recorded monthly average without this source: %@", CurrencyFormatter.string(total - largest.total / 6)))
+                        Text(loc("Recorded monthly average without this source: %@", CurrencyFormatter.shown(total - largest.total / 6)))
                         PlanningNote(text: loc("A historical scenario, not a prediction. Months with no receipts may reflect missing statements. Salary allocation can differ from the bank booking month."))
                     }
                 }

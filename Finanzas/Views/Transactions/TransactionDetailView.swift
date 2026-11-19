@@ -28,14 +28,14 @@ struct TransactionDetailView: View {
                         if transaction.isInternalTransfer { row(loc("Kind"), loc("Transfer between my accounts")) }
                         if transaction.isSplit {
                             ForEach(transaction.categoryParts, id: \.category) { part in
-                                row(part.category.displayName, CurrencyFormatter.string(part.amount))
+                                row(part.category.displayName, CurrencyFormatter.shown(part.amount))
                             }
                         } else {
                             row(loc("Category"), transaction.category.displayName)
                             if transaction.categoryWasConfirmed { row(loc("Categorization"), loc("Confirmed by you")) }
                         }
                         if transaction.hasForeignCurrency {
-                            row(loc("Original amount"), CurrencyFormatter.string(transaction.originalAmount, code: transaction.originalCurrencyCode))
+                            row(loc("Original amount"), CurrencyFormatter.shown(transaction.originalAmount, code: transaction.originalCurrencyCode))
                             row(loc("Exchange rate"), "1 \(transaction.originalCurrencyCode) = \(CurrencyFormatter.editable(transaction.fxRateToBase, maxFractionDigits: 6)) \(AppPreferences.currencyCode)")
                         }
                         if !transaction.tags.isEmpty { row(loc("Tags"), transaction.tags.map { "#\($0)" }.joined(separator: " ")) }

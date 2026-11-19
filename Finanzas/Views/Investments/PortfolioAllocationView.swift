@@ -43,7 +43,7 @@ struct PortfolioAllocationView: View {
                                 Circle().fill(palette(slices.count)[index]).frame(width: 10, height: 10).accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(slice.label).font(.subheadline.weight(.medium))
-                                    Text(CurrencyFormatter.string(slice.valueEUR, code: "EUR"))
+                                    Text(CurrencyFormatter.shown(slice.valueEUR, code: "EUR"))
                                         .font(.caption.monospacedDigit()).foregroundStyle(AppTheme.textSecondary)
                                 }
                                 Spacer(minLength: 4)

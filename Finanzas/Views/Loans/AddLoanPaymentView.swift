@@ -29,7 +29,7 @@ struct AddLoanPaymentView: View {
                     .font(.footnote).foregroundStyle(AppTheme.textSecondary)
                 if let amount, !isExtra {
                     let split = LoanAnalytics.splitPayment(balance: loan.currentBalance, annualPercent: loan.annualInterestRate, payment: amount)
-                    Text(loc("Interest %@ · Principal %@", CurrencyFormatter.string(split.interest), CurrencyFormatter.string(split.principal)))
+                    Text(loc("Interest %@ · Principal %@", CurrencyFormatter.shown(split.interest), CurrencyFormatter.shown(split.principal)))
                         .font(.footnote.monospacedDigit()).foregroundStyle(AppTheme.textSecondary)
                 }
                 if let error { Text(error).font(.footnote).foregroundStyle(AppTheme.negative) }
