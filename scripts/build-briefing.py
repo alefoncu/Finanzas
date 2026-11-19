@@ -32,7 +32,7 @@ P.append(page(3,'02 / EL RESUMEN',title('Hoy, cuánto.','Este mes, cómo vas.','
 note('Los importes son de demostración, no datos reales. Los cálculos son estimaciones.','La app no es un bróker y no da consejo financiero.')))
 # 4 importar
 P.append(page(4,'03 / IMPORTAR EXTRACTOS',title('Del extracto','al movimiento.','Un asistente con vista previa obligatoria: no entra nada que no hayas revisado.')+
-'<div class="callout soft"><small>TRASPASO ENTRE CUENTAS PROPIAS</small><h2>BBVA → Revolut · 300,00 €</h2><p>Ni ingreso ni gasto: no altera el resultado del mes.</p></div>'+
+'<figure class="shot" style="width:54mm"><img src="c_imp.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'+
 steps([('Leer el archivo','CSV o XLSX. Detecta el banco, las cabeceras y las columnas; el mapeo se recuerda.'),
 ('Normalizar y categorizar','Comercios conocidos, reglas propias y aprendizaje de tus correcciones. Se conserva siempre la descripción bancaria original.'),
 ('Detectar duplicados y traspasos','Huella SHA-256 para no importar dos veces; palabras clave, titular, recargas de Revolut y emparejamiento de importes opuestos.'),
@@ -54,7 +54,7 @@ steps([('Detectar lo recurrente','Pagos periódicos detectados automáticamente 
 note('Reintentar un pago tras un fallo de guardado no duplica su efecto: el pago se revierte y se comprueba con pruebas.')))
 # 7 inversiones
 P.append(page(7,'06 / INVERSIONES',title('Lo que inviertes','no es lo que gastas.','Las inversiones viven aparte del efectivo gastable.')+
-'<figure class="shot" style="width:112mm"><img src="c_inv.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'+
+'<figure class="shot" style="width:98mm"><img src="c_inv.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'+
 steps([('Posiciones y operaciones','Libro de posiciones, importación de extractos de inversión y cripto.'),
 ('Precios a tu manera','Precios manuales o cierre diario opcional con el símbolo de Yahoo Finance que configures por posición.'),
 ('Aportado y ganancia','Barra de aportación frente a ganancia y peso de cada posición en la cartera.')])+
@@ -63,6 +63,7 @@ steps([('Posiciones y operaciones','Libro de posiciones, importación de extract
 P.append(page(8,'07 / PLANIFICACIÓN',title('Decidir con','perspectiva.','Cinco áreas para pensar en el futuro con supuestos explícitos y editables.')+
 '<div class="two2"><div><i>01</i><h2>Metas y ahorro</h2><p>Aportaciones, fondo de emergencia y reparto entre metas.</p></div><div><i>02</i><h2>Oportunidades</h2><p>Señales de gasto con seguimiento a 30 días; no son prueba de despilfarro.</p></div>'
 '<div><i>03</i><h2>Planes de deuda</h2><p>Bola de nieve, avalancha o híbrido con el mismo presupuesto mensual.</p></div><div><i>04</i><h2>Ingresos</h2><p>Concentración por pagador y plantillas de negociación salarial.</p></div></div>'
+'<figure class="shot" style="width:100mm;margin-top:3mm;margin-bottom:2mm"><img src="c_ind.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'
 '<div class="flow"><span>Supuestos</span><em>→</em><span>Escenarios</span><em>→</em><span>Decisión tuya</span></div>'
 '<div class="priv"><h3>Independencia financiera</h3><p>Escenarios editables, interés bancario con TAE/TIN, topes y comisiones. El ahorro de emergencia nunca cuenta como capital invertido.</p></div>'+
 note('Todo son estimaciones con supuestos visibles. No hay promesas de rentabilidad ni asesoramiento.'),dark=True))
@@ -147,4 +148,5 @@ css+='''
 .shot{margin:0 0 6mm;border:.3mm solid #d6dde6;border-radius:3mm;overflow:hidden;background:#fff}.shot img{display:block;width:100%}
 .shot figcaption{font-size:7pt;color:#6b7785;padding:2mm 4mm;background:#f2f1ee}
 '''
+css+='.flow{margin:6mm 0 4mm}'
 open('briefing.html','w').write(f'<!doctype html><meta charset="utf-8"><title>Finanzas — Briefing de producto</title><style>{css}</style>'+''.join(P))
