@@ -12,9 +12,11 @@ struct CurrencyText: View {
     /// Ledger rows opt out so scanning or editing never rolls every visible amount.
     var animatesChanges = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppPreferences.hideAmountsKey) private var hideAmounts = false
 
     var body: some View {
-        Text(CurrencyFormatter.string(amount, code: code, signed: signed, fractionDigits: fractionDigits))
+        Text(CurrencyFormatter.shown(amount, code: code, signed: signed, fractionDigits: fractionDigits, hidden: hideAmounts))
+            .accessibilityLabel(hideAmounts ? loc("Amount hidden") : CurrencyFormatter.string(amount, code: code, signed: signed, fractionDigits: fractionDigits))
             .font(font)
             .foregroundStyle(color)
             .lineLimit(1)

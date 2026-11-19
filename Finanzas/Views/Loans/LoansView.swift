@@ -151,7 +151,7 @@ struct LoansView: View {
                         FittingCurrencyText(amount: LoanAnalytics.totalDebt(loans), sizes: (38, 30, 24))
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 24, alignment: .topLeading)], alignment: .leading, spacing: 18) {
-                        summaryMetric(loc("Total monthly payments"), value: CurrencyFormatter.string(LoanAnalytics.totalMonthlyPayments(loans)), symbol: "calendar")
+                        summaryMetric(loc("Total monthly payments"), value: CurrencyFormatter.shown(LoanAnalytics.totalMonthlyPayments(loans)), symbol: "calendar")
                         summaryMetric(loc("Weighted average interest rate"), value: CurrencyFormatter.percent(LoanAnalytics.weightedAverageInterestRate(loans) / 100, digits: 2), symbol: "percent")
                         if let free = LoanAnalytics.debtFreeDate(loans) {
                             summaryMetric(loc("Debt-free around"), value: DateFormat.monthYear(free).uppercasingFirstLetter, symbol: "flag.checkered")
@@ -170,8 +170,8 @@ struct LoansView: View {
                                             .frame(width: max(0, geometry.size.width - CGFloat(activeLoans.count - 1) * 3) * loan.currentBalance / LoanAnalytics.totalDebt(loans))
                                     }
                                     .buttonStyle(.plain)
-                                    .help(loan.name + " · " + CurrencyFormatter.string(loan.currentBalance))
-                                    .accessibilityLabel(loan.name + " · " + CurrencyFormatter.string(loan.currentBalance))
+                                    .help(loan.name + " · " + CurrencyFormatter.shown(loan.currentBalance))
+                                    .accessibilityLabel(loan.name + " · " + CurrencyFormatter.shown(loan.currentBalance))
                                 }
                             }.clipShape(Capsule())
                         }.frame(height: 10)

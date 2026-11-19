@@ -111,7 +111,7 @@ struct RecurringView: View {
             FittingCurrencyText(amount: RecurringAnalytics.monthlyTotal(confirmed), sizes: (38, 30, 24))
             Text(loc("Monthly equivalent · %d confirmed payments", confirmed.count))
                 .font(.subheadline).foregroundStyle(AppTheme.textSecondary)
-            Text(loc("%@ per year", CurrencyFormatter.string(RecurringAnalytics.annualTotal(confirmed))))
+            Text(loc("%@ per year", CurrencyFormatter.shown(RecurringAnalytics.annualTotal(confirmed))))
                 .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textSecondary)
         }
     }
@@ -182,7 +182,7 @@ struct RecurringView: View {
                         ForEach(unresolved) { charge in
                             Button { editing = charge.payment } label: {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    HStack { Text(charge.payment.name); Spacer(); Text(CurrencyFormatter.string(charge.payment.amount)) }
+                                    HStack { Text(charge.payment.name); Spacer(); Text(CurrencyFormatter.shown(charge.payment.amount)) }
                                     Text(loc("Expected on %@", DateFormat.dayMonth(charge.date))).font(.caption).foregroundStyle(AppTheme.textSecondary)
                                 }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                             }.buttonStyle(.plain)
@@ -192,7 +192,7 @@ struct RecurringView: View {
                         Divider()
                         Label(loc("Amount differs from your plan"), systemImage: "arrow.up.arrow.down").font(.subheadline.weight(.semibold))
                         Text(review.payment.name).font(.subheadline.weight(.medium))
-                        Text(loc("Saved %@ · observed %@ on %@", CurrencyFormatter.string(review.payment.amount), CurrencyFormatter.string(review.observedAmount), DateFormat.dayMonth(review.observedDate)))
+                        Text(loc("Saved %@ · observed %@ on %@", CurrencyFormatter.shown(review.payment.amount), CurrencyFormatter.shown(review.observedAmount), DateFormat.dayMonth(review.observedDate)))
                             .font(.caption).foregroundStyle(AppTheme.textSecondary)
                         Button(loc("Review amount")) { editing = review.payment }.buttonStyle(SecondaryButtonStyle())
                     }
@@ -215,7 +215,7 @@ struct RecurringView: View {
                             HStack {
                                 Text(item.category.displayName)
                                 Spacer()
-                                Text(CurrencyFormatter.string(item.amount)).monospacedDigit()
+                                Text(CurrencyFormatter.shown(item.amount)).monospacedDigit()
                             }.font(.caption.weight(.medium))
                             ProgressView(value: item.amount, total: max(total, 0.01)).tint(item.category.labelColor)
                         }
@@ -255,7 +255,7 @@ struct RecurringView: View {
                                 VStack(alignment: .trailing, spacing: 2) {
                                     CurrencyText(amount: payment.amount, font: .subheadline.weight(.semibold).monospacedDigit())
                                         .fixedSize(horizontal: true, vertical: false)
-                                    Text(loc("%@ / month", CurrencyFormatter.string(payment.monthlyAmount))).font(.caption).foregroundStyle(AppTheme.textSecondary)
+                                    Text(loc("%@ / month", CurrencyFormatter.shown(payment.monthlyAmount))).font(.caption).foregroundStyle(AppTheme.textSecondary)
                                 }
                             }
                             .padding(10)
@@ -301,7 +301,7 @@ struct RecurringView: View {
                             CategoryIcon(category: candidate.category, size: 34)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(candidate.name).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textPrimary)
-                                Text(loc("%d payments · latest %@", candidate.occurrences, CurrencyFormatter.string(candidate.typicalAmount)) + " · " + frequencyName(candidate.intervalMonths))
+                                Text(loc("%d payments · latest %@", candidate.occurrences, CurrencyFormatter.shown(candidate.typicalAmount)) + " · " + frequencyName(candidate.intervalMonths))
                                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
                                 Text(loc("Last updated") + " · " + DateFormat.full(candidate.lastDate))
                                     .font(.caption).foregroundStyle(AppTheme.textSecondary)

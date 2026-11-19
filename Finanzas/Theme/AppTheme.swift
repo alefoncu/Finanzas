@@ -148,7 +148,28 @@ extension View {
 
 /// A stable canvas keeps charts, forms and financial amounts equally readable.
 struct AmbientBackground: View {
-    var body: some View { AppTheme.background }
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        ZStack {
+            AppTheme.background
+            // A faint wash that follows the time of day. It never exceeds 6 % and is dropped for Increase Contrast
+            // and Reduce Transparency, so text contrast is unaffected.
+            if contrast == .standard && !reduceTransparency {
+                LinearGradient(colors: [tint.opacity(TimeOfDay.current().tintStrength), .clear], startPoint: .top, endPoint: .center)
+            }
+        }
+    }
+
+    private var tint: Color {
+        switch TimeOfDay.current() {
+        case .morning: return AppTheme.warningFill
+        case .afternoon: return AppTheme.accent
+        case .evening: return AppTheme.glow
+        case .night: return AppTheme.accent
+        }
+    }
 }
 
 /// Content surfaces share one fill and border in both appearances.

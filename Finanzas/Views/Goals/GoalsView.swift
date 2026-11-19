@@ -42,7 +42,7 @@ struct GoalsView: View {
                 Text(loc("Saved towards your goals")).eyebrowStyle()
                 HStack(alignment: .firstTextBaseline) {
                     CurrencyText(amount: saved, font: AppTheme.amountFont(.largeTitle))
-                    Text("/ \(CurrencyFormatter.string(target))").foregroundStyle(AppTheme.textSecondary)
+                    Text("/ \(CurrencyFormatter.shown(target))").foregroundStyle(AppTheme.textSecondary)
                 }
                 ProgressBar(progress: target > 0 ? saved / target : 0)
             }
@@ -72,7 +72,7 @@ struct GoalCard: View {
                 }
                 HStack(alignment: .firstTextBaseline) {
                     CurrencyText(amount: progress.saved, font: AppTheme.amountFont(.title2))
-                    Text("/ \(CurrencyFormatter.string(progress.target))").font(.subheadline).foregroundStyle(AppTheme.textSecondary)
+                    Text("/ \(CurrencyFormatter.shown(progress.target))").font(.subheadline).foregroundStyle(AppTheme.textSecondary)
                     Spacer()
                     Text(CurrencyFormatter.percent(progress.fraction, digits: 0)).font(.subheadline.weight(.semibold).monospacedDigit())
                 }
@@ -104,16 +104,16 @@ enum GoalText {
         case .completed:
             return loc("You reached this goal.")
         case .overdue:
-            return loc("The deadline has passed; %@ is still missing.", CurrencyFormatter.string(p.remaining))
+            return loc("The deadline has passed; %@ is still missing.", CurrencyFormatter.shown(p.remaining))
         case .onTrack, .behind:
-            let needed = CurrencyFormatter.string(p.requiredMonthly ?? 0)
-            if p.status == .onTrack { return loc("Saving about %@ per month is enough; you need %@.", CurrencyFormatter.string(p.averageMonthly), needed) }
+            let needed = CurrencyFormatter.shown(p.requiredMonthly ?? 0)
+            if p.status == .onTrack { return loc("Saving about %@ per month is enough; you need %@.", CurrencyFormatter.shown(p.averageMonthly), needed) }
             return p.averageMonthly > 0
-                ? loc("You need about %@ per month; at your recent pace of %@ it would take longer.", needed, CurrencyFormatter.string(p.averageMonthly))
+                ? loc("You need about %@ per month; at your recent pace of %@ it would take longer.", needed, CurrencyFormatter.shown(p.averageMonthly))
                 : loc("You need about %@ per month. Add a contribution to get started.", needed)
         case .noDeadline:
             if let date = p.projectedCompletion { return loc("At your recent pace you would reach it around %@ (an estimate).", DateFormat.monthYear(date)) }
-            return loc("%@ to go. Add a contribution to see an estimate.", CurrencyFormatter.string(p.remaining))
+            return loc("%@ to go. Add a contribution to see an estimate.", CurrencyFormatter.shown(p.remaining))
         }
     }
 }

@@ -14,6 +14,27 @@ enum CurrencyFormatter {
         return groupingThousands(Decimal(roundedCents(amount)).formatted(style))
     }
 
+    static let hiddenMask = "••••"
+
+    /// Whether the user switched on "Hide amounts" (⌥⌘H).
+    static var amountsHidden: Bool { UserDefaults.standard.bool(forKey: AppPreferences.hideAmountsKey) }
+
+    /// For text shown on screen: the amount, or a mask while amounts are hidden.
+    /// Reports, exports, backups and editable fields keep using `string`, so they never lose real figures.
+    static func shown(
+        _ amount: Double,
+        code: String = AppPreferences.currencyCode,
+        signed: Bool = false,
+        fractionDigits: ClosedRange<Int>? = nil,
+        hidden: Bool = amountsHidden
+    ) -> String {
+        hidden ? hiddenMask : string(amount, code: code, signed: signed, fractionDigits: fractionDigits)
+    }
+
+    static func shownCompact(_ amount: Double, code: String = AppPreferences.currencyCode, hidden: Bool = amountsHidden) -> String {
+        hidden ? hiddenMask : compact(amount, code: code)
+    }
+
     /// Spanish (and a few other locales) skip the thousands separator for four-digit numbers ("8960,00 €")
     /// while five-digit ones get it ("30.094,10 €"). Money reads better when every amount groups the same way.
     static func groupingThousands(_ text: String, locale: Locale = AppPreferences.locale) -> String {

@@ -40,7 +40,7 @@ struct TransactionRow: View {
                     Text("·")
                     Text(transaction.isInternalTransfer ? loc("Transfer between my accounts") : transaction.category.displayName)
                     if transaction.isSplit { Image(systemName: "square.split.2x1").accessibilityHidden(true) }
-                    if transaction.hasForeignCurrency { Text("·"); Text(CurrencyFormatter.string(transaction.originalAmount, code: transaction.originalCurrencyCode)) }
+                    if transaction.hasForeignCurrency { Text("·"); Text(CurrencyFormatter.shown(transaction.originalAmount, code: transaction.originalCurrencyCode)) }
                     if let bank = transaction.bankName { Text("·"); Text(bank) }
                     if showTags, let tag = transaction.tags.first { Text("·"); Text("#\(tag)") }
                     if showAccount, let account = AccountMask.display(transaction.accountIdentifier) {
@@ -108,7 +108,7 @@ struct TransactionRow: View {
                     if transaction.isSplit || transaction.hasForeignCurrency {
                         HStack(spacing: 6) {
                             if transaction.isSplit { Image(systemName: "square.split.2x1"); Text(loc("split across categories")) }
-                            if transaction.hasForeignCurrency { Text(CurrencyFormatter.string(transaction.originalAmount, code: transaction.originalCurrencyCode)) }
+                            if transaction.hasForeignCurrency { Text(CurrencyFormatter.shown(transaction.originalAmount, code: transaction.originalCurrencyCode)) }
                         }
                         .font(.caption)
                         .foregroundStyle(AppTheme.textSecondary)
@@ -147,6 +147,6 @@ struct TransactionRow: View {
         let kind = transaction.isInternalTransfer ? loc("Transfer between my accounts") : transaction.type.displayName
         let tags = transaction.tags.isEmpty ? "" : ", " + transaction.tags.joined(separator: ", ")
         let split = transaction.isSplit ? ", " + loc("split across categories") : ""
-        return "\(transaction.displayTitle), \(transaction.category.displayName)\(split), \(DateFormat.full(transaction.date)), \(kind) \(CurrencyFormatter.string(transaction.amount))\(tags)"
+        return "\(transaction.displayTitle), \(transaction.category.displayName)\(split), \(DateFormat.full(transaction.date)), \(kind) \(CurrencyFormatter.shown(transaction.amount))\(tags)"
     }
 }

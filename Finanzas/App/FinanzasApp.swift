@@ -8,9 +8,12 @@ struct FinanzasApp: App {
     private let container: ModelContainer?
     private let openError: String?
     @State private var router = AppRouter()
-    @State private var lock = AppLockController()
+    @State private var lock = SharedStore.lock
+    @State private var menuBarModel = MenuBarModel()
+    @AppStorage("showMenuBarItem") private var showMenuBarItem = true
     @AppStorage(AppPreferences.appearanceKey) private var appearance = AppAppearance.system.rawValue
     @AppStorage(AppPreferences.languageKey) private var language = AppLanguage.system.rawValue
+    @AppStorage(AppPreferences.hideAmountsKey) private var hideAmounts = false
 
     init() {
         var opened: ModelContainer?
@@ -37,6 +40,7 @@ struct FinanzasApp: App {
         }
         container = opened
         openError = failure
+        SharedStore.container = opened
     }
 
     private var colorScheme: ColorScheme? {
@@ -59,7 +63,7 @@ struct FinanzasApp: App {
                     StoreFailureView(message: openError ?? "")
                 }
             }
-            .id(language)                                   // rebuild so every localized string refreshes on language change
+            .id("\(language)|\(hideAmounts)")               // rebuild so localized strings and masked amounts refresh on change
             .environment(\.locale, AppPreferences.locale)
             .preferredColorScheme(colorScheme)
             .onChange(of: appearance, initial: true) { _, value in
@@ -77,6 +81,10 @@ struct FinanzasApp: App {
                     .keyboardShortcut("e", modifiers: [.command, .shift])
             }
             CommandGroup(after: .sidebar) {
+                Divider()
+                Toggle(loc("Hide amounts"), isOn: $hideAmounts)
+                    .keyboardShortcut("h", modifiers: [.command, .option])
+                Toggle(loc("Show in menu bar"), isOn: $showMenuBarItem)
                 Divider()
                 ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { index, section in
                     Button(section.title) { router.selection = section }
@@ -96,6 +104,13 @@ struct FinanzasApp: App {
                 Button(loc("Welcome guide")) { router.showWelcome = true }
             }
         }
+
+        MenuBarExtra(isInserted: $showMenuBarItem) {
+            MenuBarContent(model: menuBarModel, router: router)
+        } label: {
+            MenuBarLabel(model: menuBarModel)
+        }
+        .menuBarExtraStyle(.menu)
 
         Settings {
             Group {

@@ -210,9 +210,9 @@ struct InvestmentsView: View {
             .frame(height: 8)
             .accessibilityHidden(true)
             HStack(spacing: 16) {
-                legend(AppTheme.accent.opacity(0.55), loc("Contributed %@", CurrencyFormatter.compact(invested, code: "EUR")))
+                legend(AppTheme.accent.opacity(0.55), loc("Contributed %@", CurrencyFormatter.shownCompact(invested, code: "EUR")))
                 legend(gain >= 0 ? AppTheme.positive : AppTheme.negative.opacity(0.55),
-                       gain >= 0 ? loc("Gain %@", CurrencyFormatter.compact(gain, code: "EUR")) : loc("Loss %@", CurrencyFormatter.compact(-gain, code: "EUR")))
+                       gain >= 0 ? loc("Gain %@", CurrencyFormatter.shownCompact(gain, code: "EUR")) : loc("Loss %@", CurrencyFormatter.shownCompact(-gain, code: "EUR")))
             }
         }
         .accessibilityElement(children: .combine)
@@ -413,11 +413,11 @@ struct ValueChart: View {
                     .foregroundStyle(LinearGradient(colors: [tint.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom))
             }
             .chartYScale(domain: .automatic(includesZero: false))
-            .chartYAxis { AxisMarks { value in AxisGridLine().foregroundStyle(AppTheme.separator); AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.compact(amount, code: "EUR")) } }.foregroundStyle(AppTheme.textSecondary) } }
+            .chartYAxis { AxisMarks { value in AxisGridLine().foregroundStyle(AppTheme.separator); AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount, code: "EUR")) } }.foregroundStyle(AppTheme.textSecondary) } }
             .frame(height: 220)
             .accessibilityElement()
             .accessibilityLabel(loc("Value over time"))
-            .accessibilityValue("\(CurrencyFormatter.compact(points.first?.valueEUR ?? 0)) → \(CurrencyFormatter.compact(points.last?.valueEUR ?? 0))")
+            .accessibilityValue("\(CurrencyFormatter.shownCompact(points.first?.valueEUR ?? 0)) → \(CurrencyFormatter.shownCompact(points.last?.valueEUR ?? 0))")
         }
     }
 }
@@ -452,7 +452,7 @@ struct PositionRow: View {
                 if position.hasCompleteValuation {
                 CurrencyText(amount: position.currentValueEUR, code: "EUR", font: .subheadline.weight(.semibold).monospacedDigit(), animatesChanges: false)
                 HStack(spacing: 6) {
-                    Text(CurrencyFormatter.string(position.unrealizedGainEUR, code: "EUR", signed: true))
+                    Text(CurrencyFormatter.shown(position.unrealizedGainEUR, code: "EUR", signed: true))
                     Text(CurrencyFormatter.percent(position.returnPercentage, signed: true, digits: 2))
                 }
                 .font(.caption.monospacedDigit()).foregroundStyle(position.unrealizedGainEUR.signColor)

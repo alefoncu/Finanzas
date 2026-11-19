@@ -32,7 +32,7 @@ struct DebtPlansView: View {
                                 CurrencyText(amount: result.totalCost, font: AppTheme.amountFont(.title2))
                                 Text(loc("Estimated interest and fees")).font(.caption)
                                 Text(loc("%d months · %@", result.rows.count, DateFormat.monthYear(last.date)))
-                                Text(loc("Interest %@ · fees %@", CurrencyFormatter.string(result.interest), CurrencyFormatter.string(result.fees))).font(.caption)
+                                Text(loc("Interest %@ · fees %@", CurrencyFormatter.shown(result.interest), CurrencyFormatter.shown(result.fees))).font(.caption)
                                 if let first = result.payoffOrder.first, let loan = loans.first(where: { $0.id == first }) {
                                     Text(loc("First cleared: %@", loan.name)).font(.caption)
                                 }
@@ -60,10 +60,10 @@ struct DebtPlansView: View {
                         ForEach(result.rows) { row in
                             DisclosureGroup {
                                 ForEach(loans.filter { row.payments[$0.id] != nil }) { loan in
-                                    LabeledContent(loan.name, value: CurrencyFormatter.string(row.payments[loan.id] ?? 0))
+                                    LabeledContent(loan.name, value: CurrencyFormatter.shown(row.payments[loan.id] ?? 0))
                                 }
-                                LabeledContent(loc("Interest"), value: CurrencyFormatter.string(row.interest))
-                                LabeledContent(loc("Fees"), value: CurrencyFormatter.string(row.fees))
+                                LabeledContent(loc("Interest"), value: CurrencyFormatter.shown(row.interest))
+                                LabeledContent(loc("Fees"), value: CurrencyFormatter.shown(row.fees))
                                 ForEach(row.cleared, id: \.self) { id in
                                     Text(loc("Cleared: %@", loans.first { $0.id == id }?.name ?? loc("Loan"))).foregroundStyle(AppTheme.positive)
                                 }
@@ -71,7 +71,7 @@ struct DebtPlansView: View {
                                 HStack {
                                     Text(DateFormat.monthYear(row.date))
                                     Spacer()
-                                    Text(loc("Pay %@ · balance %@", CurrencyFormatter.string(row.paid), CurrencyFormatter.string(row.balance)))
+                                    Text(loc("Pay %@ · balance %@", CurrencyFormatter.shown(row.paid), CurrencyFormatter.shown(row.balance)))
                                 }.font(.callout)
                             }
                         }
@@ -108,7 +108,7 @@ private struct DebtPlanEditor: View {
                     })) {
                         VStack(alignment: .leading) {
                             Text(loan.name)
-                            Text(loc("%@ balance · %@ payment · %@ nominal rate", CurrencyFormatter.string(loan.currentBalance), CurrencyFormatter.string(loan.monthlyPayment), CurrencyFormatter.percent(loan.annualInterestRate / 100))).font(.caption)
+                            Text(loc("%@ balance · %@ payment · %@ nominal rate", CurrencyFormatter.shown(loan.currentBalance), CurrencyFormatter.shown(loan.monthlyPayment), CurrencyFormatter.percent(loan.annualInterestRate / 100))).font(.caption)
                         }
                     }
                 }

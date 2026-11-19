@@ -72,10 +72,10 @@ struct SpendingOpportunitiesView: View {
         return FinanceCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack { Text(action.name).font(.headline); Spacer(); Button(loc("Edit")) { editing = action } }
-                Text(loc("%@ spent · %@ target for 30 days", CurrencyFormatter.string(follow.spent), CurrencyFormatter.string(action.target)))
+                Text(loc("%@ spent · %@ target for 30 days", CurrencyFormatter.shown(follow.spent), CurrencyFormatter.shown(action.target)))
                 Text(loc("%d of 30 days · starts %@", follow.daysElapsed, DateFormat.full(action.startedAt))).font(.caption)
                 ProgressBar(progress: Double(follow.daysElapsed) / 30)
-                Text(loc("Observed reduction to date: %@", CurrencyFormatter.string(follow.reductionToDate))).font(.callout)
+                Text(loc("Observed reduction to date: %@", CurrencyFormatter.shown(follow.reductionToDate))).font(.callout)
                 PlanningNote(text: loc("Compared with the previous spending pace. A reduction does not establish that this action caused it."))
                 if follow.isFinished && action.status != "completed" {
                     Button(loc("Complete review")) { var updated = action; updated.status = "completed"; store(updated) }
@@ -103,7 +103,7 @@ private struct SpendingActionEditor: View {
     var body: some View {
         PlanningSheet(title: loc("30-day spending target"), error: error, save: save) {
             Text(action.name).font(.headline)
-            LabeledContent(loc("Previous 30 days"), value: CurrencyFormatter.string(action.baseline))
+            LabeledContent(loc("Previous 30 days"), value: CurrencyFormatter.shown(action.baseline))
             PlanningNumberField(title: loc("Target spending for 30 days"), value: $action.target)
             LabeledContent(loc("Start date"), value: DateFormat.full(action.startedAt))
             PlanningNote(text: loc("Choose your own target. Nothing is cancelled and no money is moved."))

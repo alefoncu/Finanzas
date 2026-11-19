@@ -17,11 +17,11 @@ struct BudgetRow: View {
             }
             ProgressBar(progress: progress.fraction, tint: progress.isNearLimit ? AppTheme.warningFill : progress.category.color, marker: pace)
             HStack {
-                Text("\(CurrencyFormatter.compact(progress.spent)) / \(CurrencyFormatter.compact(progress.limit))")
+                Text("\(CurrencyFormatter.shownCompact(progress.spent)) / \(CurrencyFormatter.shownCompact(progress.limit))")
                 Spacer()
                 Text(progress.isOver
-                     ? loc("%@ over", CurrencyFormatter.compact(-progress.remaining))
-                     : loc("%@ left", CurrencyFormatter.compact(progress.remaining)))
+                     ? loc("%@ over", CurrencyFormatter.shownCompact(-progress.remaining))
+                     : loc("%@ left", CurrencyFormatter.shownCompact(progress.remaining)))
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(AppTheme.textSecondary)
@@ -32,7 +32,7 @@ struct BudgetRow: View {
                 Label(loc("Close to the limit"), systemImage: "exclamationmark.circle").font(.caption.weight(.medium)).foregroundStyle(AppTheme.warning)
             }
             if progress.carriedOver > 0.005 {
-                Label(loc("Includes %@ from last month", CurrencyFormatter.compact(progress.carriedOver)), systemImage: "arrow.uturn.forward")
+                Label(loc("Includes %@ from last month", CurrencyFormatter.shownCompact(progress.carriedOver)), systemImage: "arrow.uturn.forward")
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
             }
         }

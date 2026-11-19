@@ -9,6 +9,7 @@ struct ProgressBar: View {
     /// A tick at this share of the bar (0...1), e.g. how much of the month has passed.
     var marker: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     private var clamped: Double { min(max(progress, 0), 1) }
     private var overflow: Bool { progress > 1 }
@@ -21,6 +22,15 @@ struct ProgressBar: View {
                     .fill(overflow ? AppTheme.negative : tint)
                     .frame(width: max(height, proxy.size.width * clamped))
                     .opacity(progress <= 0 ? 0 : 1)
+                // Overflow must not rely on the rose tone alone (System Settings › Accessibility › Differentiate Without Color).
+                if overflow && differentiateWithoutColor {
+                    Image(systemName: "exclamationmark")
+                        .font(.system(size: max(height - 1, 7), weight: .heavy))
+                        .foregroundStyle(AppTheme.onAccent)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, 3)
+                        .accessibilityHidden(true)
+                }
                 if let marker {
                     Capsule()
                         .fill(AppTheme.textPrimary.opacity(0.7))

@@ -1603,3 +1603,40 @@
 "Update prices" = "Actualizar precios";
 "Previous year" = "Año anterior";
 "Next year" = "Año siguiente";
+
+/* Accessibility and privacy */
+"Hide amounts" = "Ocultar importes";
+"Amount hidden" = "Importe oculto";
+"Read aloud" = "Leer en voz alta";
+"Read this summary aloud" = "Leer este resumen en voz alta";
+"You can spend about %@ today, with %d days left this month." = "Hoy puedes gastar unos %@, con %d días por delante este mes.";
+"Amounts are hidden. Turn off Hide amounts to hear the summary." = "Los importes están ocultos. Desactiva Ocultar importes para oír el resumen.";
+
+/* Menu bar, Shortcuts, tide, curiosity */
+"Show in menu bar" = "Mostrar en la barra de menús";
+"Finanzas is locked" = "Finanzas está bloqueado";
+"Open Finanzas" = "Abrir Finanzas";
+"Quit Finanzas" = "Salir de Finanzas";
+"Finanzas is locked. Unlock it in the app first." = "Finanzas está bloqueado. Desbloquéalo primero en la app.";
+"Your data could not be opened." = "No se han podido abrir tus datos.";
+"Enter an amount greater than zero." = "Introduce un importe mayor que cero.";
+"Expense of %@ recorded in %@." = "Gasto de %@ registrado en %@.";
+"The month's tide" = "La marea del mes";
+"Spending so far, with an estimate to month end" = "Gasto hasta hoy, con una estimación a fin de mes";
+"Spent %@ by day %d of %d; estimated %@ by month end." = "Gastado %@ hasta el día %d de %d; estimación de %@ a fin de mes.";
+"Day" = "Día";
+"Spent" = "Gastado";
+"Estimate" = "Estimación";
+"Safe ceiling" = "Techo seguro";
+"Safe ceiling %@" = "Techo seguro %@";
+"Over the last %d weeks, %@ was your lightest day for everyday spending: about %@ on average." = "En las últimas %d semanas, el %@ fue tu día más ligero en gasto cotidiano: unos %@ de media.";
+
+/* Shortcuts */
+"How much can I spend today?" = "¿Cuánto puedo gastar hoy?";
+"Says how much you can spend today, using only your data stored on this Mac." = "Dice cuánto puedes gastar hoy, usando solo tus datos guardados en este Mac.";
+"Add an expense" = "Añadir un gasto";
+"Records an expense in Finanzas. It is stored locally and never sent anywhere." = "Registra un gasto en Finanzas. Se guarda en local y no se envía a ningún sitio.";
+"Eating out" = "Comidas fuera";
+"Safe to spend" = "Puedes gastar";
+"Add expense" = "Añadir gasto";
+"Last six months; total %@." = "Últimos seis meses; total %@.";

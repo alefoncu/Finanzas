@@ -8,6 +8,7 @@ struct SafeToSpendCard: View {
     private var secondaryText: Color { prominent ? AppTheme.spotlightSecondary : AppTheme.textSecondary }
     private var actionColor: Color { prominent ? AppTheme.spotlightText : AppTheme.accent }
     @State private var showDetails = false
+    @State private var speaker = SummarySpeaker()
 
     var body: some View {
         content
@@ -69,11 +70,13 @@ struct SafeToSpendCard: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 16) {
                         calculationButton
+                        readAloudButton
                         Spacer(minLength: 8)
                         if !prominent { remainingDays }
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         calculationButton
+                        readAloudButton
                         if !prominent { remainingDays }
                     }
                 }
@@ -145,13 +148,33 @@ struct SafeToSpendCard: View {
         .buttonStyle(.plain)
     }
 
+    private var readAloudButton: some View {
+        Button {
+            // Never speak figures aloud while the user has chosen to hide them.
+            if CurrencyFormatter.amountsHidden {
+                speaker.toggle(loc("Amounts are hidden. Turn off Hide amounts to hear the summary."))
+                return
+            }
+            speaker.toggle(SpokenSummary.text(perDay: result.perDay, remainingDays: result.remainingDays,
+                                              projectedEnd: result.projectedEndBalance, overCommitted: result.isOverCommitted))
+        } label: {
+            Label(loc("Read aloud"), systemImage: "speaker.wave.2")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(actionColor)
+                .frame(minHeight: prominent ? 28 : 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(loc("Read this summary aloud"))
+    }
+
     private var remainingDays: some View {
         Label(loc("Days left (today included)") + ": " + String(result.remainingDays), systemImage: "calendar")
             .font(.caption).foregroundStyle(secondaryText)
     }
 
     private var forecastText: String {
-        let amount = CurrencyFormatter.string(abs(result.projectedEndBalance), fractionDigits: 0...0)
+        let amount = CurrencyFormatter.shown(abs(result.projectedEndBalance), fractionDigits: 0...0)
         if result.projectedEndBalance >= 0 {
             return loc("At your current pace, you would end the month with approximately %@.", amount)
         }

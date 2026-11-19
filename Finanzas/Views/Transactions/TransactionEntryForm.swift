@@ -154,7 +154,7 @@ struct TransactionEntryForm: View {
             if draft.isForeign {
                 Group {
                     if let converted = draft.parsedAmount {
-                        Text(loc("Counted as %@ (you can correct the rate to match your bank).", CurrencyFormatter.string(converted)))
+                        Text(loc("Counted as %@ (you can correct the rate to match your bank).", CurrencyFormatter.shown(converted)))
                     } else {
                         Text(loc("Enter the exchange rate to convert this amount to %@.", draft.baseCurrency))
                     }
@@ -197,7 +197,7 @@ struct TransactionEntryForm: View {
                         .buttonStyle(.borderless)
                     Spacer()
                     if let remainder = draft.splitRemainder {
-                        Text(loc("%@ stays in %@", CurrencyFormatter.string(remainder), draft.category.displayName))
+                        Text(loc("%@ stays in %@", CurrencyFormatter.shown(remainder), draft.category.displayName))
                             .font(.caption.monospacedDigit()).foregroundStyle(remainder > 0 ? AppTheme.textSecondary : AppTheme.negative)
                     }
                 }

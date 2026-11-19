@@ -59,16 +59,16 @@ struct LoanDetailView: View {
         FinanceCard {
             VStack(spacing: 12) {
                 if loan.originalPrincipalKnown {
-                stat(loc("Original principal"), CurrencyFormatter.string(loan.originalPrincipal))
-                stat(loc("Paid principal"), CurrencyFormatter.string(LoanAnalytics.principalPaid(loan)))
+                stat(loc("Original principal"), CurrencyFormatter.shown(loan.originalPrincipal))
+                stat(loc("Paid principal"), CurrencyFormatter.shown(LoanAnalytics.principalPaid(loan)))
                 }
-                stat(loc("Outstanding principal"), CurrencyFormatter.string(loan.currentBalance), bold: true)
+                stat(loc("Outstanding principal"), CurrencyFormatter.shown(loan.currentBalance), bold: true)
                 Divider().overlay(AppTheme.separator)
                 stat(loc("Interest rate"), CurrencyFormatter.percent(loan.annualInterestRate / 100, digits: 2))
-                stat(loc("Monthly payment"), CurrencyFormatter.string(loan.monthlyPayment))
+                stat(loc("Monthly payment"), CurrencyFormatter.shown(loan.monthlyPayment))
                 let schedule = LoanAnalytics.amortizationSchedule(balance: loan.currentBalance, annualPercent: loan.annualInterestRate, payment: loan.monthlyPayment, firstPayment: loan.nextPaymentDate)
                 if let last = schedule.last, last.balance <= 0.005 {
-                    stat(loc("Estimated remaining interest"), CurrencyFormatter.string(schedule.reduce(0) { $0 + $1.interest }))
+                    stat(loc("Estimated remaining interest"), CurrencyFormatter.shown(schedule.reduce(0) { $0 + $1.interest }))
                     stat(loc("Estimated remaining payments"), String(schedule.count))
                 }
                 stat(loc("Start date"), loan.startDateConfirmed ? DateFormat.full(loan.startDate) : loc("Pending confirmation"))
@@ -76,7 +76,7 @@ struct LoanDetailView: View {
                 if let apr = loan.annualPercentageRate { stat(loc("Annual percentage rate (APR)"), CurrencyFormatter.percent(apr / 100, digits: 4)) }
                 if let review = loan.nextInterestReview { stat(loc("Next interest review"), DateFormat.full(review)) }
                 if !loan.notes.isEmpty { Text(loan.notes).font(.caption).foregroundStyle(AppTheme.textSecondary) }
-                stat(loc("Interest paid so far"), CurrencyFormatter.string(LoanAnalytics.totalInterestPaid(payments)))
+                stat(loc("Interest paid so far"), CurrencyFormatter.shown(LoanAnalytics.totalInterestPaid(payments)))
                 if loan.nextPaymentConfirmed, let payoff = LoanAnalytics.estimatedPayoffDate(loan) { stat(loc("Estimated payoff"), DateFormat.monthYear(payoff)) }
             }
         }
@@ -104,7 +104,7 @@ struct LoanDetailView: View {
                     }
                 }
                 .frame(height: 200)
-                .chartYAxis { AxisMarks { value in AxisGridLine().foregroundStyle(AppTheme.separator); AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.compact(amount)) } }.foregroundStyle(AppTheme.textSecondary) } }
+                .chartYAxis { AxisMarks { value in AxisGridLine().foregroundStyle(AppTheme.separator); AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount)) } }.foregroundStyle(AppTheme.textSecondary) } }
                 Text(loc("Dashed line: projection at the current monthly payment."))
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
             }
@@ -117,11 +117,11 @@ struct LoanDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(loc("What-if simulation")).eyebrowStyle()
                 Stepper(value: $extraMonthly, in: 10...2000, step: 10) {
-                    Text(loc("Extra each month: %@", CurrencyFormatter.string(extraMonthly)))
+                    Text(loc("Extra each month: %@", CurrencyFormatter.shown(extraMonthly)))
                 }
                 if let result {
                     stat(loc("Months saved"), "\(result.monthsSaved)")
-                    stat(loc("Interest saved"), CurrencyFormatter.string(result.interestSaved))
+                    stat(loc("Interest saved"), CurrencyFormatter.shown(result.interestSaved))
                 }
                 Text(loc("Estimate assumes no new purchases or fees and an unchanged rate and payment."))
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
@@ -146,8 +146,8 @@ struct LoanDetailView: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text(CurrencyFormatter.string(payment.amount)).font(.subheadline.monospacedDigit())
-                            Text(loc("Interest %@", CurrencyFormatter.string(payment.interestAmount))).font(.caption).foregroundStyle(AppTheme.textSecondary)
+                            Text(CurrencyFormatter.shown(payment.amount)).font(.subheadline.monospacedDigit())
+                            Text(loc("Interest %@", CurrencyFormatter.shown(payment.interestAmount))).font(.caption).foregroundStyle(AppTheme.textSecondary)
                         }
                     }
                     .padding(10)

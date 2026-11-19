@@ -34,7 +34,7 @@ struct FinancialOverviewView: View {
                     }
                 }
                 if snapshot.internalTransfers > 0 {
-                    Label(loc("%@ moved between your own accounts this month (not counted as income or expenses)", CurrencyFormatter.string(snapshot.internalTransfers)), systemImage: "arrow.left.arrow.right")
+                    Label(loc("%@ moved between your own accounts this month (not counted as income or expenses)", CurrencyFormatter.shown(snapshot.internalTransfers)), systemImage: "arrow.left.arrow.right")
                         .font(.caption).foregroundStyle(AppTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

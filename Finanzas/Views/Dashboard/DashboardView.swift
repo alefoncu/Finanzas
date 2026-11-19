@@ -138,6 +138,10 @@ struct DashboardView: View {
                 }
             }
 
+            if let result = snapshot.safeToSpend, !snapshot.monthTransactions.isEmpty {
+                MonthTideCard(transactions: snapshot.monthTransactions, result: result)
+            }
+
             VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
                 sectionTitle(loc("Understand your spending"))
                 AdaptiveColumns(primaryMin: 420) {
