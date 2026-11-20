@@ -12,10 +12,44 @@ struct RecurringCandidate: Identifiable, Equatable {
     var id: String { key }
 }
 
+/// Small thread-safe memo for values that depend only on a movement's text. Repeated descriptions
+/// (the usual case for recurring charges) are evaluated once instead of once per movement.
+private final class TextMemo<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [String: Value] = [:]
+    private let limit: Int
+    init(limit: Int = 20_000) { self.limit = limit }
+
+    func value(for key: String, compute: () -> Value) -> Value {
+        lock.lock()
+        if let hit = storage[key] { lock.unlock(); return hit }
+        lock.unlock()
+        let computed = compute()
+        lock.lock()
+        if storage.count >= limit { storage.removeAll(keepingCapacity: true) }
+        storage[key] = computed
+        lock.unlock()
+        return computed
+    }
+}
+
 /// Finds monthly repeating expenses. It only *suggests*; nothing is created without user consent.
 enum RecurringDetector {
 
+    private static let usageMemo = TextMemo<Bool>()
+    private static let repaymentMemo = TextMemo<Bool>()
+    private static let stemMemo = TextMemo<(base: String, perAmount: Bool)>()
+
+    private static func textKey(_ tx: FinanceTransaction, _ parts: [String?]) -> String {
+        parts.map { $0 ?? "\u{0}" }.joined(separator: "\u{1}")
+    }
+
     static func isUsageCharge(_ tx: FinanceTransaction) -> Bool {
+        let key = textKey(tx, [tx.originalDescription, tx.merchantName, tx.note])
+        return usageMemo.value(for: key) { computeIsUsageCharge(tx) }
+    }
+
+    private static func computeIsUsageCharge(_ tx: FinanceTransaction) -> Bool {
         let text = MerchantCatalog.tokenized([tx.originalDescription, tx.merchantName, tx.note].compactMap { $0 }.joined(separator: " "))
         let isAI = ["OPENAI", "CHATGPT", "ANTHROPIC", "CLAUDE"].contains { MerchantCatalog.matches(text, pattern: $0) }
         return isAI && ["CREDIT", "API", "TOP UP", "TOPUP"].contains { MerchantCatalog.matches(text, pattern: $0) }
@@ -66,23 +100,38 @@ enum RecurringDetector {
     }
 
     static func merchantKey(for tx: FinanceTransaction) -> String {
-        if isAppleBilling(tx) { return "APPLE|AMOUNT:\(Int((tx.amount * 100).rounded()))" }
+        // The stem depends only on the movement's text and category; only Apple/OpenAI keys add the amount.
+        let key = textKey(tx, [tx.originalDescription, tx.merchantName, tx.note, tx.category.rawValue, tx.categoryWasConfirmed ? "1" : "0"])
+        let stem = stemMemo.value(for: key) { computeKeyStem(for: tx) }
+        return stem.perAmount ? "\(stem.base)|AMOUNT:\(Int((tx.amount * 100).rounded()))" : stem.base
+    }
+
+    private static func computeKeyStem(for tx: FinanceTransaction) -> (base: String, perAmount: Bool) {
+        if isAppleBilling(tx) { return ("APPLE", true) }
         if let merchant = knownSubscription(for: tx), merchant.name != "Apple" {
             let key = TransactionFingerprint.normalize(merchant.name)
-            if key == "OPENAI" { return "\(key)|AMOUNT:\(Int((tx.amount * 100).rounded()))" }
-            return key
+            return (key, key == "OPENAI")
         }
-        if let merchant = utilityProvider(for: tx) { return TransactionFingerprint.normalize(merchant.name) }
+        if let merchant = utilityProvider(for: tx) { return (TransactionFingerprint.normalize(merchant.name), false) }
         let source = tx.merchantName.flatMap { $0.isEmpty ? nil : $0 } ?? tx.originalDescription ?? tx.note
         let rent = isRent([tx.originalDescription, tx.note, source].compactMap { $0 }.joined(separator: " "))
-        let insurance = category(for: tx) == .insurance
-        guard rent || insurance else { return TransactionFingerprint.normalize(source) }
+        // Known subscriptions and utilities were ruled out above, so only rent and the categorizer are left.
+        guard rent || isInsurance(tx) else { return (TransactionFingerprint.normalize(source), false) }
         // Keep the payee and policy/account digits. Only billing dates and month names vary.
         var stable = MerchantCatalog.tokenized(rent ? (tx.originalDescription ?? source) : source)
         stable = stable.replacingOccurrences(of: #"\b\d{1,2} \d{1,2} (?:20)?\d{2}\b|\b20\d{2}\b"#, with: " ", options: .regularExpression)
         let months = Set(["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE", "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"])
         stable = stable.split(separator: " ").filter { !months.contains(String($0)) }.joined(separator: " ")
-        return TransactionFingerprint.normalize(stable)
+        return (TransactionFingerprint.normalize(stable), false)
+    }
+
+    /// `category(for:) == .insurance` for a movement already known not to be a subscription or utility.
+    private static func isInsurance(_ tx: FinanceTransaction) -> Bool {
+        if tx.categoryWasConfirmed { return tx.category == .insurance }
+        let text = [tx.originalDescription, tx.merchantName, tx.note].compactMap { $0 }.joined(separator: " ")
+        if isRent(text) { return false }
+        let prediction = TransactionCategorizer.categorize(description: text, amount: -tx.amount)
+        return prediction.category == .insurance || tx.category == .insurance
     }
 
     static func legacyKey(for tx: FinanceTransaction) -> String {
@@ -95,8 +144,13 @@ enum RecurringDetector {
         return merchantKey(for: tx) == key || TransactionFingerprint.normalize(source) == key
     }
 
+    private static func isRepayment(_ tx: FinanceTransaction) -> Bool {
+        let key = textKey(tx, [tx.originalDescription, tx.merchantName, tx.note])
+        return repaymentMemo.value(for: key) { CreditCardAnalytics.isRepayment(tx) }
+    }
+
     static func isEligibleExpense(_ tx: FinanceTransaction) -> Bool {
-        guard tx.type == .expense, !isUsageCharge(tx), !CreditCardAnalytics.isRepayment(tx) else { return false }
+        guard tx.type == .expense, !isUsageCharge(tx), !isRepayment(tx) else { return false }
         // Older imports could misclassify rent bearing the holder's name as an own-account transfer.
         return tx.countsInFlow || (tx.source == .bankImport && !tx.categoryWasConfirmed
             && isRent(tx.originalDescription ?? tx.note)
