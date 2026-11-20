@@ -68,3 +68,4 @@
 "%d movements deleted [one]" = "%d movement deleted";
 "%d days left [one]" = "%d day left";
 "%d days overdue [one]" = "%d day overdue";
+"You can spend about %@ today, with %d days left this month. [one:2]" = "You can spend about %@ today, with %d day left this month.";

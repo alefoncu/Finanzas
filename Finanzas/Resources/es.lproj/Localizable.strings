@@ -1610,6 +1610,7 @@
 "Read aloud" = "Leer en voz alta";
 "Read this summary aloud" = "Leer este resumen en voz alta";
 "You can spend about %@ today, with %d days left this month." = "Hoy puedes gastar unos %@, con %d días por delante este mes.";
+"You can spend about %@ today, with %d days left this month. [one:2]" = "Hoy puedes gastar unos %@, con %d día por delante este mes.";
 "Amounts are hidden. Turn off Hide amounts to hear the summary." = "Los importes están ocultos. Desactiva Ocultar importes para oír el resumen.";
 
 /* Menu bar, Shortcuts, tide, curiosity */
