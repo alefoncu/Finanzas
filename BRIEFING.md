@@ -1,6 +1,6 @@
 # Briefing — Finanzas (macOS)
 
-*Redactado el 19 de noviembre de 2026 a partir del código del repositorio (rama `main`, commit `e5dbc20`).*
+*Redactado el 19 de noviembre de 2026 y actualizado el 20 de noviembre de 2026 a partir del código del repositorio (rama `main`, commit `a6a242c`).*
 
 ## 1. Qué es
 
@@ -13,7 +13,7 @@
 | Dependencia externa | `CoreXLSX` (lectura de extractos `.xlsx`) |
 | Bundle ID / versión | `com.finanzas.app` · 1.1.0 (build 2) |
 | Idiomas | Inglés (clave) y español (`es.lproj`, ~1.460 cadenas) |
-| Tamaño | ~236 archivos versionados; ~25.300 líneas de Swift (~20.500 de app, ~4.800 de tests) |
+| Tamaño | ~250 archivos versionados; ~25.400 líneas de Swift (~20.500 de app, ~4.800 de tests) |
 | Sandbox | Activo; red cliente y acceso a ficheros elegidos por el usuario |
 | Instalación | `/Applications/Finanzas.app` (firma ad hoc, vía `./install.sh`) |
 | Repositorio | `github.com/alefoncu/Finanzas` |
@@ -67,7 +67,7 @@ FinanzasTests/  ~37 archivos de pruebas (Swift Testing)
 - **Persistencia:** SwiftData con 12 modelos registrados en `SchemaRegistry` (movimientos, presupuestos, préstamos y pagos, posiciones y operaciones de inversión, precios, reglas de comercio, recurrentes, metas y aportaciones, registros de planificación). CloudKit desactivado, pero los modelos ya cumplen sus requisitos. Sin plan de esquema versionado: migración ligera automática. La ruta del almacén (`Application Support/default.store`) **no debe cambiarse jamás**. Antes de cambiar el diseño de datos se hace una instantánea (`StoreSnapshot`) con huella del esquema.
 - **Copias de seguridad:** JSON rotatorio (semanal por defecto) en carpeta elegible; formato v5 (v1–v4 legibles); restaurar = combinar o reemplazar, siempre con copia de seguridad previa; se rechazan UUID duplicados y cargas de planificación malformadas antes de tocar datos.
 - **Localización:** la clave es el texto en inglés (`loc("…")`); el español va en `es.lproj`. `python3 extract_keys.py --missing` lista las que faltan.
-- **Pruebas:** más de 300 pruebas en ~54 suites (según la revisión del 23-10-2026): parsers, importación, analítica, traspasos, copias, planificación, Touch Bar nativa, rendimiento y regresiones de cálculo.
+- **Pruebas:** 352 pruebas en 66 suites (`swift test`, 20-11-2026): parsers, importación, analítica, traspasos, copias, planificación, Touch Bar nativa, rendimiento y regresiones de cálculo.
 
 ## 5. Flujo de trabajo y comandos
 
@@ -86,11 +86,11 @@ FinanzasTests/  ~37 archivos de pruebas (Swift Testing)
 
 - Historial git corto (4 commits); el último añadió modo privacidad, Atajos, barra de menús, gráfico de marea y accesibilidad. Árbol limpio al redactar este briefing.
 - Documentación de apoyo: `README.md`, `design.md`, `REVIEW-2026-10-23.md`, y carpetas `audits/`, `auditorias/`, `docs/` con auditorías de cálculos, visual, de planificación y del vídeo de independencia financiera.
-- **Pendientes conocidos** (revisión 23-10-2026; no verificados de nuevo aquí):
-  - **P2:** quedan usos de `try? context.save()` que pueden ocultar fallos de guardado en borrados/ediciones de presupuestos, metas, reglas, préstamos, movimientos e inversiones; conviene unificar gestión de errores y reversión (ya existen `SaveFailure` y `SaveFailureAlert`).
-  - **P3:** cabecera de Movimientos demasiado alta en ventanas pequeñas (~900×592).
-  - **P3:** plurales en español («1 movimientos»).
-  - No validados: notificaciones reales, Touch ID real, actualización de cotizaciones real, PDF exportado visualmente, accesibilidad completa en modo claro / Reducir movimiento.
+- **Cerrado en la revisión del 20-11-2026:**
+  - **Errores de guardado (P2 de octubre):** revisados todos los `save()`; los de interfaz y servicios revierten y avisan (`saveOrRollback` o `do/catch` con aviso). Solo queda un `try?` en la vista previa de desarrollo (`PreviewData`). La recuperación tras una restauración fallida ya no se traga el fallo: queda en el diagnóstico local (`BackupRestoreService`).
+  - **Cabecera de Movimientos (P3):** ya se compacta por debajo de 680 pt de alto (`compact` en `TransactionsView`).
+  - **Plurales en español (P3):** el mecanismo `loc` admite variantes singulares `[one]` (primer argumento), `[one:N]` (N-ésimo) y `[one:1,2]` (dos cantidades a 1). Corregidos, p. ej., «1 día» en el resumen hablado y «1 año y 1 mes» en Independencia financiera. Hay pruebas del mecanismo (`LocalizationPluralTests`).
+- **Pendiente de validar:** notificaciones reales, Touch ID real, actualización de cotizaciones real, PDF exportado visualmente, accesibilidad completa en modo claro / Reducir movimiento, y ver en pantalla los textos singulares nuevos (probados por lógica, no vistos en la interfaz).
 
 ## 7. Riesgos y puntos de atención
 
@@ -103,8 +103,8 @@ FinanzasTests/  ~37 archivos de pruebas (Swift Testing)
 
 ## 8. Ideas de siguiente paso
 
-1. Cerrar el P2 de `try? context.save()` con un manejo unificado de errores.
-2. Compactar la cabecera de Movimientos en ventanas pequeñas y arreglar plurales con `.stringsdict`.
+1. Ver en la interfaz los textos singulares nuevos (Independencia financiera con un escenario de 1 año, resumen hablado el penúltimo día del mes).
+2. Valorar `.stringsdict` si aparecen más casos de plural que las variantes `[one]` no cubran.
 3. Probar notificaciones, bloqueo biométrico y PDF en el entorno real.
 4. Valorar CloudKit (ya compatible a nivel de modelos) si se quiere sincronizar entre dispositivos, con su impacto en privacidad.
 5. Revisar accesibilidad en modo claro y con «Reducir movimiento».
