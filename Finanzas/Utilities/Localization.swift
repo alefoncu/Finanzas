@@ -26,11 +26,16 @@ extension Localizer {
     /// Table keys that may hold a singular variant of `key`, in order of preference. An argument that is the
     /// integer 1 selects `"<key> [one]"` when it is the first argument and `"<key> [one:N]"` when it is the
     /// N-th (counting from 1), so a count that is not the first placeholder can still be made singular.
+    /// When several arguments are 1 the combined variant `"<key> [one:1,2]"` (their positions) comes first.
     static func singularKeys(for key: String, arguments: [CVarArg]) -> [String] {
-        arguments.enumerated().compactMap { index, argument in
+        let positions = arguments.enumerated().compactMap { index, argument -> Int? in
             guard let count = argument as? Int, count == 1 else { return nil }
-            return index == 0 ? key + " [one]" : key + " [one:\(index + 1)]"
+            return index + 1
         }
+        var keys: [String] = []
+        if positions.count > 1 { keys.append(key + " [one:" + positions.map(String.init).joined(separator: ",") + "]") }
+        keys += positions.map { $0 == 1 ? key + " [one]" : key + " [one:\($0)]" }
+        return keys
     }
 }
 

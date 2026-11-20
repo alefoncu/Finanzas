@@ -69,3 +69,10 @@
 "%d days left [one]" = "%d day left";
 "%d days overdue [one]" = "%d day overdue";
 "You can spend about %@ today, with %d days left this month. [one:2]" = "You can spend about %@ today, with %d day left this month.";
+"Target first reached in the scenario after %d years and %d months. [one]" = "Target first reached in the scenario after %d year and %d months.";
+"Target first reached in the scenario after %d years and %d months. [one:2]" = "Target first reached in the scenario after %d years and %d month.";
+"Target first reached in the scenario after %d years and %d months. [one:1,2]" = "Target first reached in the scenario after %d year and %d month.";
+"%@ per month across %d payments [one:2]" = "%@ per month across %d payment";
+"%@ left for %d days after your commitments (estimate) [one:2]" = "%@ left for %d day after your commitments (estimate)";
+"In %d days [one]" = "In %d day";
+"Over the last %d weeks, %@ was your lightest day for everyday spending: about %@ on average. [one]" = "Over the last week, %2$@ was your lightest day for everyday spending: about %3$@ on average.";

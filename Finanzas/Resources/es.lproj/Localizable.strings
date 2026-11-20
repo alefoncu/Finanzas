@@ -1641,3 +1641,10 @@
 "Safe to spend" = "Puedes gastar";
 "Add expense" = "Añadir gasto";
 "Last six months; total %@." = "Últimos seis meses; total %@.";
+"Target first reached in the scenario after %d years and %d months. [one]" = "En el escenario se alcanza el objetivo por primera vez tras %d año y %d meses.";
+"Target first reached in the scenario after %d years and %d months. [one:2]" = "En el escenario se alcanza el objetivo por primera vez tras %d años y %d mes.";
+"Target first reached in the scenario after %d years and %d months. [one:1,2]" = "En el escenario se alcanza el objetivo por primera vez tras %d año y %d mes.";
+"%@ per month across %d payments [one:2]" = "%@ al mes en %d pago";
+"%@ left for %d days after your commitments (estimate) [one:2]" = "Quedan %@ para %d día tras tus compromisos (estimación)";
+"In %d days [one]" = "En %d día";
+"Over the last %d weeks, %@ was your lightest day for everyday spending: about %@ on average. [one]" = "En la última semana, el %2$@ fue tu día más ligero en gasto cotidiano: unos %3$@ de media.";
