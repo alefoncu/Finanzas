@@ -17,7 +17,7 @@ P.append(f'''<section class="page cover"><header><b>Finanzas</b><span>LA IDEA ·
 <h1 class="big">Tu mes, a la vista.<br>Tus datos, en casa.</h1>
 <p class="lead">Sabe cuánto puedes gastar hoy.<br>Entiende adónde va tu dinero.</p>
 <div class="logo"><img src="icon.png"></div></div>
-<div class="coverfoot"><p>La app nativa de macOS que reúne gastos, deudas,<br>inversiones y planes sin enviar nada fuera.</p><span>19.11.2026</span></div>
+<div class="coverfoot"><p>La app nativa de macOS que reúne gastos, deudas,<br>inversiones y planes sin enviar nada fuera.</p><span>20.11.2026</span></div>
 <footer><span>BRIEFING DE PRODUCTO &nbsp;/&nbsp; NOV 2026</span><span>01 / {N}</span></footer></section>''')
 # 2
 P.append(page(2,'01 / UNA APP PRIVADA. MÁS CLARIDAD.',title('Las cuentas,','sin la hoja de cálculo.','Finanzas convierte extractos y apuntes sueltos en una lectura clara del mes y del futuro.')+
@@ -79,7 +79,7 @@ steps([('Barra de menús','La cifra diaria visible de un vistazo, leída del mis
 P.append(page(10,'09 / SEGURIDAD Y CONTROL',title('Tus datos,','tus reglas.','Privacidad por diseño y copias para no perder nada.')+
 steps([('Bloqueo y modo privacidad','Touch ID o contraseña opcionales: al abrir, tras 1, 5 o 15 minutos fuera y al bloquear la pantalla. Un modo oculta los importes.'),
 ('Copias de seguridad','JSON rotatorio (semanal por defecto) en la carpeta que elijas. Restaurar combina o reemplaza, siempre con copia previa.'),
-('Migraciones seguras','Instantánea del almacén antes de cualquier cambio de datos. Una copia dañada se rechaza antes de tocar nada.'),
+('Migraciones seguras','Instantánea del almacén antes de cualquier cambio de datos. Una copia dañada se rechaza antes de tocar nada; si una restauración falla y no se pueden recuperar los datos anteriores, queda registrado en el diagnóstico.'),
 ('Tus datos, portables','Exportar todo en JSON, Excel o PDF; exportar e importar ajustes; borrar todos los datos en local (con copia de seguridad previa). Registro de errores redactado, solo en el Mac.')])+
 '<figure class="shot" style="width:76mm;margin-top:2mm"><img src="c_aj2.png"><figcaption>Captura real de la app · datos de demostración</figcaption></figure>'
 +'<div class="callout"><h2>El control permanece en el usuario.</h2><p>Los datos son locales; el sandbox de macOS limita la app a su red cliente y a los archivos que eliges.</p></div>'))
@@ -90,15 +90,15 @@ P.append(page(11,'10 / BAJO EL CAPÓ',title('Nativa de','principio a fin.','Swif
 <tr><td>Services</td><td>Analytics · Import · Investments · Planning · Backup · Export · Report · Security</td></tr>
 <tr><td>Utilities</td><td>Moneda, fechas, localización, huellas</td></tr>
 <tr><td>Views / Components</td><td>SwiftUI sin lógica de negocio; Touch Bar con AppKit</td></tr>
-<tr><td>Tests</td><td>Más de 300 pruebas en ~54 suites (Swift Testing)</td></tr></table>
-<div class="kpis"><div><b>~25.300</b><span>líneas de Swift</span></div><div><b>macOS 26+</b><span>plataforma</span></div><div><b>ES · EN</b><span>idiomas</span></div></div>
+<tr><td>Tests</td><td>352 pruebas en 66 suites (Swift Testing)</td></tr></table>
+<div class="kpis"><div><b>~25.400</b><span>líneas de Swift</span></div><div><b>macOS 26+</b><span>plataforma</span></div><div><b>ES · EN</b><span>idiomas</span></div></div>
 <div class="callout soft"><small>FLUJO DE TRABAJO</small><h2>build.sh → swift test → install.sh</h2><p>Cada cambio se compila, se prueba y se instala en /Applications; la app debe reabrirse para verlo.</p></div>'''+
 note('Dependencia externa única: CoreXLSX. Proyecto generado con XcodeGen. Firma ad hoc, solo para uso propio.')))
 # 12 alcance
-P.append(page(12,'11 / ALCANCE ACTUAL Y SIGUIENTE PASO',title('La app funciona.','Los detalles, por pulir.','Estado del producto a 19 de noviembre de 2026.')+
+P.append(page(12,'11 / ALCANCE ACTUAL Y SIGUIENTE PASO',title('La app funciona.','Los detalles, por pulir.','Estado del producto a 20 de noviembre de 2026.')+
 '''<div class="state"><small>DISPONIBLE EN LOCAL</small><h2>Gestionar el dinero</h2><p>Resumen, movimientos, importación, gastos fijos, préstamos, inversiones, planificación, informes, Atajos, barra de menús, Touch Bar y copias.</p></div>
-<div class="state"><small>PENDIENTE DE CERRAR</small><h2>Errores de guardado</h2><p>Quedan usos de try? context.save() que pueden ocultar un fallo al borrar o editar; falta unificar la reversión y el aviso.</p></div>
-<div class="state"><small>PENDIENTE DE VALIDAR</small><h2>Pulido de interfaz</h2><p>Cabecera de Movimientos en ventanas pequeñas, plurales en español, y revisión de accesibilidad en modo claro y con Reducir movimiento.</p></div>
+<div class="state"><small>CERRADO EN ESTA REVISIÓN</small><h2>Errores de guardado y plurales</h2><p>Los guardados revierten y avisan si fallan, y una recuperación fallida tras restaurar queda en el diagnóstico. Los plurales en español tienen variante singular («1 día», «1 mes»). La cabecera de Movimientos ya se compacta en ventanas bajas.</p></div>
+<div class="state"><small>PENDIENTE DE VALIDAR</small><h2>Accesibilidad y textos en pantalla</h2><p>Revisión en modo claro y con Reducir movimiento, y ver en la interfaz los textos singulares nuevos (están probados por lógica, no vistos en pantalla).</p></div>
 <div class="state"><small>SIN VERIFICAR EN REAL</small><h2>Servicios del sistema</h2><p>Notificaciones, Touch ID, actualización de cotizaciones y PDF exportado no se han comprobado en un entorno real.</p></div>
 <h1 class="closing">Un mes más.<br>Una cuenta clara.</h1>'''+
 note('Base documental: README, CLAUDE.md, design.md y revisión del 23-10-2026. Estructura editorial inspirada en el briefing de Swingder.'),))
