@@ -12,7 +12,9 @@ struct LoansView: View {
     @State private var showCardPayments = false
     @State private var filter = 0
     @State private var sortOrder = 0
-    @State private var listMode = false
+    @State private var showMoreDebt = false
+    @State private var showDebtPlan = false
+    @Query private var records: [PlanningRecord]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var visibleLoans: [Loan] {
@@ -27,6 +29,11 @@ struct LoansView: View {
     }
 
     private var activeLoans: [Loan] { loans.filter(\.isActive) }
+
+    /// The confirmed payment that falls due first: what a person wants to know right after the total.
+    private var nextDueLoan: Loan? {
+        activeLoans.filter(\.nextPaymentConfirmed).min { $0.nextPaymentDate < $1.nextPaymentDate }
+    }
     private var paidOffLoans: [Loan] { loans.filter { !$0.isActive } }
 
     var body: some View {
@@ -44,7 +51,14 @@ struct LoansView: View {
                             summary(wide: geometry.size.width > 760)
                             portfolio(wide: geometry.size.width > 1040)
                             cardPayments
-                            PlanningLink(tab: .debt)
+                            if activeLoans.count > 1 {
+                                DisclosureGroup(isExpanded: $showDebtPlan) {
+                                    DebtPlansView(records: records, loans: loans).padding(.top, 12)
+                                } label: {
+                                    Text(loc("Debt payoff plan")).font(.subheadline.weight(.medium))
+                                }
+                                .tint(AppTheme.accent)
+                            }
                             if !paidOffLoans.isEmpty {
                                 DisclosureGroup(isExpanded: $showPaidOff) {
                                     loanList(paidOffLoans, wide: geometry.size.width > 1040)
@@ -66,7 +80,7 @@ struct LoansView: View {
             .screenBackground()
             .financeTouchBar(context: "loans", items: [
                 .segments(TouchBarSegments(id: "loanFilter", label: loc("Loans and credit cards"),
-                    options: [loc("All loans"), loc("Loans"), loc("Revolving")].map { TouchBarSegment(title: $0) },
+                    options: [loc("All loans"), loc("Fixed term"), loc("Revolving")].map { TouchBarSegment(title: $0) },
                     selected: filter, select: { filter = $0 }))
             ], primary: TouchBarButton(id: "newLoan", title: loc("Add loan"), symbol: "plus", prominent: true,
                                        action: { showAdd = true }), isPresented: showAdd)
@@ -137,12 +151,6 @@ struct LoansView: View {
     private func summary(wide: Bool) -> some View {
         FinanceCard(padding: 24) {
             VStack(alignment: .leading, spacing: 24) {
-                HStack {
-                    Label(loc("Debt overview"), systemImage: "chart.bar.xaxis").font(.headline)
-                    Spacer()
-                    Text(loc("%@ active loans", String(activeLoans.count)))
-                        .font(.caption.weight(.medium)).foregroundStyle(AppTheme.textSecondary)
-                }
                 let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 32))
                                   : AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
                 layout {
@@ -152,15 +160,19 @@ struct LoansView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 24, alignment: .topLeading)], alignment: .leading, spacing: 18) {
                         summaryMetric(loc("Total monthly payments"), value: CurrencyFormatter.shown(LoanAnalytics.totalMonthlyPayments(loans)), symbol: "calendar")
-                        summaryMetric(loc("Weighted average interest rate"), value: CurrencyFormatter.percent(LoanAnalytics.weightedAverageInterestRate(loans) / 100, digits: 2), symbol: "percent")
+                        if let next = nextDueLoan {
+                            summaryMetric(loc("Next payment"), value: DateFormat.dayMonth(next.nextPaymentDate) + " · " + CurrencyFormatter.shown(next.monthlyPayment), symbol: "bell")
+                        }
                         if let free = LoanAnalytics.debtFreeDate(loans) {
                             summaryMetric(loc("Debt-free around"), value: DateFormat.monthYear(free).uppercasingFirstLetter, symbol: "flag.checkered")
                                 .help(loc("An estimate at the current payments; it changes if you pay extra."))
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if !activeLoans.isEmpty {
+                if activeLoans.count > 1 {
+                    DisclosureGroup(isExpanded: $showMoreDebt) {
                     VStack(alignment: .leading, spacing: 10) {
+                        summaryMetric(loc("Weighted average interest rate"), value: CurrencyFormatter.percent(LoanAnalytics.weightedAverageInterestRate(loans) / 100, digits: 2), symbol: "percent")
                         Text(loc("Debt distribution")).eyebrowStyle()
                         GeometryReader { geometry in
                             HStack(spacing: 3) {
@@ -180,6 +192,11 @@ struct LoansView: View {
                             VStack(alignment: .leading, spacing: 8) { distributionLegend }
                         }
                     }
+                    .padding(.top, 10)
+                    } label: {
+                        Text(loc("More data")).font(.subheadline.weight(.medium))
+                    }
+                    .tint(AppTheme.accent)
                 }
             }
         }
@@ -207,18 +224,6 @@ struct LoansView: View {
 
     private func portfolio(wide: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(loc("Your loans")).font(.title2.weight(.semibold)).foregroundStyle(AppTheme.textPrimary)
-                    Text(loc("Your balances, payments and progress at a glance."))
-                        .font(.subheadline).foregroundStyle(AppTheme.textSecondary)
-                }
-                Spacer(minLength: 12)
-                Button { showAdd = true } label: {
-                    Label(loc("Add loan"), systemImage: "plus").lineLimit(1)
-                }
-                .buttonStyle(SecondaryButtonStyle())
-            }
             if activeLoans.isEmpty {
                 FinanceCard {
                     Label(loc("All your loans are paid off."), systemImage: "checkmark.circle")
@@ -230,8 +235,6 @@ struct LoansView: View {
                     FinanceCard {
                         Text(loc("No loans match this filter.")).foregroundStyle(AppTheme.textSecondary).padding(.vertical, 20)
                     }
-                } else if listMode {
-                    loanList(visibleLoans, wide: wide)
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 16)], spacing: 16) {
                         ForEach(visibleLoans) { loan in
@@ -259,12 +262,14 @@ struct LoansView: View {
         }
     }
 
-    private var loanFilters: some View {
+    @ViewBuilder private var loanFilters: some View {
+        if activeLoans.contains(where: \.isRevolving) && activeLoans.contains(where: { !$0.isRevolving }) {
         Picker(loc("Loan type"), selection: $filter) {
             Text(loc("All loans")).tag(0)
-            Text(loc("Loans")).tag(1)
+            Text(loc("Fixed term")).tag(1)
             Text(loc("Revolving")).tag(2)
         }.pickerStyle(.segmented).labelsHidden().accessibilityLabel(loc("Loan type"))
+        }
     }
 
     private var displayControls: some View {
@@ -274,11 +279,6 @@ struct LoansView: View {
                 Text(loc("Highest interest")).tag(1)
                 Text(loc("Monthly payment")).tag(2)
             }.fixedSize()
-            Picker(loc("View"), selection: $listMode) {
-                Image(systemName: "square.grid.2x2").help(loc("Cards")).tag(false)
-                Image(systemName: "list.bullet").help(loc("List")).tag(true)
-            }.pickerStyle(.segmented).labelsHidden().frame(width: 84)
-                .accessibilityLabel(loc("View"))
         }
     }
 

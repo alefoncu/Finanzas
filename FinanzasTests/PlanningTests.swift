@@ -74,41 +74,9 @@ struct PlanningTests {
         #expect(result.isComplete && result.payoffOrder == [included.id])
     }
 
-    @Test func spendingSignalsAreNetOfRefundsAndIgnoreOwnTransfers() throws {
-        let txs = [
-            TestSupport.tx(20, .expense, .subscriptions, 2026, 10, 1, merchant: "Netflix"),
-            TestSupport.tx(5, .income, .subscriptions, 2026, 10, 5, merchant: "Netflix"),
-            TestSupport.tx(999, .expense, .subscriptions, 2026, 10, 6, transfer: true, merchant: "Netflix"),
-            TestSupport.tx(100, .expense, .subscriptions, 2026, 11, 1, merchant: "Netflix")
-        ]
-        let found = SpendingOpportunityAnalytics.opportunities(txs, recurring: [], now: now)
-        let opportunity = try #require(found.first)
-        #expect(found.count == 1 && opportunity.baseline == 15 && opportunity.evidence.count == 2)
-    }
 
-    @Test func smallRepeatedPurchasesCreateOneMerchantOpportunity() {
-        let txs = (1...5).map { TestSupport.tx(8, .expense, .eatingOut, 2026, 10, $0, merchant: "Coffee shop") }
-        let found = SpendingOpportunityAnalytics.opportunities(txs, recurring: [], now: now)
-        #expect(found.count == 1 && found.first?.baseline == 40)
-    }
 
-    @Test func partialRefundsFromAmountGroupedMerchantsReduceTheOpportunity() throws {
-        let txs = [TestSupport.tx(20, .expense, .subscriptions, 2026, 10, 1, merchant: "Apple"),
-                   TestSupport.tx(5, .income, .subscriptions, 2026, 10, 3, merchant: "Apple")]
-        let found = SpendingOpportunityAnalytics.opportunities(txs, recurring: [], now: now)
-        #expect(found.count == 1 && found.first?.baseline == 15)
-    }
 
-    @Test func thirtyDayReviewUsesOnlyItsWindowAndNetSpending() {
-        let action = SpendingAction(id: "CAFE", name: "Cafe", merchantKey: "CAFE", baseline: 300, target: 150, startedAt: TestSupport.date(2026, 10, 1))
-        let txs = [TestSupport.tx(20, .expense, .eatingOut, 2026, 10, 2, merchant: "Cafe"),
-                   TestSupport.tx(5, .income, .eatingOut, 2026, 10, 3, merchant: "Cafe"),
-                   TestSupport.tx(100, .expense, .eatingOut, 2026, 11, 2, merchant: "Cafe")]
-        let follow = SpendingOpportunityAnalytics.followUp(action, transactions: txs, now: TestSupport.date(2026, 11, 5))
-        #expect(follow.spent == 15 && follow.isFinished && follow.daysElapsed == 30)
-        #expect(follow.reductionToDate == 285)
-        #expect(SpendingOpportunityAnalytics.followUp(action, transactions: txs, now: TestSupport.date(2026, 9, 29)).daysElapsed == 0)
-    }
 
     @Test func incomeSourcesMergeConfirmedPayersWithoutIncludingTransfersOrRefunds() throws {
         let txs = [TestSupport.tx(1000, .income, .salary, 2026, 9, 1, merchant: "Employer A"),
@@ -227,12 +195,6 @@ struct PlanningTests {
         #expect(DebtPayoffPlanner.simulate([first, second], settings: confirmed, strategy: .avalanche).error != nil)
     }
 
-    @Test func restartedActionUsesFreshSpendingAndBeginsTomorrow() {
-        let action = SpendingAction(id: "CAFE", name: "Cafe", merchantKey: "CAFE", baseline: 200, target: 100, startedAt: TestSupport.date(2026, 1, 1), status: "dismissed")
-        let restarted = SpendingOpportunityAnalytics.restart(action, transactions: [TestSupport.tx(20, .expense, .eatingOut, 2026, 10, 5, merchant: "Cafe")], now: now)
-        #expect(restarted.baseline == 20 && restarted.target == 20 && restarted.status == "active")
-        #expect(calendar.isDate(restarted.startedAt, inSameDayAs: TestSupport.date(2026, 10, 20)))
-    }
 
     @Test func unknownPayloadVersionCannotBeOverwritten() throws {
         let store = try StoreTestSupport.memory()
@@ -252,22 +214,11 @@ struct PlanningTests {
 
     @Test func localRemindersContainNoFinancialAmounts() {
         var plan = SavingsPlan(); plan.monthlyContribution = 123.45; plan.reminder = true; plan.day = 20
-        let action = SpendingAction(id: "CAFE", name: "Cafe", merchantKey: "CAFE", baseline: 300, target: 200, startedAt: TestSupport.date(2026, 9, 20))
-        let reminders = NotificationPlanner.plan(budgets: [], loans: [], recurring: [], transactions: [], preferences: NotificationPreferences(), delivered: [], now: now, savingsPlan: plan, spendingActions: [action])
-        #expect(reminders.count == 2)
+        let reminders = NotificationPlanner.plan(budgets: [], loans: [], recurring: [], transactions: [], preferences: NotificationPreferences(), delivered: [], now: now, savingsPlan: plan)
+        #expect(reminders.count == 1)
         #expect(reminders.allSatisfy { !$0.body.contains("123") && !$0.body.contains("300") && !$0.body.contains("200") })
         let delivered = Set(reminders.map(\.id))
-        #expect(NotificationPlanner.plan(budgets: [], loans: [], recurring: [], transactions: [], preferences: NotificationPreferences(), delivered: delivered, now: now, savingsPlan: plan, spendingActions: [action]).isEmpty)
+        #expect(NotificationPlanner.plan(budgets: [], loans: [], recurring: [], transactions: [], preferences: NotificationPreferences(), delivered: delivered, now: now, savingsPlan: plan).isEmpty)
     }
 
-    @Test func projectMarginAndSalaryScriptsUseOnlyEnteredValues() {
-        var project = SideProject(); project.name = "Test"; project.price = 50; project.unitCost = 20; project.budget = 100
-        #expect(IncomeGrowthTemplates.breakEvenUnits(project) == 4)
-        project.unitCost = 60
-        #expect(IncomeGrowthTemplates.breakEvenUnits(project) == nil)
-        var salary = SalaryPreparation(); salary.role = "Engineer"; salary.achievements = "Reduced costs"; salary.scriptOverrides = ["My edited script"]
-        let scripts = IncomeGrowthTemplates.salary(salary)
-        #expect(scripts.count == 3 && scripts[0].text == "My edited script")
-        #expect(scripts[1].text.contains("Engineer"))
-    }
 }

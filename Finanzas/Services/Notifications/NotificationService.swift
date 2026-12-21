@@ -38,8 +38,7 @@ final class NotificationService {
                 budgets: budgets, loans: try context.fetch(FetchDescriptor<Loan>()),
                 recurring: try context.fetch(FetchDescriptor<RecurringPayment>()), transactions: transactions,
                 preferences: NotificationPreferences.load(defaults), delivered: delivered(defaults), now: now,
-                savingsPlan: try PlanningStore.value(planning, as: SavingsPlan.self),
-                spendingActions: try PlanningStore.values(planning, as: SpendingAction.self)
+                savingsPlan: try PlanningStore.value(planning, as: SavingsPlan.self)
             )
             await removeAll()
             var sentNow: [String] = []

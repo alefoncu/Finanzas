@@ -130,34 +130,8 @@ struct FinancialIndependenceTests {
         #expect(result.movements.count == 5)
     }
 
-    @Test func effectiveAndNominalInterestRatesDoNotGetConfused() throws {
-        var input = BankBenefitAssumptions(); input.balance = 1000; input.annualRatePercent = 12; input.conditionsConfirmed = true
-        let effective = try #require(FinancialIndependenceAnalytics.bankBenefits(input))
-        #expect(abs(effective.grossInterest - 120) < 0.001)
-        input.effectiveAnnualRate = false
-        let nominal = try #require(FinancialIndependenceAnalytics.bankBenefits(input))
-        #expect(abs(nominal.grossInterest - 1000 * (pow(1.01, 12) - 1)) < 0.001)
-        #expect(nominal.grossInterest > effective.grossInterest)
-    }
 
-    @Test func bankCapsTaxesFeesAndCashbackConditionsStaySeparate() throws {
-        var input = BankBenefitAssumptions(); input.balance = 60000; input.remuneratedCap = 50000
-        input.annualRatePercent = 3; input.effectiveAnnualRate = false; input.conditionsConfirmed = true
-        input.estimatedInterestTaxPercent = 20; input.monthlyAccountFee = 2
-        input.eligibleMonthlyPurchases = 2000; input.cashbackPercent = 1; input.monthlyCashbackCap = 15
-        input.requiredMonthlyInvestment = 50
-        let result = try #require(FinancialIndependenceAnalytics.bankBenefits(input))
-        #expect(abs(result.grossInterest - 1500) < 0.001)
-        #expect(result.estimatedInterestTax == 300 && result.accountFees == 24)
-        #expect(result.netInterestAfterFees == 1176 && result.grossCashback == 180 && result.requiredInvestment == 600)
-    }
 
-    @Test func anUnconfirmedOrInvalidOfferDoesNotProduceBenefits() {
-        var input = BankBenefitAssumptions(); input.balance = 10000; input.annualRatePercent = 10
-        #expect(FinancialIndependenceAnalytics.bankBenefits(input) == nil)
-        input.conditionsConfirmed = true; input.monthlyCashbackCap = -1
-        #expect(FinancialIndependenceAnalytics.bankBenefits(input) == nil)
-    }
 
     @Test func theScenarioRoundTripsAndOldPlanningBackupsRemainReadable() throws {
         let source = try StoreTestSupport.memory()

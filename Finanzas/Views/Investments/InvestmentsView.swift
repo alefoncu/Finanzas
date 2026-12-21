@@ -41,7 +41,6 @@ struct InvestmentsView: View {
                         } secondary: {
                             VStack(spacing: 20) {
                                 PortfolioAllocationView(positions: positions, overview: overview)
-                                PlanningLink(tab: .independence)
                             }
                         }
                         Text(loc("Informational tracking only. This app does not execute trades or give investment advice."))
@@ -90,9 +89,6 @@ struct InvestmentsView: View {
                 Text(loc("Historical estimate"))
                     .font(.caption.weight(.medium)).foregroundStyle(AppTheme.warning)
             }
-            Text(loc("Your crypto is included in the estimated total when a price and EUR exchange rate are available. Confirm balances and costs to calculate returns."))
-                .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
             FinanceCard(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(overview.crypto.enumerated()), id: \.element.id) { index, holding in
@@ -155,73 +151,23 @@ struct InvestmentsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(snapshot.estimatedCryptoValueEUR > 0 ? loc("Portfolio with historical estimates") : loc("Portfolio · valued in EUR")).eyebrowStyle()
                         FittingCurrencyText(amount: snapshot.displayedValueEUR, code: "EUR", sizes: (38, 30, 24))
-                        Text(loc("A clear view of your investments")).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
                     }
                     Spacer()
                     priceButton
                 }
                 Divider()
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 32) {
-                        summaryMetric(loc("Confirmed portfolio"), amount: snapshot.confirmedValueEUR)
-                        cryptoMetric(snapshot)
-                        returnMetric(gain)
-                    }
-                    VStack(alignment: .leading, spacing: 16) {
-                        summaryMetric(loc("Confirmed portfolio"), amount: snapshot.confirmedValueEUR)
-                        cryptoMetric(snapshot)
-                        returnMetric(gain)
-                    }
-                }
-                if InvestmentAnalytics.investedCapitalEUR(positions) > 0 {
-                    contributionBar(invested: InvestmentAnalytics.investedCapitalEUR(positions), value: InvestmentAnalytics.portfolioValueEUR(positions))
-                }
-                if !snapshot.crypto.isEmpty {
+                breakdown(snapshot, gain: gain)
+                // One notice at most: the most important caveat first.
+                if positions.contains(where: { !$0.hasCompleteValuation && $0.assetType != .crypto }) {
+                    Text(loc("Some holdings need confirmation and are excluded from portfolio value and return."))
+                        .font(.caption).foregroundStyle(AppTheme.warning)
+                } else if !snapshot.crypto.isEmpty {
                     Label(loc("Historical estimates are not current prices. Unpriced balances are excluded; returns cover confirmed positions only."), systemImage: "info.circle")
                         .font(.caption).foregroundStyle(AppTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if positions.contains(where: { !$0.hasCompleteValuation && $0.assetType != .crypto }) {
-                    Text(loc("Some holdings need confirmation and are excluded from portfolio value and return."))
-                        .font(.caption).foregroundStyle(AppTheme.warning)
-                }
-                priceStatus
+                if !marketStatus.isEmpty { priceStatus }
             }
-        }
-    }
-
-    /// What you put in against what it is worth now: the gain (or loss) read as a share of the bar.
-    private func contributionBar(invested: Double, value: Double) -> some View {
-        let total = max(invested, value, 0.01)
-        let gain = value - invested
-        return VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { proxy in
-                HStack(spacing: 2) {
-                    Capsule().fill(AppTheme.accent.opacity(0.55))
-                        .frame(width: max(4, proxy.size.width * min(invested, value) / total))
-                    if gain > 0.005 {
-                        Capsule().fill(AppTheme.positive).frame(width: max(4, proxy.size.width * gain / total))
-                    } else if gain < -0.005 {
-                        Capsule().fill(AppTheme.negative.opacity(0.55)).frame(width: max(4, proxy.size.width * -gain / total))
-                    }
-                    Spacer(minLength: 0)
-                }
-            }
-            .frame(height: 8)
-            .accessibilityHidden(true)
-            HStack(spacing: 16) {
-                legend(AppTheme.accent.opacity(0.55), loc("Contributed %@", CurrencyFormatter.shownCompact(invested, code: "EUR")))
-                legend(gain >= 0 ? AppTheme.positive : AppTheme.negative.opacity(0.55),
-                       gain >= 0 ? loc("Gain %@", CurrencyFormatter.shownCompact(gain, code: "EUR")) : loc("Loss %@", CurrencyFormatter.shownCompact(-gain, code: "EUR")))
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func legend(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 7, height: 7)
-            Text(text).font(.caption.monospacedDigit()).foregroundStyle(AppTheme.textSecondary)
         }
     }
 
@@ -232,38 +178,26 @@ struct InvestmentsView: View {
         return position.currentValueEUR / total
     }
 
-    private func summaryMetric(_ title: String, amount: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).eyebrowStyle()
-            CurrencyText(amount: amount, code: "EUR", font: AppTheme.amountFont(.title2))
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func cryptoMetric(_ snapshot: PortfolioOverview) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(loc("Crypto · historical estimate")).eyebrowStyle()
-            if snapshot.estimatedCryptoValueEUR > 0 || snapshot.unconvertedCryptoTotals.isEmpty {
-                CurrencyText(amount: snapshot.estimatedCryptoValueEUR, code: "EUR", font: AppTheme.amountFont(.title2))
-            }
-            ForEach(snapshot.unconvertedCryptoTotals, id: \.currency) { subtotal in
-                CurrencyText(amount: subtotal.value, code: subtotal.currency, font: AppTheme.amountFont(.title2))
-            }
-            if !snapshot.unconvertedCryptoTotals.isEmpty {
-                Text(loc("Separate amount · EUR exchange rate needed"))
-                    .font(.caption).foregroundStyle(AppTheme.warning)
-            }
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func returnMetric(_ gain: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(loc("Return · confirmed positions")).eyebrowStyle()
-            HStack(spacing: 8) {
-                CurrencyText(amount: gain, code: "EUR", signed: true, font: AppTheme.amountFont(.title2), color: gain.signColor)
-                Text(CurrencyFormatter.percent(InvestmentAnalytics.returnPercentage(positions), signed: true, digits: 2))
-                    .font(.caption.monospacedDigit()).foregroundStyle(gain.signColor)
-            }
-        }.frame(maxWidth: .infinity, alignment: .leading)
+    /// One quiet line under the total: confirmed · crypto estimate · return.
+    private func breakdown(_ snapshot: PortfolioOverview, gain: Double) -> some View {
+        var cryptoParts: [String] = []
+        if snapshot.estimatedCryptoValueEUR > 0 || snapshot.unconvertedCryptoTotals.isEmpty {
+            cryptoParts.append(CurrencyFormatter.shown(snapshot.estimatedCryptoValueEUR, code: "EUR"))
+        }
+        cryptoParts += snapshot.unconvertedCryptoTotals.map { CurrencyFormatter.shown($0.value, code: $0.currency) }
+        let percent = CurrencyFormatter.percent(InvestmentAnalytics.returnPercentage(positions), signed: true, digits: 2)
+        let returnText = Text(CurrencyFormatter.shown(gain, code: "EUR", signed: true) + " (" + percent + ")").foregroundColor(gain.signColor)
+        let muted = AppTheme.textSecondary
+        var line = Text("")
+        if !snapshot.crypto.isEmpty {
+            line = line
+                + Text(loc("Confirmed") + " ").foregroundColor(muted) + Text(CurrencyFormatter.shown(snapshot.confirmedValueEUR, code: "EUR")).foregroundColor(AppTheme.textPrimary)
+                + Text("  ·  ").foregroundColor(muted)
+                + Text(loc("Crypto (estimate)") + " ").foregroundColor(muted) + Text(cryptoParts.joined(separator: " + ")).foregroundColor(AppTheme.textPrimary)
+                + Text("  ·  ").foregroundColor(muted)
+        }
+        line = line + Text(loc("Return") + " ").foregroundColor(muted) + returnText
+        return line.font(.subheadline.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
     }
 
     private var priceStatus: some View {

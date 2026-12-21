@@ -23,8 +23,8 @@ struct DashboardView: View {
     @State private var snapshot = DashboardSnapshot(month: Date())
     @State private var hasLoadedSnapshot = false
     @State private var now = Date()
-    // Budgets are core to the month, so they start open; the choice is remembered.
-    @AppStorage("dashboardBudgetsExpanded") private var showBudgets = true
+    // Analysis stays folded by default; the choice is remembered.
+    @AppStorage("dashboardDetailExpanded") private var showDetail = false
     @State private var backupPending = false
     @AppStorage("dismissedRecurringSuggestions") private var dismissedRaw = ""
     @AppStorage("dashboard.reviewedNotices") private var reviewedNotices = "[]"
@@ -114,53 +114,49 @@ struct DashboardView: View {
         }
     }
 
-    // One reading direction; secondary information never becomes a permanent side rail.
-    // Each pair sits side by side only while both halves fit, so the window can be any width.
+    // One reading direction: the hero answers the main question, activity and budgets support it,
+    // and everything analytical sits behind one folded block.
     @ViewBuilder
     private var dashboardLayout: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
-            AdaptiveColumns(primaryMin: 340) {
-                if let result = snapshot.safeToSpend { SafeToSpendCard(result: result, prominent: true) }
-            } secondary: {
-                FinancialOverviewView(snapshot: snapshot)
+            if let result = snapshot.safeToSpend {
+                SafeToSpendCard(result: result, prominent: true, monthSummary: .init(
+                    income: snapshot.income, expenses: snapshot.expenses, available: snapshot.available))
             }
 
             AdaptiveColumns(primaryMin: 340) {
                 recentActivity
             } secondary: {
-                wealth
-            }
-
-            if let comparison = snapshot.comparison {
                 VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
-                    sectionTitle(loc("Compared with last month"))
-                    MonthComparisonCard(comparison: comparison)
+                    sectionTitle(loc("Plan your month"))
+                    BudgetSummaryCard(cards: snapshot.budgetCards)
                 }
             }
 
-            if let result = snapshot.safeToSpend, !snapshot.monthTransactions.isEmpty {
-                MonthTideCard(transactions: snapshot.monthTransactions, result: result)
-            }
-
-            VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
-                sectionTitle(loc("Understand your spending"))
-                AdaptiveColumns(primaryMin: 420) {
-                    CategoryChart(categories: snapshot.categories, total: snapshot.expenses)
-                } secondary: {
-                    MonthlySpendingChart(history: snapshot.history)
+            DisclosureGroup(isExpanded: $showDetail) {
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
+                    if let comparison = snapshot.comparison {
+                        VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
+                            sectionTitle(loc("Compared with last month"))
+                            MonthComparisonCard(comparison: comparison)
+                        }
+                    }
+                    wealth
+                    VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
+                        sectionTitle(loc("Understand your spending"))
+                        AdaptiveColumns(primaryMin: 420) {
+                            CategoryChart(categories: snapshot.categories, total: snapshot.expenses)
+                        } secondary: {
+                            MonthlySpendingChart(history: snapshot.history)
+                        }
+                    }
                 }
-            }
-
-            DisclosureGroup(isExpanded: $showBudgets) {
-                BudgetSummaryCard(cards: snapshot.budgetCards).padding(.top, AppTheme.Spacing.item)
+                .padding(.top, AppTheme.Spacing.item)
             } label: {
-                sectionTitle(loc("Plan your month"))
+                sectionTitle(loc("More detail"))
             }
             .tint(AppTheme.accent)
-            .animation(reduceMotion ? nil : AppTheme.Motion.layout, value: showBudgets)
-
-            PlanningLink(tab: .opportunities)
-            PlanningLink(tab: .income)
+            .animation(reduceMotion ? nil : AppTheme.Motion.layout, value: showDetail)
         }
     }
 
@@ -177,12 +173,6 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
             sectionTitle(loc("Your financial position"))
             NetWorthCard(summary: snapshot.netWorth, monthlyDebtPayments: snapshot.monthlyDebtPayments)
-            Button { router.selection = .loans } label: {
-                MetricCard(title: loc("Credit card payments"),
-                           amount: snapshot.creditCardPayments,
-                           subtitle: loc("Paid this month · view details"), symbol: "creditcard")
-            }
-            .buttonStyle(.plain)
         }
     }
 
@@ -275,13 +265,6 @@ struct DashboardView: View {
                 snapshot = updated
                 hasLoadedSnapshot = true
             }
-        }
-        if scenePhase == .active && !lock.isLocked && !router.showDashboardNotices && !router.showWelcome &&
-            !router.showImport && !router.showAddTransaction && !router.showReport &&
-            DashboardNoticePolicy.shouldPresent(unreadInsights,
-                backupPending: backupPending && !reviewedKeys.contains(backupKey),
-                snoozedUntil: Date(timeIntervalSince1970: snoozedUntil), now: now) {
-            router.showDashboardNotices = true
         }
     }
 }

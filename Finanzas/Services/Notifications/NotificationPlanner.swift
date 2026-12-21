@@ -21,7 +21,7 @@ struct NotificationPreferences: Equatable {
 }
 
 struct PlannedNotification: Equatable, Identifiable {
-    enum Kind: String { case budget, loan, recurring, saving, review }
+    enum Kind: String { case budget, loan, recurring, saving }
     let id: String
     let kind: Kind
     let title: String
@@ -44,8 +44,7 @@ enum NotificationPlanner {
         delivered: Set<String>,
         now: Date = Date(),
         calendar: Calendar = .current,
-        savingsPlan: SavingsPlan? = nil,
-        spendingActions: [SpendingAction] = []
+        savingsPlan: SavingsPlan? = nil
     ) -> [PlannedNotification] {
         var planned: [PlannedNotification] = []
         let month = monthKey(now, calendar: calendar)
@@ -91,13 +90,6 @@ enum NotificationPlanner {
             let id = "\(idPrefix)saving.\(dayKey(due, calendar: calendar))"
             if let item = reminder(id: id, kind: .saving, title: loc("Savings plan reminder"),
                                   body: loc("Review your planned contribution and arrange it with your bank."), due: due,
-                                  preferences: preferences, delivered: delivered, now: now, calendar: calendar) { planned.append(item) }
-        }
-        for action in spendingActions where action.status == "active" {
-            let due = calendar.date(byAdding: .day, value: 30, to: calendar.startOfDay(for: action.startedAt))!
-            let id = "\(idPrefix)review.\(TransactionFingerprint.normalize(action.id)).\(dayKey(due, calendar: calendar))"
-            if let item = reminder(id: id, kind: .review, title: loc("Review your spending action"),
-                                  body: loc("Your 30-day review is ready in Planning."), due: due,
                                   preferences: preferences, delivered: delivered, now: now, calendar: calendar) { planned.append(item) }
         }
         return planned

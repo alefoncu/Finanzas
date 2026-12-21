@@ -6,7 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class ImportViewModel {
-    enum Step { case pickFile, loading, chooseSheet, mapping, preview, investmentPreview, review, result }
+    enum Step { case pickFile, loading, chooseSheet, mapping, preview, investmentPreview, result }
 
     var step: Step = .pickFile
     var fileName = ""

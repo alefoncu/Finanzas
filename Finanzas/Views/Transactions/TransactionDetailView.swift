@@ -7,6 +7,7 @@ struct TransactionDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showEdit = false
     @State private var confirmDelete = false
+    @State private var showTechnical = false
 
     var body: some View {
         ScrollView {
@@ -32,29 +33,37 @@ struct TransactionDetailView: View {
                             }
                         } else {
                             row(loc("Category"), transaction.category.displayName)
-                            if transaction.categoryWasConfirmed { row(loc("Categorization"), loc("Confirmed by you")) }
                         }
-                        if transaction.hasForeignCurrency {
-                            row(loc("Original amount"), CurrencyFormatter.shown(transaction.originalAmount, code: transaction.originalCurrencyCode))
-                            row(loc("Exchange rate"), "1 \(transaction.originalCurrencyCode) = \(CurrencyFormatter.editable(transaction.fxRateToBase, maxFractionDigits: 6)) \(AppPreferences.currencyCode)")
-                        }
-                        if !transaction.tags.isEmpty { row(loc("Tags"), transaction.tags.map { "#\($0)" }.joined(separator: " ")) }
-                        if let bank = transaction.bankName { row(loc("Bank"), bank) }
-                        row(loc("Type"), transaction.type.displayName)
                         row(loc("Date"), DateFormat.full(transaction.date))
-                        if transaction.type == .income && !transaction.isInternalTransfer {
-                            row(loc("Budget month"), DateFormat.monthYear(transaction.accountingDate()))
-                        }
-                        row(loc("Source"), transaction.source.displayName)
                         if let account = AccountMask.display(transaction.accountIdentifier) { row(loc("Account"), account) }
                         if !transaction.note.isEmpty { row(loc("Note"), transaction.note) }
-                        if let original = transaction.originalDescription, !original.isEmpty {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(loc("Original bank description")).eyebrowStyle()
-                                Text(original).font(.footnote.monospaced()).foregroundStyle(AppTheme.textPrimary).textSelection(.enabled)
+                        if !transaction.tags.isEmpty { row(loc("Tags"), transaction.tags.map { "#\($0)" }.joined(separator: " ")) }
+
+                        DisclosureGroup(isExpanded: $showTechnical) {
+                            VStack(spacing: 14) {
+                                if transaction.categoryWasConfirmed && !transaction.isSplit { row(loc("Categorization"), loc("Confirmed by you")) }
+                                if transaction.hasForeignCurrency {
+                                    row(loc("Original amount"), CurrencyFormatter.shown(transaction.originalAmount, code: transaction.originalCurrencyCode))
+                                    row(loc("Exchange rate"), "1 \(transaction.originalCurrencyCode) = \(CurrencyFormatter.editable(transaction.fxRateToBase, maxFractionDigits: 6)) \(AppPreferences.currencyCode)")
+                                }
+                                if let bank = transaction.bankName { row(loc("Bank"), bank) }
+                                if transaction.type == .income && !transaction.isInternalTransfer {
+                                    row(loc("Budget month"), DateFormat.monthYear(transaction.accountingDate()))
+                                }
+                                row(loc("Source"), transaction.source.displayName)
+                                if let original = transaction.originalDescription, !original.isEmpty {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(loc("Original bank description")).eyebrowStyle()
+                                        Text(original).font(.footnote.monospaced()).foregroundStyle(AppTheme.textPrimary).textSelection(.enabled)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                }
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 12)
+                        } label: {
+                            Text(loc("Details")).font(.subheadline.weight(.medium))
                         }
+                        .tint(AppTheme.accent)
                     }
                 }
 

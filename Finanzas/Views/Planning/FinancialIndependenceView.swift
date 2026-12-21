@@ -12,37 +12,37 @@ struct FinancialIndependenceView: View {
     @Environment(AppRouter.self) private var router
     @AppStorage(AppPreferences.savingsTargetKey) private var savingsTarget = 0.0
     @State private var editing = false
-    @State private var editingBank = false
+    @State private var showProjection = false
     @State private var error: String?
     @State private var month = Calendar.current.startOfMonth(for: Date())
     private var plan: FinancialIndependencePlan { (try? PlanningStore.value(records, as: FinancialIndependencePlan.self)) ?? FinancialIndependencePlan() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            SectionHeader(title: loc("Your income, five planning numbers"), actionTitle: loc("Edit independence scenario")) {
+            SectionHeader(title: loc("Your 50/30/20 plan"), actionTitle: loc("Edit independence scenario")) {
                 editing = true
             }
-            PlanningNote(text: loc("Based on the video's 50/30/20 example. Percentages, emergency coverage and investment assumptions are editable; this is a scenario, not a promise of financial independence."))
+            Text(loc("Percentages, emergency coverage and investment assumptions are editable; this is a scenario, not a promise of financial independence."))
+                .font(.callout).foregroundStyle(AppTheme.textSecondary)
             if let error { Text(error).foregroundStyle(AppTheme.negative) }
             if plan.monthlyIncome <= 0 {
-                PlanningNote(text: loc("Enter your own net monthly income, or load the video's 1,300 example to explore the calculations."))
-                Button(loc("Load the video's example")) {
-                    var example = plan; example.monthlyIncome = 1300
-                    example.needsPercent = 50; example.wantsPercent = 30; example.savingPercent = 20
-                    example.emergencyMonths = 3; example.emergencyBasedOnSalary = true
-                    example.withdrawalPercent = 4; example.useSalaryAsTarget = true
-                    save(example)
-                }.buttonStyle(SecondaryButtonStyle())
+                Text(loc("Enter your net monthly income to see your saving, spending and emergency limits."))
+                    .font(.callout).foregroundStyle(AppTheme.textSecondary)
+                Button(loc("Set my income")) { editing = true }.buttonStyle(SecondaryButtonStyle())
             } else {
                 numbers
                 budgetComparison
                 reserve
-                projection
+                DisclosureGroup(isExpanded: $showProjection) {
+                    projection.padding(.top, 12)
+                } label: {
+                    Text(loc("Capital projection")).font(.subheadline.weight(.medium))
+                }
+                .tint(AppTheme.accent)
             }
-            bankBenefits
             DisclosureGroup(loc("Calculation sources and assumptions")) {
                 VStack(alignment: .leading, spacing: 10) {
-                    PlanningNote(text: loc("The video's salary ×300 corresponds to annual income divided by a 4% withdrawal assumption. It does not establish a guaranteed yield, dividends or a safe withdrawal rate."))
+                    PlanningNote(text: loc("The capital target is annual income divided by the withdrawal percentage you choose. It does not establish a guaranteed yield, dividends or a safe withdrawal rate."))
                     Link(loc("Budgeting guidance · Finanzas para Todos"), destination: URL(string: "https://www.finanzasparatodos.es/gestionar-tus-finanzas-pon-en-practica-la-regla-50-30-20")!)
                     Link(loc("Investment risks · CNMV"), destination: URL(string: "https://www.cnmv.es/portal/inversor/rentavariable-advertencias?lang=es")!)
                 }.padding(.top, 12)
@@ -51,7 +51,6 @@ struct FinancialIndependenceView: View {
         .sheet(isPresented: $editing) {
             IndependencePlanEditor(plan: plan, records: records, transactions: transactions, positions: positions, goals: goals, contributions: contributions)
         }
-        .sheet(isPresented: $editingBank) { BankBenefitsEditor(plan: plan) }
     }
 
     private var numbers: some View {
@@ -131,19 +130,17 @@ struct FinancialIndependenceView: View {
         FinanceCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text(loc("Emergency fund before investment contributions")).font(.headline)
-                LabeledContent(loc("Video reference: three salaries"), value: CurrencyFormatter.shown(plan.monthlyIncome * 3))
                 LabeledContent(loc("Chosen emergency target"), value: CurrencyFormatter.shown(plan.emergencyTarget))
                 LabeledContent(loc("Confirmed emergency balance"), value: CurrencyFormatter.shown(plan.emergencySaved))
                 ProgressBar(progress: plan.emergencyTarget > 0 ? plan.emergencySaved / plan.emergencyTarget : 0)
                 PlanningNote(text: plan.emergencyFirst ? loc("The projection fills the emergency reserve first, then invests the same monthly allocation. The reserve never counts as invested capital.") : loc("The projection invests the full monthly allocation immediately. It does not assume the emergency reserve is already funded."))
-                Button(loc("Open my savings plan")) { router.planningTab = .savings }.buttonStyle(SecondaryButtonStyle())
+                Button(loc("Open my savings plan")) { router.selection = .plan; router.planTab = .goals }.buttonStyle(SecondaryButtonStyle())
             }
         }
     }
 
     private var projection: some View {
         let current = FinancialIndependenceAnalytics.project(plan)
-        let delayed = FinancialIndependenceAnalytics.project(plan, startDelayYears: 5)
         return VStack(alignment: .leading, spacing: 16) {
             SectionHeader(title: loc("How long the capital target could take"))
             PlanningNote(text: loc("%d-year scenario · annual return %@ · fees %@ · inflation %@", plan.horizonYears,
@@ -158,21 +155,11 @@ struct FinancialIndependenceView: View {
                         LabeledContent(loc("Initial capital plus investment contributions"), value: CurrencyFormatter.shown(last.investedContributions))
                         LabeledContent(loc("Projected emergency reserve, kept separate"), value: CurrencyFormatter.shown(last.emergencyBalance))
                         Text(current.reachedMonth.map { loc("Target first reached in the scenario after %d years and %d months.", $0 / 12, $0 % 12) } ?? loc("The target is not reached within the selected horizon."))
-                        if delayed.error == nil, let later = delayed.points.last {
-                            Text(loc("Projected real capital if contributions start five years later: %@", CurrencyFormatter.shown(later.realCapital)))
-                        }
                     }
                 }
                 Chart {
                     ForEach(current.points) { point in
                         LineMark(x: .value(loc("Years"), Double(point.month) / 12), y: .value(loc("Capital"), point.realCapital))
-                            .foregroundStyle(by: .value(loc("Scenario"), loc("Start now")))
-                    }
-                    if delayed.error == nil {
-                        ForEach(delayed.points) { point in
-                            LineMark(x: .value(loc("Years"), Double(point.month) / 12), y: .value(loc("Capital"), point.realCapital))
-                                .foregroundStyle(by: .value(loc("Scenario"), loc("Start contributions five years later")))
-                        }
                     }
                     RuleMark(y: .value(loc("Capital target"), current.targetCapital)).lineStyle(StrokeStyle(dash: [5]))
                         .foregroundStyle(AppTheme.textSecondary)
@@ -205,28 +192,6 @@ struct FinancialIndependenceView: View {
         }
     }
 
-    private var bankBenefits: some View {
-        FinanceCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(loc("Interest and cashback scenario")).font(.headline)
-                    Spacer()
-                    Button(loc("Configure bank assumptions")) { editingBank = true }.buttonStyle(SecondaryButtonStyle())
-                }
-                PlanningNote(text: loc("The video's final section is a bank promotion. Enter current terms yourself: rate, eligible balance, duration, caps, fees and purchase eligibility. No advertised offer is assumed to be current."))
-                if let result = FinancialIndependenceAnalytics.bankBenefits(plan.bank) {
-                    Text(loc("Term: %d months", plan.bank.months)).font(.callout)
-                    LabeledContent(loc("Gross interest over the selected term"), value: CurrencyFormatter.shown(result.grossInterest))
-                    LabeledContent(loc("Estimated interest tax"), value: CurrencyFormatter.shown(result.estimatedInterestTax))
-                    LabeledContent(loc("Account fees over the term"), value: CurrencyFormatter.shown(result.accountFees))
-                    LabeledContent(loc("Interest after estimated tax and fees"), value: CurrencyFormatter.shown(result.netInterestAfterFees))
-                    LabeledContent(loc("Gross eligible cashback, separate"), value: CurrencyFormatter.shown(result.grossCashback))
-                    LabeledContent(loc("Required investment contributions, not a fee"), value: CurrencyFormatter.shown(result.requiredInvestment))
-                    PlanningNote(text: loc("Monthly gross interest is reinvested, with the cap checked each month. Tax and account fees are estimated separately. Cashback is not added to investment forecasts or income; its tax treatment and eligibility depend on the contract."))
-                }
-            }
-        }
-    }
     private func save(_ value: FinancialIndependencePlan) {
         do { try PlanningStore.save(value, in: context) }
         catch { self.error = loc("Could not save: %@", error.localizedDescription) }

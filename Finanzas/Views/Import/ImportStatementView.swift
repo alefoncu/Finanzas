@@ -57,14 +57,9 @@ struct ImportStatementView: View {
                 enabled: model.mapping.isUsable && model.mapping.descriptionColumn != nil, prominent: true,
                 action: { model.confirmMapping() })))
         case .preview:
-            items.append(.button(TouchBarButton(id: "review", title: loc("Review"), symbol: "checklist",
-                enabled: !model.reviewQueue.isEmpty, action: { model.step = .review })))
             items.append(.button(TouchBarButton(id: "importAction", title: loc("Import %d movements", model.summary.selected),
                 symbol: "square.and.arrow.down", enabled: model.summary.selected > 0 && model.pendingRateCount == 0,
                 prominent: true, action: { model.commit(context: context) })))
-        case .review:
-            items.append(.button(TouchBarButton(id: "importAction", title: loc("Back to preview"), symbol: "arrow.left",
-                                               action: { model.step = .preview })))
         case .investmentPreview:
             let selected = model.investmentPreview?.activities.contains { $0.shouldImport && !$0.isDuplicate } == true
             items.append(.button(TouchBarButton(id: "importAction", title: loc("Import"), symbol: "square.and.arrow.down",
@@ -78,7 +73,7 @@ struct ImportStatementView: View {
         HStack {
             Text(title).eyebrowStyle()
             Spacer()
-            if model.step == .preview || model.step == .review {
+            if model.step == .preview {
                 Button(loc("Start over")) { model.reset() }
             }
             Button(model.step == .result ? loc("Done") : loc("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction).buttonStyle(SecondaryButtonStyle())
@@ -93,7 +88,6 @@ struct ImportStatementView: View {
         case .mapping: return loc("Confirm columns")
         case .investmentPreview: return loc("Review investment activity")
         case .preview: return loc("Review before importing")
-        case .review: return loc("Quick review")
         case .result: return loc("Import complete")
         }
     }
@@ -106,7 +100,6 @@ struct ImportStatementView: View {
         case .mapping: ColumnMappingView(model: model)
         case .investmentPreview: InvestmentImportPreviewView(model: model)
         case .preview: ImportPreviewView(model: model)
-        case .review: CategoryReviewView(model: model)
         case .result: ImportResultView(model: model) { dismiss() }
         }
     }

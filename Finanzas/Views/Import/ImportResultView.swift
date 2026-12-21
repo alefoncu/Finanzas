@@ -14,7 +14,6 @@ struct ImportResultView: View {
             VStack(alignment: .leading, spacing: 8) {
                 line(loc("%d duplicates ignored", result.duplicatesIgnored))
                 if result.transfersMarked > 0 { line(loc("%d transfers between your accounts (not counted as income or expenses)", result.transfersMarked)) }
-                line(loc("%d manually reviewed", result.reviewed))
                 if result.rulesLearned > 0 { line(loc("%d new categorization rules saved", result.rulesLearned)) }
             }
             .font(.subheadline).foregroundStyle(AppTheme.textSecondary)

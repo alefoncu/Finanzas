@@ -19,7 +19,6 @@ struct RecurringView: View {
     @State private var amountReviews: [RecurringAmountReview] = []
     @State private var search = ""
     @State private var subscriptionsOnly = false
-    @State private var sortByName = false
     /// Suggestions the user discarded (merchant keys), kept locally so they do not come back.
     @AppStorage("dismissedRecurringSuggestions") private var dismissedRaw = ""
     private var dismissedKeys: Set<String> { Set(dismissedRaw.split(separator: "\n").map(String.init)) }
@@ -47,7 +46,6 @@ struct RecurringView: View {
                             VStack(alignment: .leading, spacing: 24) {
                                 reviewSection
                                 distributionSection
-                                PlanningLink(tab: .opportunities)
                             }
                         }
                         if !detected.isEmpty { detectedSection }
@@ -90,7 +88,7 @@ struct RecurringView: View {
         confirmed.filter {
             (!subscriptionsOnly || $0.category == .subscriptions) &&
             (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) || $0.category.displayName.localizedCaseInsensitiveContains(search))
-        }.sorted { sortByName ? $0.name.localizedStandardCompare($1.name) == .orderedAscending : $0.monthlyAmount > $1.monthlyAmount }
+        }.sorted { $0.monthlyAmount > $1.monthlyAmount }
     }
 
     private var summary: some View {
@@ -121,9 +119,6 @@ struct RecurringView: View {
             Text(loc("Next 30 days")).eyebrowStyle()
             CurrencyText(amount: forecast.reduce(0) { $0 + $1.payment.amount }, font: AppTheme.amountFont(.title))
             Text(loc("%d charges expected", forecast.count)).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
-            Divider()
-            Text(loc("Future estimates use your saved amounts. Unmatched past charges are shown separately."))
-                .font(.caption).foregroundStyle(AppTheme.textSecondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -220,11 +215,6 @@ struct RecurringView: View {
                             ProgressView(value: item.amount, total: max(total, 0.01)).tint(item.category.labelColor)
                         }
                     }
-                    Text(loc("Monthly equivalents, including non-monthly bills.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    Divider()
-                    Text(loc("Subscriptions only")).eyebrowStyle()
-                    CurrencyText(amount: RecurringAnalytics.monthlyTotal(confirmed.filter { $0.category == .subscriptions }), font: AppTheme.amountFont(.title3))
-                    Text(loc("per month")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                 }
             }
         }
@@ -234,10 +224,7 @@ struct RecurringView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(loc("Your recurring payments"))
             TextField(loc("Search payments"), text: $search).textFieldStyle(.roundedBorder)
-            ViewThatFits(in: .horizontal) {
-                HStack { paymentFilter; paymentSort }
-                VStack(alignment: .leading) { paymentFilter; paymentSort }
-            }
+            paymentFilter
             FinanceCard(padding: 6) {
                 VStack(spacing: 0) {
                     if filteredPayments.isEmpty {
@@ -282,13 +269,6 @@ struct RecurringView: View {
         }.pickerStyle(.segmented).labelsHidden()
     }
 
-    private var paymentSort: some View {
-        Picker(loc("Sort by"), selection: $sortByName) {
-            Text(loc("Monthly cost")).tag(false)
-            Text(loc("Name")).tag(true)
-        }.frame(maxWidth: 230)
-    }
-
     private var detectedSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: loc("Detected in your movements"))
@@ -302,8 +282,6 @@ struct RecurringView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(candidate.name).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textPrimary)
                                 Text(loc("%d payments · latest %@", candidate.occurrences, CurrencyFormatter.shown(candidate.typicalAmount)) + " · " + frequencyName(candidate.intervalMonths))
-                                    .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                                Text(loc("Last updated") + " · " + DateFormat.full(candidate.lastDate))
                                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
                             }
                             Spacer()

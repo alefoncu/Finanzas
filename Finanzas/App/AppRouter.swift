@@ -2,17 +2,16 @@ import SwiftUI
 import Observation
 
 enum AppSection: Hashable, CaseIterable, Identifiable {
-    case dashboard, transactions, recurring, planning, loans, investments
+    case dashboard, transactions, plan, commitments, wealth
     var id: Self { self }
 
     var title: String {
         switch self {
         case .dashboard: return loc("Dashboard")
         case .transactions: return loc("Transactions")
-        case .recurring: return loc("Fixed expenses")
-        case .loans: return loc("Loans and credit cards")
-        case .investments: return loc("Investments")
-        case .planning: return loc("Planning")
+        case .plan: return loc("Budget and goals")
+        case .commitments: return loc("Commitments")
+        case .wealth: return loc("Wealth")
         }
     }
 
@@ -20,10 +19,9 @@ enum AppSection: Hashable, CaseIterable, Identifiable {
         switch self {
         case .dashboard: return "house.fill"
         case .transactions: return "arrow.left.arrow.right"
-        case .recurring: return "repeat.circle.fill"
-        case .loans: return "creditcard.fill"
-        case .investments: return "chart.line.uptrend.xyaxis"
-        case .planning: return "list.bullet.clipboard"
+        case .plan: return "target"
+        case .commitments: return "repeat.circle.fill"
+        case .wealth: return "chart.line.uptrend.xyaxis"
         }
     }
 }
@@ -33,7 +31,9 @@ enum AppSection: Hashable, CaseIterable, Identifiable {
 @Observable
 final class AppRouter {
     var selection: AppSection = .dashboard
-    var planningTab: PlanningTab = .savings
+    var planTab: PlanSubsection = .budgets
+    var commitmentTab: CommitmentSubsection = .recurring
+    var wealthTab: WealthSubsection = .investments
     var showAddTransaction = false
     var showImport = false
     var showReport = false

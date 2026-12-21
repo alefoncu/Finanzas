@@ -12,6 +12,9 @@ struct LoanDetailView: View {
     @State private var paymentSheet: PaymentSheet?
     @State private var extraMonthly = 50.0
     @State private var confirmDelete = false
+    @State private var showContract = false
+    @State private var showSimulation = false
+    @State private var showAllPayments = false
 
     private var payments: [LoanPayment] {
         allPayments.filter { $0.loanID == loan.id }.sorted { $0.date > $1.date }
@@ -22,10 +25,15 @@ struct LoanDetailView: View {
             VStack(spacing: AppTheme.Spacing.section) {
                 overview
                 if loan.nextPaymentConfirmed { chart }
-                if loan.isActive { simulation }
                 history
-                Button(role: .destructive) { confirmDelete = true } label: { Label(loc("Delete loan"), systemImage: "trash") }
-                    .buttonStyle(SecondaryButtonStyle())
+                if loan.isActive {
+                    DisclosureGroup(isExpanded: $showSimulation) { simulation.padding(.top, 10) } label: {
+                        Text(loc("What if I pay more?")).font(.subheadline.weight(.medium))
+                    }.tint(AppTheme.accent)
+                }
+                DisclosureGroup(isExpanded: $showContract) { contractDetails.padding(.top, 10) } label: {
+                    Text(loc("Contract details")).font(.subheadline.weight(.medium))
+                }.tint(AppTheme.accent)
             }
             .padding(AppTheme.Spacing.screen)
             .contentColumn(maxWidth: 860)
@@ -43,6 +51,9 @@ struct LoanDetailView: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button(loc("Register payment")) { paymentSheet = .regular }.disabled(!loan.isActive)
                 Button(loc("Extra repayment")) { paymentSheet = .extra }.disabled(!loan.isActive)
+                Menu {
+                    Button(loc("Delete loan"), role: .destructive) { confirmDelete = true }
+                } label: { Label(loc("More"), systemImage: "ellipsis.circle") }
             }
         }
         .sheet(item: $paymentSheet) { AddLoanPaymentView(loan: loan, isExtra: $0 == .extra) }
@@ -55,29 +66,49 @@ struct LoanDetailView: View {
         }
     }
 
+    /// What a person asks first: how much is left, what it costs each month and when it ends.
     private var overview: some View {
+        let paidFraction = loan.originalPrincipalKnown && loan.originalPrincipal > 0
+            ? min(max(LoanAnalytics.principalPaid(loan) / loan.originalPrincipal, 0), 1) : nil
+        return FinanceCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(loc("Outstanding principal")).eyebrowStyle()
+                FittingCurrencyText(amount: loan.currentBalance, sizes: (44, 36, 28))
+                HStack(spacing: 16) {
+                    Text(loc("%@ per month", CurrencyFormatter.shown(loan.monthlyPayment)))
+                    if loan.nextPaymentConfirmed, let payoff = LoanAnalytics.estimatedPayoffDate(loan) {
+                        Text(loc("Ends %@", DateFormat.monthYear(payoff)))
+                    }
+                }
+                .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textSecondary)
+                if let paidFraction {
+                    ProgressBar(progress: paidFraction)
+                    Text(loc("%@ paid", CurrencyFormatter.percent(paidFraction, digits: 0)))
+                        .font(.caption).foregroundStyle(AppTheme.textSecondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var contractDetails: some View {
         FinanceCard {
             VStack(spacing: 12) {
                 if loan.originalPrincipalKnown {
-                stat(loc("Original principal"), CurrencyFormatter.shown(loan.originalPrincipal))
-                stat(loc("Paid principal"), CurrencyFormatter.shown(LoanAnalytics.principalPaid(loan)))
+                    stat(loc("Original principal"), CurrencyFormatter.shown(loan.originalPrincipal))
+                    stat(loc("Paid principal"), CurrencyFormatter.shown(LoanAnalytics.principalPaid(loan)))
                 }
-                stat(loc("Outstanding principal"), CurrencyFormatter.shown(loan.currentBalance), bold: true)
-                Divider().overlay(AppTheme.separator)
                 stat(loc("Interest rate"), CurrencyFormatter.percent(loan.annualInterestRate / 100, digits: 2))
-                stat(loc("Monthly payment"), CurrencyFormatter.shown(loan.monthlyPayment))
                 let schedule = LoanAnalytics.amortizationSchedule(balance: loan.currentBalance, annualPercent: loan.annualInterestRate, payment: loan.monthlyPayment, firstPayment: loan.nextPaymentDate)
                 if let last = schedule.last, last.balance <= 0.005 {
                     stat(loc("Estimated remaining interest"), CurrencyFormatter.shown(schedule.reduce(0) { $0 + $1.interest }))
-                    stat(loc("Estimated remaining payments"), String(schedule.count))
                 }
+                stat(loc("Interest paid so far"), CurrencyFormatter.shown(LoanAnalytics.totalInterestPaid(payments)))
                 stat(loc("Start date"), loan.startDateConfirmed ? DateFormat.full(loan.startDate) : loc("Pending confirmation"))
                 if let maturity = loan.contractualMaturity { stat(loc("Contractual maturity"), DateFormat.full(maturity)) }
                 if let apr = loan.annualPercentageRate { stat(loc("Annual percentage rate (APR)"), CurrencyFormatter.percent(apr / 100, digits: 4)) }
                 if let review = loan.nextInterestReview { stat(loc("Next interest review"), DateFormat.full(review)) }
                 if !loan.notes.isEmpty { Text(loan.notes).font(.caption).foregroundStyle(AppTheme.textSecondary) }
-                stat(loc("Interest paid so far"), CurrencyFormatter.shown(LoanAnalytics.totalInterestPaid(payments)))
-                if loan.nextPaymentConfirmed, let payoff = LoanAnalytics.estimatedPayoffDate(loan) { stat(loc("Estimated payoff"), DateFormat.monthYear(payoff)) }
             }
         }
     }
@@ -103,7 +134,7 @@ struct LoanDetailView: View {
                             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                     }
                 }
-                .frame(height: 200)
+                .frame(height: 140)
                 .chartYAxis { AxisMarks { value in AxisGridLine().foregroundStyle(AppTheme.separator); AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount)) } }.foregroundStyle(AppTheme.textSecondary) } }
                 Text(loc("Dashed line: projection at the current monthly payment."))
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
@@ -125,8 +156,6 @@ struct LoanDetailView: View {
                 }
                 Text(loc("Estimate assumes no new purchases or fees and an unchanged rate and payment."))
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                Text(loc("A mathematical simulation, not financial advice."))
-                    .font(.caption).foregroundStyle(AppTheme.textSecondary)
             }
         }
     }
@@ -138,7 +167,7 @@ struct LoanDetailView: View {
                 if payments.isEmpty {
                     Text(loc("No payments registered yet.")).font(.subheadline).foregroundStyle(AppTheme.textSecondary).padding()
                 }
-                ForEach(payments) { payment in
+                ForEach(showAllPayments ? payments : Array(payments.prefix(5))) { payment in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(payment.isExtraPayment ? loc("Extra repayment") : loc("Regular payment")).font(.subheadline.weight(.medium))
@@ -151,6 +180,10 @@ struct LoanDetailView: View {
                         }
                     }
                     .padding(10)
+                }
+                if payments.count > 5 {
+                    Button(showAllPayments ? loc("Show fewer") : loc("Show all %d", payments.count)) { showAllPayments.toggle() }
+                        .buttonStyle(.borderless).padding(10)
                 }
             }
         }

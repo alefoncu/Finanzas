@@ -55,7 +55,6 @@ struct SettingsView: View {
                 Picker(loc("Currency"), selection: $currency) {
                     ForEach(AppPreferences.supportedCurrencies, id: \.self) { Text($0).tag($0) }
                 }
-                Text(loc("Only changes the currency symbol; amounts are not converted.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                 Picker(loc("Appearance"), selection: $appearance) {
                     Text(loc("System")).tag(AppAppearance.system.rawValue)
                     Text(loc("Dark")).tag(AppAppearance.dark.rawValue)
@@ -68,30 +67,25 @@ struct SettingsView: View {
                 }
             }
 
-            Section(loc("Your money")) {
+            Section(loc("My situation")) {
                 LabeledContent(loc("Opening balance")) {
                     TextField("", value: $openingBalance, format: .number.precision(.fractionLength(0...2)).locale(AppPreferences.locale))
                         .multilineTextAlignment(.trailing).frame(width: 140)
                 }
-                Text(loc("Cash you already had before your first recorded movement. Used for net worth.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                 LabeledContent(loc("Monthly savings target")) {
                     TextField("", value: $savingsTarget, format: .number.precision(.fractionLength(0...2)).locale(AppPreferences.locale))
                         .multilineTextAlignment(.trailing).frame(width: 140)
                 }
-            }
-
-            Section(loc("My accounts")) {
                 LabeledContent(loc("Banks")) { Text(OwnAccountsConfig.defaultBanks.map(\.name).joined(separator: ", ")).foregroundStyle(AppTheme.textSecondary) }
                 TextField(loc("My name(s) in transfers"), text: $ownNames, prompt: Text("Nombre Apellido"))
                 Text(loc("Separate several names with commas. Transfers between your own accounts are detected and never counted as income or expenses.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
+                NavigationLink(loc("Categorization rules")) { CategorizationRulesView() }
+                Button(loc("Re-categorize “Other” movements")) { recategorize() }
             }
 
             Section(loc("Security")) {
                 Toggle(isOn: Binding(get: { lock.isEnabled }, set: { value in Task { await setLock(value) } })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(loc("Lock with Touch ID or password"))
-                        Text(loc("Finanzas asks to unlock when it opens and after you have been away.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    }
+                    Text(loc("Lock with Touch ID or password"))
                 }
                 .accessibilityLabel(loc("Lock with Touch ID or password"))
                 .accessibilityHint(loc("Finanzas asks to unlock when it opens and after you have been away."))
@@ -102,55 +96,31 @@ struct SettingsView: View {
                         Text(loc("After 5 minutes")).tag(300)
                         Text(loc("After 15 minutes")).tag(900)
                     }
-                    Text(loc("It also locks when the screen locks or the display sleeps.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                 }
                 if let securityMessage { Text(securityMessage).font(.caption).foregroundStyle(AppTheme.warning) }
-            }
-
-            Section(loc("Reminders")) {
                 Toggle(loc("Notifications"), isOn: Binding(get: { notifications }, set: { value in Task { await setNotifications(value) } }))
                 if notifications {
                     Toggle(loc("Budget alerts (80% and over the limit)"), isOn: $notifyBudgets)
                     Toggle(loc("Upcoming loan and subscription payments"), isOn: $notifyPayments)
                 }
-                Text(loc("Notifications are created on this Mac and never include amounts.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
-            }
-
-            Section(loc("Categorization")) {
-                NavigationLink(loc("Categorization rules")) { CategorizationRulesView() }
-                Button(loc("Re-categorize “Other” movements")) { recategorize() }
-                Text(loc("Uses known merchants, your rules and what you categorised before. Only movements in “Other” change."))
-                    .font(.caption).foregroundStyle(AppTheme.textSecondary)
             }
 
             BackupSettingsSection()
 
-            Section(loc("Reports")) {
+            Section(loc("Data and export")) {
                 Button(loc("Export PDF report…")) { showReport = true }
-                Text(loc("A printable monthly or annual summary, generated on this Mac.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
-            }
-
-            Section(loc("Data management")) {
                 Button(loc("Export to Excel…")) { exportExcel() }
                 Button(loc("Export all data (JSON)…")) { export(all: true) }
-                Button(loc("Export settings…")) { export(all: false) }
-                Button(loc("Import settings…")) { showImporter = true }
                 Button(loc("Delete all local data…"), role: .destructive) { confirmDelete = true }.foregroundStyle(AppTheme.negative)
                 if let message { Text(message).font(.caption).foregroundStyle(AppTheme.textSecondary) }
             }
 
-            Section(loc("Privacy")) {
+            Section(loc("Information")) {
                 Text(loc("Your financial records stay on this Mac. Bank statements are processed locally and are never uploaded. Configured market quotes are requested from Yahoo Finance using public instrument and currency symbols, without sending your holdings, amounts or transactions."))
                     .font(.subheadline).foregroundStyle(AppTheme.textSecondary)
                 Text(loc("Only the last four digits of an account are kept.")).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
-            }
-
-            Section(loc("Help")) {
                 Button(loc("Show welcome guide")) { showWelcome = true }
                 NavigationLink(loc("Diagnostic log")) { DiagnosticsView() }
-            }
-
-            Section(loc("About")) {
                 LabeledContent(loc("Version"), value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                 Text(loc("Finanzas tracks your finances. It is not a broker and does not give financial advice."))
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
