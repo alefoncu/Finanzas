@@ -18,11 +18,11 @@ struct DebtPlansView: View {
             SectionHeader(title: loc("Compare repayment strategies"), actionTitle: loc("Configure comparison")) {
                 showSettings = true
             }
-            PlanningNote(text: loc("The same monthly budget is used in all three plans. Freed payments are redirected to the remaining debts. The simulation begins next month using current balances."))
-            PlanningNote(text: loc("Snowball: smallest balance first. Avalanche: highest nominal rate first. Hybrid: clear one debt below your threshold, then use avalanche."))
-            if loans.contains(where: { $0.isActive && $0.isRevolving }) {
-                PlanningNote(text: loc("Revolving cards are approximated with the fixed payment you confirm. Variable payments, rate reviews and new purchases are not modelled."))
-            }
+            PlanningNote(text: [
+                loc("The same monthly budget is used in all three plans. Freed payments are redirected to the remaining debts. The simulation begins next month using current balances."),
+                loc("Snowball: smallest balance first. Avalanche: highest nominal rate first. Hybrid: clear one debt below your threshold, then use avalanche."),
+                loans.contains(where: { $0.isActive && $0.isRevolving }) ? loc("Revolving cards are approximated with the fixed payment you confirm. Variable payments, rate reviews and new purchases are not modelled.") : ""
+            ].filter { !$0.isEmpty }.joined(separator: "\n\n"))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 240))], alignment: .leading, spacing: 14) {
                 ForEach(results) { result in
                     FinanceCard {

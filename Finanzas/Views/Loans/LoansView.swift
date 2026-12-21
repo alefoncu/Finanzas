@@ -236,7 +236,7 @@ struct LoansView: View {
                         Text(loc("No loans match this filter.")).foregroundStyle(AppTheme.textSecondary).padding(.vertical, 20)
                     }
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 16)], spacing: 16) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 16, alignment: .top)], alignment: .leading, spacing: 16) {
                         ForEach(visibleLoans) { loan in
                             NavigationLink(value: loan) { LoanPortfolioCard(loan: loan) }
                                 .buttonStyle(PressableStyle())
@@ -351,9 +351,9 @@ private struct LoanPortfolioCard: View {
                     }.font(.caption).foregroundStyle(AppTheme.textSecondary)
                     ProgressBar(progress: loan.originalPrincipalKnown ? LoanAnalytics.percentagePaid(loan) : 0,
                                 tint: AppTheme.accent, height: 6)
-                    if !loan.originalPrincipalKnown {
-                        Text(loc("Original principal not confirmed")).font(.caption2).foregroundStyle(AppTheme.textSecondary)
-                    }
+                    // Always reserve the line so side-by-side cards keep their rows aligned.
+                    Text(loc("Original principal not confirmed")).font(.caption2).foregroundStyle(AppTheme.textSecondary)
+                        .opacity(loan.originalPrincipalKnown ? 0 : 1).accessibilityHidden(loan.originalPrincipalKnown)
                 }
                 HStack {
                     VStack(alignment: .leading, spacing: 6) {

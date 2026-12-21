@@ -58,9 +58,12 @@ enum CurrencyFormatter {
     }
 
     static func percent(_ fraction: Double, signed: Bool = false, digits: Int = 1) -> String {
+        // Never show "-0 %" or "+0 %": a value that rounds to zero is just zero.
+        let scale = pow(10.0, Double(digits + 2))
+        let fraction = (fraction * scale).rounded() == 0 ? 0 : fraction
         var style = FloatingPointFormatStyle<Double>.Percent(locale: AppPreferences.locale)
             .precision(.fractionLength(0...digits))
-        if signed { style = style.sign(strategy: .always()) }
+        if signed && fraction != 0 { style = style.sign(strategy: .always()) }
         return fraction.formatted(style)
     }
 

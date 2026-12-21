@@ -19,7 +19,7 @@ struct AddTransactionView: View {
             if let saveError { Text(saveError).font(.footnote).foregroundStyle(AppTheme.negative).padding(.horizontal, 24) }
             SheetFooter(confirmTitle: loc("Save transaction"), isDisabled: !draft.isValid, onCancel: { dismiss() }, onConfirm: save)
         }
-        .sheetFrame(width: 520, height: 700)
+        .sheetFrame(width: 520, height: 540)
         .sheetActionsTouchBar(confirmTitle: loc("Save transaction"), isDisabled: !draft.isValid,
                               items: transactionTouchBarItems(draft: $draft), onCancel: { dismiss() }, onConfirm: save)
         .background(AppTheme.background)

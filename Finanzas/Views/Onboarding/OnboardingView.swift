@@ -47,7 +47,7 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 28).padding(.bottom, 24)
         }
-        .sheetFrame(width: 560, height: 520)
+        .sheetFrame(width: 560, height: 400)
         .background(AmbientBackground())
     }
 
