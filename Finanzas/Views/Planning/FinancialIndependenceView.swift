@@ -45,7 +45,8 @@ struct FinancialIndependenceView: View {
                     PlanningNote(text: loc("The capital target is annual income divided by the withdrawal percentage you choose. It does not establish a guaranteed yield, dividends or a safe withdrawal rate."))
                     Link(loc("Budgeting guidance · Finanzas para Todos"), destination: URL(string: "https://www.finanzasparatodos.es/gestionar-tus-finanzas-pon-en-practica-la-regla-50-30-20")!)
                     Link(loc("Investment risks · CNMV"), destination: URL(string: "https://www.cnmv.es/portal/inversor/rentavariable-advertencias?lang=es")!)
-                }.padding(.top, 12)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
             }
         }
         .sheet(isPresented: $editing) {

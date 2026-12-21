@@ -126,8 +126,9 @@ struct PlanningNote: View {
         // Short notes are just the information; only long explanations fold away.
         if text.count <= 110 {
             Text(text).font(.callout).foregroundStyle(AppTheme.textSecondary).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            folded
+            folded.frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

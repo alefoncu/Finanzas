@@ -28,9 +28,12 @@ struct IncomeSourcesView: View {
                         Text(loc("%@ of recorded income · %d of 6 months with receipts", CurrencyFormatter.percent(source.share), source.monthsWithIncome))
                         Button(loc("Name and classify source")) { editing = source }.buttonStyle(SecondaryButtonStyle())
                         DisclosureGroup(loc("Monthly income history")) {
-                            ForEach(0..<6, id: \.self) { index in
-                                LabeledContent(DateFormat.monthYear(Calendar.current.addingMonths(index - 6, to: Calendar.current.startOfMonth(for: Date()))), value: CurrencyFormatter.shown(source.monthly[index]))
+                            VStack(spacing: 6) {
+                                ForEach(0..<6, id: \.self) { index in
+                                    LabeledContent(DateFormat.monthYear(Calendar.current.addingMonths(index - 6, to: Calendar.current.startOfMonth(for: Date()))), value: CurrencyFormatter.shown(source.monthly[index]))
+                                }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                         }
                     }
                 }

@@ -223,7 +223,10 @@ struct RecurringView: View {
     private var confirmedSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(loc("Your recurring payments"))
-            TextField(loc("Search payments"), text: $search).textFieldStyle(.roundedBorder)
+            TextField(loc("Search payments"), text: $search).textFieldStyle(.plain)
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.Radius.small))
+                .overlay(RoundedRectangle(cornerRadius: AppTheme.Radius.small).stroke(AppTheme.separator))
             paymentFilter
             FinanceCard(padding: 6) {
                 VStack(spacing: 0) {
