@@ -18,7 +18,7 @@ struct SavingsPlanningView: View {
             if plan.essentialMonthly <= 0 {
                 PlanningNote(text: loc("Confirm your essential monthly expenses to size an emergency fund. You can use a history estimate after checking that all three months are complete."))
             } else { summary }
-            PlanningNote(text: loc("The app plans and reminds; schedule actual transfers with your bank. Goal contributions are allocations, not proof that money moved."))
+            Text(loc("The app plans and reminds; schedule actual transfers with your bank. Goal contributions are allocations, not proof that money moved.")).font(.footnote).foregroundStyle(AppTheme.textSecondary)
             if plan.monthlyContribution > 0 {
                 FinanceCard {
                     VStack(alignment: .leading, spacing: 12) {

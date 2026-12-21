@@ -2,12 +2,10 @@ import SwiftUI
 import SwiftData
 
 enum PlanningTab: String, CaseIterable, Identifiable {
-    case savings, debt, opportunities, income, independence
+    case savings, income, independence
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .opportunities: return loc("Spending opportunities")
-        case .debt: return loc("Debt plans")
         case .savings: return loc("Goals and savings")
         case .income: return loc("Income")
         case .independence: return loc("Financial independence")
@@ -16,8 +14,6 @@ enum PlanningTab: String, CaseIterable, Identifiable {
     /// Short label so all five areas fit as segments in a typical window.
     var shortTitle: String {
         switch self {
-        case .opportunities: return loc("Spending")
-        case .debt: return loc("Debt")
         case .savings: return loc("Savings")
         case .income: return loc("Income")
         case .independence: return loc("Independence")
@@ -26,9 +22,10 @@ enum PlanningTab: String, CaseIterable, Identifiable {
 }
 
 struct PlanningView: View {
+    /// The area to show; the enclosing section supplies the selector.
+    let tab: PlanningTab
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var showIncomeGrowth = false
     @State private var showCreateGoal = false
     @Query private var records: [PlanningRecord]
     @Query private var transactions: [FinanceTransaction]
@@ -48,38 +45,17 @@ struct PlanningView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    ViewThatFits(in: .horizontal) {
-                        Picker(loc("Planning area"), selection: $router.planningTab) {
-                            ForEach(PlanningTab.allCases) { Text($0.title).tag($0) }
-                        }.pickerStyle(.segmented).labelsHidden()
-                        Picker(loc("Planning area"), selection: $router.planningTab) {
-                            ForEach(PlanningTab.allCases) { Text($0.shortTitle).tag($0) }
-                        }.pickerStyle(.segmented).labelsHidden()
-                        Picker(loc("Planning area"), selection: $router.planningTab) {
-                            ForEach(PlanningTab.allCases) { Text($0.title).tag($0) }
-                        }
-                    }
-                    Divider().overlay(AppTheme.separator)
                     if let readError { Text(readError).foregroundStyle(AppTheme.negative) }
                     else {
-                        ZStack(alignment: .topLeading) {
-                            content.id(router.planningTab)
-                                .transition(reduceMotion ? .identity : .opacity)
-                        }
-                        .animation(reduceMotion ? nil : AppTheme.Motion.navigation, value: router.planningTab)
+                        content
                     }
                 }
                 .padding(AppTheme.Spacing.screen)
                 .contentColumn(maxWidth: 1080)
             }
             .screenBackground()
-            .financeTouchBar(context: "planning", items: [
-                .segments(TouchBarSegments(id: "planningArea", label: loc("Planning area"),
-                    options: PlanningTab.allCases.map { TouchBarSegment(title: $0.shortTitle) },
-                    selected: PlanningTab.allCases.firstIndex(of: router.planningTab) ?? 0,
-                    select: { router.planningTab = PlanningTab.allCases[$0] }))
-            ], primary: planningTouchBarPrimary, isPresented: showCreateGoal)
-            .navigationTitle(loc("Planning"))
+            .financeTouchBar(context: "planning", primary: planningTouchBarPrimary, isPresented: showCreateGoal)
+            .navigationTitle(tab.title)
             .navigationDestination(for: FinanceTransaction.self) { TransactionDetailView(transaction: $0) }
             .navigationDestination(for: SavingsGoal.self) { GoalDetailView(goal: $0) }
             .settingsToolbar()
@@ -87,29 +63,21 @@ struct PlanningView: View {
     }
 
     private var planningTouchBarPrimary: TouchBarButton {
-        switch router.planningTab {
+        switch tab {
         case .savings:
             return TouchBarButton(id: "planningAction", title: loc("Create goal"), symbol: "plus", prominent: true,
                                   action: { showCreateGoal = true })
-        case .debt:
-            return TouchBarButton(id: "planningAction", title: loc("Loans"), symbol: "creditcard",
-                                  action: { router.selection = .loans })
-        case .opportunities:
-            return TouchBarButton(id: "planningAction", title: loc("Fixed expenses"), symbol: "repeat",
-                                  action: { router.selection = .recurring })
         case .income:
-            return TouchBarButton(id: "planningAction", title: loc("Income growth"), symbol: "chart.line.uptrend.xyaxis",
-                                  action: { showIncomeGrowth.toggle() })
+            return TouchBarButton(id: "planningAction", title: loc("Fixed expenses"), symbol: "repeat",
+                                  action: { router.selection = .commitments; router.commitmentTab = .recurring })
         case .independence:
             return TouchBarButton(id: "planningAction", title: loc("Investments"), symbol: "chart.line.uptrend.xyaxis",
-                                  action: { router.selection = .investments })
+                                  action: { router.selection = .wealth; router.wealthTab = .investments })
         }
     }
 
     @ViewBuilder private var content: some View {
-        switch router.planningTab {
-        case .opportunities: SpendingOpportunitiesView(records: records, transactions: transactions, recurring: recurring)
-        case .debt: DebtPlansView(records: records, loans: loans)
+        switch tab {
         case .savings:
             VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
                 GoalsView(showAdd: $showCreateGoal)
@@ -117,35 +85,9 @@ struct PlanningView: View {
                 SavingsPlanningView(records: records, transactions: transactions, goals: goals, contributions: contributions)
             }
         case .income:
-            VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
-                IncomeSourcesView(records: records, transactions: transactions)
-                DisclosureGroup(loc("Income growth"), isExpanded: $showIncomeGrowth) {
-                    IncomeGrowthView(records: records).padding(.top, 20)
-                }
-                .animation(reduceMotion ? nil : AppTheme.Motion.layout, value: showIncomeGrowth)
-            }
+            IncomeSourcesView(records: records, transactions: transactions)
         case .independence: FinancialIndependenceView(records: records, transactions: transactions, positions: positions, goals: goals, contributions: contributions)
         }
-    }
-}
-
-struct PlanningLink: View {
-    var tab: PlanningTab
-    @Environment(AppRouter.self) private var router
-    var body: some View {
-        Button {
-            router.planningTab = tab
-            router.selection = .planning
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "list.bullet.clipboard").foregroundStyle(AppTheme.accent)
-                Text(tab.title).font(.headline)
-                Spacer()
-                Image(systemName: "chevron.right").font(.caption)
-            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                .background(AppTheme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain)
     }
 }
 
@@ -175,9 +117,31 @@ struct PlanningNumberField: View {
     }
 }
 
+/// Explanatory text stays out of the way: one small button reveals it on demand.
 struct PlanningNote: View {
     var text: String
+    @State private var isShown = false
+
     var body: some View {
-        Text(text).font(.callout).foregroundStyle(AppTheme.textSecondary).fixedSize(horizontal: false, vertical: true)
+        // Short notes are just the information; only long explanations fold away.
+        if text.count <= 110 {
+            Text(text).font(.callout).foregroundStyle(AppTheme.textSecondary).fixedSize(horizontal: false, vertical: true)
+        } else {
+            folded
+        }
+    }
+
+    private var folded: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button { isShown.toggle() } label: {
+                Label(isShown ? loc("Hide explanation") : loc("How does this work?"), systemImage: "questionmark.circle")
+                    .font(.footnote.weight(.medium))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(AppTheme.accent)
+            if isShown {
+                Text(text).font(.callout).foregroundStyle(AppTheme.textSecondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }

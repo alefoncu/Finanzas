@@ -152,7 +152,7 @@ struct TransactionsView: View {
                 }
             }
         }
-        .padding(compact ? 16 : 24)
+        .padding(16)
         .frame(maxWidth: 1160, alignment: .leading)
         .frame(maxWidth: .infinity)
         .background(AppTheme.card)
@@ -173,7 +173,6 @@ struct TransactionsView: View {
 
     private var monthPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(loc("Month movements")).eyebrowStyle()
             HStack(spacing: 12) {
                 Text(DateFormat.monthYear(filter.month))
                     .font(.title2.weight(.semibold))
@@ -197,9 +196,7 @@ struct TransactionsView: View {
     }
 
     private var detailFilters: some View {
-        ViewThatFits(in: .horizontal) {
-            expandedFilters
-            HStack {
+        HStack {
                 Menu {
                     Picker(loc("Category"), selection: $filter.category) {
                         Text(loc("All categories")).tag(FinanceCategory?.none)
@@ -222,58 +219,7 @@ struct TransactionsView: View {
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 Spacer(minLength: 0)
-            }
         }
-    }
-
-    private var expandedFilters: some View {
-        HStack(spacing: 10) {
-            Menu {
-                Picker(loc("Category"), selection: $filter.category) {
-                    Text(loc("All categories")).tag(FinanceCategory?.none)
-                    ForEach(FinanceCategory.allCases) { Text($0.displayName).tag(FinanceCategory?.some($0)) }
-                }
-                .pickerStyle(.inline)
-            } label: {
-                Label(filter.category?.displayName ?? loc("Category"), systemImage: "line.3.horizontal.decrease")
-            }
-            .help(loc("Category"))
-
-            if !allTags.isEmpty {
-                Menu {
-                    Picker(loc("Tag"), selection: $filter.tag) {
-                        Text(loc("All tags")).tag(String?.none)
-                        ForEach(allTags, id: \.self) { Text("#\($0)").tag(String?.some($0)) }
-                    }
-                    .pickerStyle(.inline)
-                } label: {
-                    Label(filter.tag.map { "#" + $0 } ?? loc("Tag"), systemImage: "tag")
-                }
-                .help(loc("Tag"))
-            }
-
-            Menu {
-                Picker(loc("Source"), selection: $filter.source) {
-                    Text(loc("All sources")).tag(TransactionSource?.none)
-                    ForEach(TransactionSource.allCases) { Text($0.displayName).tag(TransactionSource?.some($0)) }
-                }
-                .pickerStyle(.inline)
-            } label: {
-                Label(filter.source?.displayName ?? loc("Source"), systemImage: "building.columns")
-            }
-            .help(loc("Source"))
-
-            if hasFilters {
-                Button { clearFilters() } label: { Image(systemName: "xmark.circle.fill") }
-                    .buttonStyle(.borderless)
-                    .help(loc("Clear filters"))
-                    .accessibilityLabel(loc("Clear filters"))
-            }
-        }
-        .menuStyle(.borderlessButton)
-        .fixedSize(horizontal: true, vertical: false)
-        .font(.subheadline)
-        .foregroundStyle(AppTheme.accent)
     }
 
     private var monthTotals: some View {
@@ -302,7 +248,7 @@ struct TransactionsView: View {
     private func total(_ title: String, amount: Double, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.caption).foregroundStyle(AppTheme.textSecondary)
-            CurrencyText(amount: amount, font: .title2.weight(.semibold).monospacedDigit(), color: color)
+            CurrencyText(amount: amount, font: .title3.weight(.semibold).monospacedDigit(), color: color)
         }
     }
 
@@ -310,19 +256,6 @@ struct TransactionsView: View {
         GeometryReader { geometry in
             let wide = geometry.size.width >= 900
             VStack(spacing: 0) {
-                HStack(spacing: 16) {
-                    Text(loc("%d movements", groups.reduce(0) { $0 + $1.transactions.count }))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if wide {
-                        Text(loc("Category")).frame(width: 170, alignment: .leading)
-                        Text(loc("Account")).frame(width: 150, alignment: .leading)
-                    }
-                    Text(loc("Amount")).frame(width: 125, alignment: .trailing)
-                }
-                .font(.caption.weight(.medium))
-                .foregroundStyle(AppTheme.textSecondary)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 14)
                 List(selection: $selection) {
                     ForEach(groups) { group in
                         Section {
@@ -336,23 +269,7 @@ struct TransactionsView: View {
                                 }
                             }
                         } header: {
-                            HStack {
-                                Text(DateFormat.weekdayDayMonth(group.day))
-                                Spacer()
-                                switch filter.kind {
-                                case .all:
-                                    Text(loc("Day net"))
-                                    Text(CurrencyFormatter.shown(group.net, signed: true)).monospacedDigit()
-                                case .income:
-                                    Text(loc("Day income"))
-                                    Text(CurrencyFormatter.shown(group.net)).monospacedDigit()
-                                case .expense:
-                                    Text(loc("Day expenses"))
-                                    Text(CurrencyFormatter.shown(-group.net)).monospacedDigit()
-                                case .transfer:
-                                    Text(loc("%d movements", group.transactions.count))
-                                }
-                            }
+                            Text(DateFormat.weekdayDayMonth(group.day))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AppTheme.textSecondary)
                         }

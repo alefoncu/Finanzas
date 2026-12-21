@@ -8,6 +8,7 @@ struct TransactionEntryForm: View {
     @State private var advisor = CategoryAdvisor()
     @State private var knownTags: [String] = []
     @State private var showSplits = false
+    @State private var showMore = false
     @FocusState private var amountFocused: Bool
 
 
@@ -35,7 +36,15 @@ struct TransactionEntryForm: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
 
-            currencyRow
+            VStack(spacing: 12) {
+                field(loc("Merchant or concept")) {
+                    TextField(loc("e.g. Mercadona"), text: $draft.merchant).textFieldStyle(.plain)
+                }
+                field(loc("Date")) {
+                    DatePicker("", selection: $draft.date, displayedComponents: .date)
+                        .labelsHidden().datePickerStyle(.field)
+                }
+            }
 
             VStack(alignment: .leading, spacing: 10) {
                 Text(loc("Category")).eyebrowStyle()
@@ -52,68 +61,67 @@ struct TransactionEntryForm: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(loc("Transfer between my own accounts")).font(.subheadline)
-                    Text(loc("Not counted as income or expense.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                }
-                Spacer(minLength: 12)
-                Toggle("", isOn: $draft.isInternalTransfer).toggleStyle(.switch).labelsHidden()
-                    .accessibilityLabel(loc("Transfer between my own accounts"))
-                    .accessibilityHint(loc("Not counted as income or expense."))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // The rare cases live here: most movements are amount, merchant, category and date.
+            DisclosureGroup(isExpanded: $showMore) {
+                VStack(spacing: 16) {
+                    currencyRow
 
-            splitSection
-
-            VStack(spacing: 12) {
-                field(loc("Date")) {
-                    DatePicker("", selection: $draft.date, displayedComponents: .date)
-                        .labelsHidden().datePickerStyle(.field)
-                }
-                if draft.type == .income && !draft.isInternalTransfer {
-                    field(loc("Budget month")) {
-                        Text(DateFormat.monthYear(draft.accountingDate))
-                    }
-                    Text(loc("Payroll received from the 25th counts toward the following month. The bank date is kept."))
-                        .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    Toggle(loc("Choose budget month"), isOn: Binding(
-                        get: { draft.allocationMonth != nil },
-                        set: { draft.allocationMonth = $0 ? draft.accountingDate : nil }
-                    ))
-                    if draft.allocationMonth != nil {
-                        DatePicker(loc("Budget month"), selection: Binding(
-                            get: { draft.allocationMonth ?? draft.accountingDate },
-                            set: { draft.allocationMonth = Calendar.current.startOfMonth(for: $0) }
-                        ), displayedComponents: .date)
-                    }
-                }
-                field(loc("Merchant or concept")) {
-                    TextField(loc("e.g. Mercadona"), text: $draft.merchant).textFieldStyle(.plain)
-                }
-                field(loc("Note (optional)")) {
-                    TextField(loc("e.g. Saturday groceries"), text: $draft.note).textFieldStyle(.plain)
-                }
-                field(loc("Tags")) {
-                    TextField(loc("e.g. vacation, house"), text: $draft.tagsText).textFieldStyle(.plain)
-                }
-                if !suggestedTags.isEmpty {
-                    GlassEffectContainer(spacing: 6) {
-                        FlowLayout(spacing: 6) {
-                            ForEach(suggestedTags, id: \.self) { tag in
-                                Button { addTag(tag) } label: {
-                                    Text("#\(tag)").font(.caption.weight(.medium))
-                                }
-                                .buttonStyle(.glass)
-                                .buttonBorderShape(.capsule)
-                                .controlSize(.small)
-                                .accessibilityLabel(loc("Add tag %@", tag))
-                            }
-                        }
+                    HStack(spacing: 12) {
+                        Text(loc("Transfer between my own accounts")).font(.subheadline)
+                        Spacer(minLength: 12)
+                        Toggle("", isOn: $draft.isInternalTransfer).toggleStyle(.switch).labelsHidden()
+                            .accessibilityLabel(loc("Transfer between my own accounts"))
+                            .accessibilityHint(loc("Not counted as income or expense."))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+
+                    splitSection
+
+                    VStack(spacing: 12) {
+                        if draft.type == .income && !draft.isInternalTransfer {
+                            field(loc("Budget month")) {
+                                Text(DateFormat.monthYear(draft.accountingDate))
+                            }
+                            Toggle(loc("Choose budget month"), isOn: Binding(
+                                get: { draft.allocationMonth != nil },
+                                set: { draft.allocationMonth = $0 ? draft.accountingDate : nil }
+                            ))
+                            if draft.allocationMonth != nil {
+                                DatePicker(loc("Budget month"), selection: Binding(
+                                    get: { draft.allocationMonth ?? draft.accountingDate },
+                                    set: { draft.allocationMonth = Calendar.current.startOfMonth(for: $0) }
+                                ), displayedComponents: .date)
+                            }
+                        }
+                        field(loc("Note (optional)")) {
+                            TextField(loc("e.g. Saturday groceries"), text: $draft.note).textFieldStyle(.plain)
+                        }
+                        field(loc("Tags")) {
+                            TextField(loc("e.g. vacation, house"), text: $draft.tagsText).textFieldStyle(.plain)
+                        }
+                        if !suggestedTags.isEmpty {
+                            GlassEffectContainer(spacing: 6) {
+                                FlowLayout(spacing: 6) {
+                                    ForEach(suggestedTags, id: \.self) { tag in
+                                        Button { addTag(tag) } label: {
+                                            Text("#\(tag)").font(.caption.weight(.medium))
+                                        }
+                                        .buttonStyle(.glass)
+                                        .buttonBorderShape(.capsule)
+                                        .controlSize(.small)
+                                        .accessibilityLabel(loc("Add tag %@", tag))
+                                    }
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                 }
+                .padding(.top, 12)
+            } label: {
+                Text(loc("More options")).font(.subheadline.weight(.medium))
             }
+            .tint(AppTheme.accent)
         }
         .onAppear {
             amountFocused = true
@@ -121,6 +129,9 @@ struct TransactionEntryForm: View {
             knownTags = TagAnalytics.allTags((try? context.fetch(FetchDescriptor<FinanceTransaction>())) ?? [])
             draft.applySuggestion(from: advisor)
             showSplits = !draft.splits.isEmpty
+            // Editing a movement that already uses an optional field must show it.
+            showMore = !draft.splits.isEmpty || draft.isInternalTransfer || draft.isForeign || draft.allocationMonth != nil
+                || !draft.note.isEmpty || !draft.tagsText.isEmpty
         }
         .onChange(of: draft.currencyCode) { prefillRate() }
         .onChange(of: draft.merchant) { draft.applySuggestion(from: advisor) }

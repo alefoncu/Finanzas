@@ -12,16 +12,7 @@ struct MainView: View {
         @Bindable var router = router
         NavigationSplitView {
             List(selection: $router.selection) {
-                Section(loc("Day to day")) {
-                    navigationRow(.dashboard)
-                    navigationRow(.transactions)
-                    navigationRow(.recurring)
-                }
-                Section(loc("Your future")) {
-                    navigationRow(.planning)
-                    navigationRow(.loans)
-                    navigationRow(.investments)
-                }
+                ForEach(AppSection.allCases) { navigationRow($0) }
             }
             .listStyle(.sidebar)
             // Like Reminders or Notes: the main "new" action sits at the bottom of the sidebar.
@@ -61,10 +52,9 @@ struct MainView: View {
         switch router.selection {
         case .dashboard: DashboardView()
         case .transactions: TransactionsView()
-        case .recurring: RecurringView()
-        case .loans: LoansView()
-        case .investments: InvestmentsView()
-        case .planning: PlanningView()
+        case .plan: PlanSectionView()
+        case .commitments: CommitmentsSectionView()
+        case .wealth: WealthSectionView()
         }
     }
 

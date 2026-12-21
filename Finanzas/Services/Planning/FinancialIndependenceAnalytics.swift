@@ -31,16 +31,6 @@ struct IndependenceProjection {
     var error: String?
 }
 
-struct BankBenefitResult {
-    var grossInterest: Double
-    var estimatedInterestTax: Double
-    var accountFees: Double
-    var netInterestAfterFees: Double
-    /// Kept separate: eligibility, tax treatment and reinvestment depend on the contract.
-    var grossCashback: Double
-    var requiredInvestment: Double
-}
-
 enum FinancialIndependenceAnalytics {
     static func budget(_ plan: FinancialIndependencePlan) -> PercentageBudget {
         let income = (plan.monthlyIncome * 100).rounded() / 100
@@ -115,25 +105,5 @@ enum FinancialIndependenceAnalytics {
             }
         }
         return result
-    }
-
-    /// General contract scenario, not current product pricing. Monthly interest is reinvested;
-    /// the cap applies to each month's opening balance. Tax and fees are estimated separately.
-    static func bankBenefits(_ input: BankBenefitAssumptions) -> BankBenefitResult? {
-        guard (try? input.validate()) != nil, input.conditionsConfirmed else { return nil }
-        let monthlyRate = input.effectiveAnnualRate ? pow(1 + input.annualRatePercent / 100, 1.0 / 12) - 1 : input.annualRatePercent / 1200
-        var balance = input.balance
-        var gross = 0.0
-        for _ in 0..<input.months {
-            let interest = min(balance, input.remuneratedCap ?? balance) * monthlyRate
-            balance += interest; gross += interest
-        }
-        let tax = gross * input.estimatedInterestTaxPercent / 100
-        let fees = input.monthlyAccountFee * Double(input.months)
-        let cashback = min(input.eligibleMonthlyPurchases * input.cashbackPercent / 100, input.monthlyCashbackCap ?? .greatestFiniteMagnitude) * Double(input.months)
-        guard [gross, tax, fees, cashback, balance].allSatisfy({ $0.isFinite }) else { return nil }
-        return BankBenefitResult(grossInterest: gross, estimatedInterestTax: tax, accountFees: fees,
-            netInterestAfterFees: gross - tax - fees, grossCashback: cashback,
-            requiredInvestment: input.requiredMonthlyInvestment * Double(input.months))
     }
 }

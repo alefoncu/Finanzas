@@ -29,7 +29,7 @@ struct BudgetDetailView: View {
                 VStack(spacing: 16) {
                     FinanceCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            BudgetRow(progress: progress, pace: Calendar.current.isDate(month, equalTo: Date(), toGranularity: .month) ? BudgetPace.elapsedFraction(now: month) : nil)
+                            BudgetRow(progress: progress)
                             HStack {
                                 stat(loc("Spent"), progress.spent)
                                 Spacer()

@@ -5,6 +5,9 @@ struct ImportPreviewView: View {
     @Bindable var model: ImportViewModel
     @Environment(\.modelContext) private var context
     @State private var editing: ImportedTransaction.ID?
+    @State private var showOptions = false
+    @State private var always = false
+    private let quick: [FinanceCategory] = [.housing, .supermarket, .eatingOut, .transport, .shopping, .leisure, .health, .subscriptions, .other]
 
     var body: some View {
         let summary = model.summary
@@ -12,11 +15,6 @@ struct ImportPreviewView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     header(summary)
-                    HStack {
-                        TextField(loc("Account ending (optional)"), text: $model.accountIdentifier).textFieldStyle(.roundedBorder).frame(width: 240)
-                        Button(loc("Apply account")) { model.parse() }
-                        Spacer()
-                    }
                     if !model.foreignCurrencies.isEmpty { currencyCard }
                     list
                 }
@@ -25,6 +23,7 @@ struct ImportPreviewView: View {
             Divider().overlay(AppTheme.separator)
             footer(summary)
         }
+        .onAppear { showOptions = model.bankName == nil }
     }
 
     // MARK: Header
@@ -41,7 +40,6 @@ struct ImportPreviewView: View {
                         }
                     }
                     Spacer()
-                    bankPicker
                 }
                 HStack(spacing: 28) {
                     stat(loc("Income"), CurrencyFormatter.string(s.income), AppTheme.positive)
@@ -50,17 +48,31 @@ struct ImportPreviewView: View {
                         stat(loc("Between my accounts"), CurrencyFormatter.string(s.transferVolume), AppTheme.textSecondary)
                     }
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    badge("checkmark.circle", loc("%d categorized automatically", s.autoCategorized), AppTheme.positive)
-                    Text(loc("Learns from the categories you confirm, entirely on this Mac."))
-                        .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    if s.needsReview > 0 { badge("exclamationmark.triangle", loc("%d need review", s.needsReview), AppTheme.warning) }
-                    if s.internalTransfers > 0 {
-                        badge("arrow.left.arrow.right", loc("%d transfers between your accounts: not counted as income or expenses", s.internalTransfers), AppTheme.textSecondary)
+                DisclosureGroup(isExpanded: $showOptions) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                badge("checkmark.circle", loc("%d categorized automatically", s.autoCategorized), AppTheme.positive)
+                                if s.internalTransfers > 0 {
+                                    badge("arrow.left.arrow.right", loc("%d transfers between your accounts: not counted as income or expenses", s.internalTransfers), AppTheme.textSecondary)
+                                }
+                                if s.duplicates > 0 { badge("circle.dashed", loc("%d already exist", s.duplicates), AppTheme.textSecondary) }
+                                if model.skippedRows > 0 { badge("minus.circle", loc("%d rows skipped (not movements or unreadable)", model.skippedRows), AppTheme.textSecondary) }
+                            }
+                            Spacer()
+                            bankPicker
+                        }
+                        HStack {
+                            TextField(loc("Account ending (optional)"), text: $model.accountIdentifier).textFieldStyle(.roundedBorder).frame(width: 240)
+                            Button(loc("Apply account")) { model.parse() }
+                            Spacer()
+                        }
                     }
-                    if s.duplicates > 0 { badge("circle.dashed", loc("%d already exist", s.duplicates), AppTheme.textSecondary) }
-                    if model.skippedRows > 0 { badge("minus.circle", loc("%d rows skipped (not movements or unreadable)", model.skippedRows), AppTheme.textSecondary) }
+                    .padding(.top, 8)
+                } label: {
+                    Text(loc("Import details")).font(.subheadline.weight(.medium))
                 }
+                .tint(AppTheme.accent)
             }
         }
     }
@@ -104,17 +116,60 @@ struct ImportPreviewView: View {
     // MARK: Rows
 
     private var list: some View {
-        FinanceCard(padding: 6) {
-            LazyVStack(spacing: 0) {
-                ForEach(model.transactions) { tx in
-                    row(tx)
-                    if tx.id != model.transactions.last?.id { Divider().overlay(AppTheme.separator).padding(.leading, 48) }
+        let queue = model.reviewQueue
+        let queueIDs = Set(queue.map(\.id))
+        let rest = model.transactions.filter { !queueIDs.contains($0.id) }
+        return VStack(alignment: .leading, spacing: 16) {
+            if !queue.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Label(loc("%d need review", queue.count), systemImage: "exclamationmark.triangle.fill")
+                            .font(.headline).foregroundStyle(AppTheme.warning)
+                        Spacer()
+                        Toggle(loc("Always classify similar movements this way"), isOn: $always).toggleStyle(.checkbox).font(.subheadline)
+                    }
+                    FinanceCard(padding: 6) { rows(queue, review: true) }
                 }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                if !queue.isEmpty { Text(loc("Everything else")).font(.headline) }
+                FinanceCard(padding: 6) { rows(rest, review: false) }
             }
         }
     }
 
-    private func row(_ tx: ImportedTransaction) -> some View {
+    private func rows(_ items: [ImportedTransaction], review: Bool) -> some View {
+        LazyVStack(spacing: 0) {
+            ForEach(items) { tx in
+                row(tx, review: review)
+                if tx.id != items.last?.id { Divider().overlay(AppTheme.separator).padding(.leading, 48) }
+            }
+        }
+    }
+
+    /// Quick fix for an uncertain movement, right in its row.
+    private func reviewActions(_ tx: ImportedTransaction) -> some View {
+        HStack(spacing: 8) {
+            Menu {
+                ForEach(tx.amount > 0 ? FinanceCategory.incomeCategories : quick) { category in
+                    Button { model.setCategory(tx.id, category, always: always) } label: { Label(category.displayName, systemImage: category.symbolName) }
+                }
+                if tx.amount > 0 {
+                    Menu(loc("It's a refund of a purchase…")) {
+                        ForEach(FinanceCategory.refundCategories) { category in
+                            Button { model.setCategory(tx.id, category, always: always) } label: { Label(category.displayName, systemImage: category.symbolName) }
+                        }
+                    }
+                }
+                Divider()
+                Button { model.setTransfer(tx.id, true) } label: { Label(loc("It's a transfer between my own accounts"), systemImage: "arrow.left.arrow.right") }
+            } label: { Text(loc("What is this?")) }
+            .menuStyle(.button).fixedSize()
+            Button(loc("Keep as is")) { model.markReviewed(tx.id) }.buttonStyle(.borderless)
+        }
+    }
+
+    private func row(_ tx: ImportedTransaction, review: Bool) -> some View {
         HStack(spacing: 12) {
             Button { model.toggleImport(tx.id) } label: {
                 Image(systemName: tx.shouldImport ? "checkmark.circle.fill" : "circle")
@@ -142,7 +197,8 @@ struct ImportPreviewView: View {
                 .font(.caption).foregroundStyle(tx.needsReview ? AppTheme.warning : AppTheme.textSecondary).lineLimit(1)
             }
             Spacer()
-            if tx.type == .income && !tx.isInternalTransfer {
+            if review { reviewActions(tx) }
+            if tx.type == .income && !tx.isInternalTransfer && !review {
                 Text(loc("Budget month: %@", DateFormat.monthYear(tx.accountingDate())))
                     .font(.caption).foregroundStyle(AppTheme.accent)
             }
@@ -185,11 +241,6 @@ struct ImportPreviewView: View {
             if let message = model.errorMessage { Text(message).font(.footnote).foregroundStyle(AppTheme.negative).lineLimit(2) }
             Spacer()
             Button(loc("Select all")) { model.selectAll(true) }.buttonStyle(.borderless)
-            Button(loc("Select none")) { model.selectAll(false) }.buttonStyle(.borderless)
-            if !model.reviewQueue.isEmpty {
-                Button(loc("Review %d uncertain", model.reviewQueue.count)) { model.step = .review }
-                    .buttonStyle(SecondaryButtonStyle())
-            }
             Button(loc("Import %d movements", s.selected)) { model.commit(context: context) }
                 
                 .buttonStyle(CompactPrimaryButtonStyle()).keyboardShortcut(.defaultAction)

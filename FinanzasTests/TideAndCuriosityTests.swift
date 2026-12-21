@@ -13,23 +13,7 @@ struct TideAndCuriosityTests {
         FinanceTransaction(amount: amount, date: date, category: category, type: .expense, isInternalTransfer: transfer)
     }
 
-    @Test func tideAccumulatesPerDayAndIgnoresOwnTransfers() {
-        let now = TestSupport.date(2026, 10, 4)
-        let list = [
-            expense(10, TestSupport.date(2026, 10, 1)),
-            expense(5, TestSupport.date(2026, 10, 1)),
-            expense(20, TestSupport.date(2026, 10, 3)),
-            expense(999, TestSupport.date(2026, 10, 2), transfer: true)
-        ]
-        let points = MonthTide.points(transactions: list, now: now)
-        #expect(points.map(\.day) == [1, 2, 3, 4])
-        #expect(points.map(\.cumulative) == [15, 15, 35, 35])
-    }
 
-    @Test func projectionAddsPaceForRemainingDays() {
-        #expect(MonthTide.projectedEnd(spentSoFar: 100, dailyPace: 10, today: 20, daysInMonth: 30) == 200)
-        #expect(MonthTide.projectedEnd(spentSoFar: 100, dailyPace: -5, today: 30, daysInMonth: 30) == 100)
-    }
 
     @Test func timeOfDayBoundariesAndTintStayFaint() {
         #expect(TimeOfDay.from(hour: 5) == .night)

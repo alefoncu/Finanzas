@@ -12,15 +12,13 @@ struct OnboardingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lockMessage: String?
 
-    private let lastPage = 3
+    private let lastPage = 1
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
                 switch page {
                 case 0: welcome
-                case 1: accounts
-                case 2: importing
                 default: protect
                 }
             }
@@ -70,47 +68,21 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(spacing: 22) {
-            header("chart.pie.fill", loc("Welcome to Finanzas"), loc("Your money, clear and private. Track spending, budgets, loans, investments and savings goals in one place."))
-            VStack(alignment: .leading, spacing: 12) {
-                point("lock.shield", loc("Everything stays on this Mac. No account, no servers, no tracking."))
-                point("doc.text.magnifyingglass", loc("Bank statements are read locally and never uploaded or stored."))
-                point("hand.raised", loc("Finanzas tracks your finances. It is not a broker and gives no financial advice."))
-            }
-            Spacer()
-        }
-    }
-
-    private var accounts: some View {
-        VStack(spacing: 18) {
-            header("arrow.left.arrow.right.circle", loc("Tell it which accounts are yours"), loc("Money you move between your own accounts (for example BBVA ↔ Revolut) is not income or an expense. To spot those transfers, Finanzas needs your name as it appears in transfers."))
+            header("chart.pie.fill", loc("Welcome to Finanzas"), loc("Your money, clear and private. Everything stays on this Mac."))
             FinanceCard {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(loc("My name(s) in transfers")).eyebrowStyle()
                     TextField("", text: $ownNames, prompt: Text("Alejandro Foncubierta")).textFieldStyle(.roundedBorder)
-                    Text(loc("Separate several names with commas. You can change this later in Settings.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    Text(loc("Banks recognised: %@", OwnAccountsConfig.defaultBanks.map(\.name).joined(separator: ", "))).font(.caption).foregroundStyle(AppTheme.textSecondary)
+                    Text(loc("So transfers between your own accounts are not counted as income or expenses. You can change this later in Settings.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                 }
             }
             Spacer()
         }
     }
 
-    private var importing: some View {
-        VStack(spacing: 20) {
-            header("square.and.arrow.down", loc("Import a statement in three steps"), loc("Nothing is saved until you have reviewed it."))
-            VStack(alignment: .leading, spacing: 14) {
-                step(1, loc("Download the movements from your bank as CSV or Excel."))
-                step(2, loc("Press ⌘I (File ▸ Import bank statement) and choose the file."))
-                step(3, loc("Check the preview: categories are suggested, duplicates and transfers between your accounts are flagged. Then import."))
-            }
-            Text(loc("Importing the same period twice is safe: repeated movements are detected and skipped.")).font(.footnote).foregroundStyle(AppTheme.textSecondary).multilineTextAlignment(.center)
-            Spacer()
-        }
-    }
-
     private var protect: some View {
         VStack(spacing: 18) {
-            header("lock.shield.fill", loc("Protect your data"), loc("Three optional safeguards. You can change them any time in Settings."))
+            header("lock.shield.fill", loc("Protect your data"), loc("Two optional safeguards. You can change them any time in Settings."))
             FinanceCard {
                 VStack(alignment: .leading, spacing: 14) {
                     Toggle(isOn: $autoBackup) {
@@ -124,12 +96,6 @@ struct OnboardingView: View {
                             Text(loc("Lock with Touch ID or password")).font(.subheadline.weight(.medium))
                             Text(lockMessage ?? loc("Ask to unlock when you open the app or after a while away.")).font(.caption)
                                 .foregroundStyle(lockMessage == nil ? AppTheme.textSecondary : AppTheme.warning)
-                        }
-                    }
-                    Toggle(isOn: Binding(get: { notifications }, set: { value in Task { await setNotifications(value) } })) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(loc("Reminders")).font(.subheadline.weight(.medium))
-                            Text(loc("Budget alerts and upcoming loan or subscription payments.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                         }
                     }
                 }

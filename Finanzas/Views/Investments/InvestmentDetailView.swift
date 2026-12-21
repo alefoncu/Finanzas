@@ -13,6 +13,8 @@ struct InvestmentDetailView: View {
     @State private var showPrice = false
     @State private var showHoldings = false
     @State private var confirmDelete = false
+    @State private var showAdvanced = false
+    @State private var showAllActivity = false
 
     @State private var marketSymbol = ""
 
@@ -21,7 +23,8 @@ struct InvestmentDetailView: View {
     }
 
     private var documentedHolding: CryptoHoldings.Holding? {
-        guard position.assetType == .crypto, !position.hasCompleteValuation else { return nil }
+        // Crypto holdings reconstructed from statements: used when the position itself holds no confirmed units.
+        guard position.assetType == .crypto, !position.hasCompleteValuation || position.quantity == 0 else { return nil }
         return CryptoHoldings.derive(positions: [position], transactions: transactions).first { $0.symbol == position.symbol }
     }
 
@@ -37,10 +40,10 @@ struct InvestmentDetailView: View {
                     }
                 }
                 details
-                marketSettings
                 history
-                Button(role: .destructive) { confirmDelete = true } label: { Label(loc("Delete position"), systemImage: "trash") }
-                    .buttonStyle(SecondaryButtonStyle())
+                DisclosureGroup(isExpanded: $showAdvanced) { marketSettings.padding(.top, 10) } label: {
+                    Text(loc("Advanced")).font(.subheadline.weight(.medium))
+                }.tint(AppTheme.accent)
             }
             .padding(AppTheme.Spacing.screen)
             .contentColumn(maxWidth: 860)
@@ -59,9 +62,13 @@ struct InvestmentDetailView: View {
         .navigationTitle(position.name)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(loc("Confirm holdings")) { showHoldings = true }
-                Button(loc("Update price")) { showPrice = true }
                 Button(loc("Add activity")) { showActivity = true }
+                Menu {
+                    Button(loc("Update price")) { showPrice = true }
+                    Button(loc("Confirm holdings")) { showHoldings = true }
+                    Divider()
+                    Button(loc("Delete position"), role: .destructive) { confirmDelete = true }
+                } label: { Label(loc("More"), systemImage: "ellipsis.circle") }
             }
         }
         .sheet(isPresented: $showActivity) { AddInvestmentActivityView(position: position) }
@@ -102,10 +109,15 @@ struct InvestmentDetailView: View {
                     CurrencyText(amount: holding.value, code: holding.currency, font: AppTheme.amountFont(.largeTitle))
                     Text(loc("Historical price") + " · " + DateFormat.full(holding.date))
                         .font(.caption).foregroundStyle(AppTheme.textSecondary)
+                } else if position.hasCompleteValuation {
+                    // What the person holds comes first; the unit price is context.
+                    CurrencyText(amount: position.currentValueEUR, code: "EUR", font: AppTheme.amountFont(.largeTitle))
+                    Text(loc("Price per unit") + " · " + CurrencyFormatter.shown(position.currentPrice, code: position.currencyCode))
+                        .font(.caption).foregroundStyle(AppTheme.textSecondary)
                 } else {
                     CurrencyText(amount: position.currentPrice, code: position.currencyCode, font: AppTheme.amountFont(.largeTitle))
                 }
-                if position.hasCompleteValuation { HStack(spacing: 8) {
+                if position.hasCompleteValuation && documentedHolding == nil { HStack(spacing: 8) {
                     Text(CurrencyFormatter.shown(position.unrealizedGainEUR, code: "EUR", signed: true))
                     Text(CurrencyFormatter.percent(position.returnPercentage, signed: true, digits: 2))
                 }
@@ -126,18 +138,11 @@ struct InvestmentDetailView: View {
                     Text(loc("Documented units, including staking rewards. Values use historical statement prices; balances and purchase costs may be incomplete."))
                         .font(.caption).foregroundStyle(AppTheme.textSecondary)
                 }
-                if position.hasCompleteValuation {
+                if position.hasCompleteValuation && documentedHolding == nil {
                 row(loc("Quantity"), position.quantity.formatted(.number.precision(.fractionLength(0...12)).locale(AppPreferences.locale)))
                 row(loc("Average purchase price"), CurrencyFormatter.shown(position.averagePurchasePrice, code: position.currencyCode))
                 row(loc("Invested capital"), CurrencyFormatter.shown(position.investedCapitalEUR, code: "EUR"))
-                row(loc("Current value"), CurrencyFormatter.shown(position.currentValueEUR, code: "EUR"))
-                if position.currencyCode != "EUR" {
-                    row(loc("Value in %@", position.currencyCode), CurrencyFormatter.shown(position.currentValueNative, code: position.currencyCode))
                 }
-                row(loc("Profit / loss"), CurrencyFormatter.shown(position.unrealizedGainEUR, code: "EUR", signed: true), color: position.unrealizedGainEUR.signColor)
-                row(loc("Return"), CurrencyFormatter.percent(position.returnPercentage, signed: true, digits: 2), color: position.unrealizedGainEUR.signColor)
-                }
-                row(loc("Currency"), documentedHolding?.currency ?? position.currencyCode)
                 row(loc("Last updated"), DateFormat.full(documentedHolding?.date ?? position.lastPriceUpdate))
             }
         }
@@ -148,7 +153,7 @@ struct InvestmentDetailView: View {
             SectionHeader(title: loc("Activity"))
             FinanceCard(padding: 8) {
                 if transactions.isEmpty { Text(loc("No activity yet.")).foregroundStyle(AppTheme.textSecondary).padding() }
-                ForEach(transactions) { tx in
+                ForEach(showAllActivity ? transactions : Array(transactions.prefix(5))) { tx in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(tx.originalTypeRawValue.isEmpty ? tx.transactionType.displayName : tx.originalTypeRawValue).font(.subheadline.weight(.medium))
@@ -167,6 +172,10 @@ struct InvestmentDetailView: View {
                     .contextMenu {
                         Button(role: .destructive) { delete(tx) } label: { Label(loc("Delete"), systemImage: "trash") }
                     }
+                }
+                if transactions.count > 5 {
+                    Button(showAllActivity ? loc("Show fewer") : loc("Show all %d", transactions.count)) { showAllActivity.toggle() }
+                        .buttonStyle(.borderless).padding(10)
                 }
             }
         }

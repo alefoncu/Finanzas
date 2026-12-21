@@ -3,17 +3,24 @@ import SwiftUI
 struct SafeToSpendCard: View {
     let result: SafeToSpendResult
     var prominent = false
+    /// Month totals shown as one quiet line under the hero figure.
+    var monthSummary: MonthSummary? = nil
+
+    struct MonthSummary {
+        let income: Double
+        let expenses: Double
+        let available: Double
+    }
 
     private var primaryText: Color { prominent ? AppTheme.spotlightText : AppTheme.textPrimary }
     private var secondaryText: Color { prominent ? AppTheme.spotlightSecondary : AppTheme.textSecondary }
     private var actionColor: Color { prominent ? AppTheme.spotlightText : AppTheme.accent }
     @State private var showDetails = false
-    @State private var speaker = SummarySpeaker()
 
     var body: some View {
         content
             .padding(prominent ? 24 : AppTheme.Spacing.card)
-            .frame(maxWidth: .infinity, minHeight: prominent ? 300 : nil, maxHeight: prominent ? .infinity : nil, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: prominent ? 240 : nil, maxHeight: prominent ? .infinity : nil, alignment: .topLeading)
             .background { heroBackground }
             .sheet(isPresented: $showDetails) {
                 VStack(alignment: .leading, spacing: 20) {
@@ -70,13 +77,11 @@ struct SafeToSpendCard: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 16) {
                         calculationButton
-                        readAloudButton
                         Spacer(minLength: 8)
                         if !prominent { remainingDays }
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         calculationButton
-                        readAloudButton
                         if !prominent { remainingDays }
                     }
                 }
@@ -118,9 +123,11 @@ struct SafeToSpendCard: View {
     }
 
     @ViewBuilder private var figures: some View {
-        figure(loc("Left until month end"), result.spendablePool)
-        figure(loc("Your daily pace"), result.paceDailySpend)
-        figure(loc("Estimated month end"), result.projectedEndBalance)
+        if let summary = monthSummary {
+            figure(loc("Income this month"), summary.income)
+            figure(loc("Expenses this month"), summary.expenses)
+            figure(loc("Available this month"), summary.available)
+        }
     }
 
     private func figure(_ title: String, _ amount: Double) -> some View {
@@ -146,26 +153,6 @@ struct SafeToSpendCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private var readAloudButton: some View {
-        Button {
-            // Never speak figures aloud while the user has chosen to hide them.
-            if CurrencyFormatter.amountsHidden {
-                speaker.toggle(loc("Amounts are hidden. Turn off Hide amounts to hear the summary."))
-                return
-            }
-            speaker.toggle(SpokenSummary.text(perDay: result.perDay, remainingDays: result.remainingDays,
-                                              projectedEnd: result.projectedEndBalance, overCommitted: result.isOverCommitted))
-        } label: {
-            Label(loc("Read aloud"), systemImage: "speaker.wave.2")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(actionColor)
-                .frame(minHeight: prominent ? 28 : 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(loc("Read this summary aloud"))
     }
 
     private var remainingDays: some View {

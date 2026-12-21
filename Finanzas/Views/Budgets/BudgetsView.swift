@@ -26,7 +26,7 @@ struct BudgetsView: View {
                     summary
                     ForEach(progress) { item in
                         Button { selected = item } label: {
-                            FinanceCard { BudgetRow(progress: item, pace: BudgetPace.elapsedFraction(now: month)) }
+                            FinanceCard { BudgetRow(progress: item) }
                         }
                         .buttonStyle(PressableStyle())
                     }
