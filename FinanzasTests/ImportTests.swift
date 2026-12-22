@@ -524,3 +524,25 @@ struct MonthReportTests {
         #expect(!MonthReport.canAdvance(from: date(2026, 12, 1), today: date(2026, 12, 22), calendar: calendar))
     }
 }
+
+@Suite("Mangled bank text end to end")
+struct MangledBankTextImportTests {
+    @Test func statementWithCorruptedNamesImportsWithRepairedMerchants() throws {
+        let csv = """
+        Fecha;Concepto;Importe;Saldo
+        02/10/2026;COMPRA TARJ. 4598 TABERNA SANLUQUEãA 0021 SEVILLA;-23,40;1.200,00
+        03/10/2026;COMPRA TARJ. 4598 MCDONALDûS 0378 SEVILLA;-8,90;1.191,10
+        04/10/2026;COMPRA TARJ. 4598 MERCADONA 0378 SEVILLA;-45,10;1.146,00
+        """
+        let (_, _, result, _) = try Fixtures.parse(csv)
+        let byAmount = Dictionary(uniqueKeysWithValues: result.transactions.map { ($0.amount, $0) })
+        let taberna = try #require(byAmount[-23.40])
+        #expect(taberna.merchantName.contains("ã") == false)
+        #expect(taberna.merchantName.lowercased().contains("sanluquena"))
+        // The bank's original text is kept untouched, so duplicate detection keeps working.
+        #expect(taberna.originalDescription.contains("SANLUQUEãA"))
+        let mcdonalds = try #require(byAmount[-8.90])
+        #expect(mcdonalds.merchantName.contains("û") == false)
+        #expect(try #require(byAmount[-45.10]).merchantName == "Mercadona")
+    }
+}
