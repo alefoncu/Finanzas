@@ -94,6 +94,8 @@ struct FinanzasApp: App {
             CommandGroup(after: .textEditing) {
                 Button(loc("Find transactions")) { router.requestSearch() }
                     .keyboardShortcut("f")
+                Button(loc("Go to…")) { router.showPalette = true }
+                    .keyboardShortcut("k")
             }
             CommandGroup(after: .appVisibility) {
                 Button(loc("Lock Finanzas")) { lock.lockNow() }

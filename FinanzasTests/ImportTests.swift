@@ -492,3 +492,13 @@ struct DraftAndFilterTests {
         #expect(RecurringDetector.detect(netflix, excluding: ["NETFLIX"], now: now).isEmpty)
     }
 }
+
+@Suite("Command palette search")
+struct CommandPaletteSearchTests {
+    @Test func matchesAllWordsIgnoringCaseAndAccents() {
+        #expect(CommandPaletteSearch.matches("", in: "Préstamos"))
+        #expect(CommandPaletteSearch.matches("prestamos", in: "Préstamos Compromisos"))
+        #expect(CommandPaletteSearch.matches("COMPRO prest", in: "Préstamos Compromisos"))
+        #expect(!CommandPaletteSearch.matches("inversiones", in: "Préstamos Compromisos"))
+    }
+}

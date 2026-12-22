@@ -39,6 +39,7 @@ final class AppRouter {
     var showReport = false
     var showDashboardNotices = false
     var showWelcome = false
+    var showPalette = false
     /// Pending search request from ⌘F or Touch Bar; Transactions consumes it after focusing.
     var searchRequest = 0
 
@@ -50,7 +51,7 @@ final class AppRouter {
     /// Closes every sheet (used when the app locks, so nothing stays visible above the lock screen).
     func dismissSheets() {
         showDashboardNotices = false
-        showAddTransaction = false; showImport = false; showReport = false; showWelcome = false
+        showAddTransaction = false; showImport = false; showReport = false; showWelcome = false; showPalette = false
     }
 }
 

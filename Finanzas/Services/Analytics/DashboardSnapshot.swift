@@ -42,6 +42,7 @@ struct DashboardSnapshot {
         loans: [Loan],
         loanPayments: [LoanPayment],
         positions: [InvestmentPosition],
+        investmentTransactions: [InvestmentTransaction] = [],
         recurring: [RecurringPayment],
         openingBalance: Double,
         savingsTarget: Double,
@@ -76,7 +77,7 @@ struct DashboardSnapshot {
         snapshot.monthlyDebtPayments = LoanAnalytics.totalMonthlyPayments(loans)
 
         let cash = FinanceAnalytics.cashBalance(transactions, openingBalance: openingBalance)
-        snapshot.netWorth = NetWorthAnalytics.summary(cash: cash, positions: positions, loans: loans)
+        snapshot.netWorth = NetWorthAnalytics.summary(cash: cash, positions: positions, loans: loans, investmentTransactions: investmentTransactions)
 
         let input = SafeToSpendAnalytics.input(
             transactions: transactions, loans: loans, recurring: recurring,
