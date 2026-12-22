@@ -171,6 +171,15 @@ struct StructureTests {
 
 @Suite("Normalizer and categorizer")
 struct CategorizationTests {
+    @Test func repairsMangledBankCharactersInUpperCaseNames() {
+        #expect(TransactionNormalizer.repairBankEncoding("TABERNA SANLUQUEãA") == "TABERNA SANLUQUEÑA")
+        #expect(TransactionNormalizer.repairBankEncoding("MCDONALDûS") == "MCDONALD'S")
+        // Genuine lower-case text is never touched.
+        #expect(TransactionNormalizer.repairBankEncoding("Pago a través de Muñoz") == "Pago a través de Muñoz")
+        #expect(TransactionNormalizer.repairBankEncoding("São Paulo") == "São Paulo")
+        #expect(TransactionNormalizer.merchantName(from: "TABERNA SANLUQUEãA") == "Taberna Sanluquena")
+    }
+
     @Test func merchantNames() {
         #expect(TransactionNormalizer.merchantName(from: "PAGO TARJ. 4598 MERCADONA 0378 SEVILLA ES") == "Mercadona")
         #expect(TransactionNormalizer.merchantName(from: "UBER *TRIP HELP.UBER.COM") == "Uber")
