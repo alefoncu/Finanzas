@@ -37,6 +37,7 @@ struct CommandPaletteView: View {
             go("w-\(tab.rawValue)", tab.title, AppSection.wealth.title, "chart.line.uptrend.xyaxis") { router.selection = .wealth; router.wealthTab = tab }
         }
         go("notices", loc("Your financial notices"), AppSection.dashboard.title, "bell") { router.selection = .dashboard; router.showDashboardNotices = true }
+        go("month", loc("Month summary"), AppSection.dashboard.title, "calendar") { router.showMonthReport = true }
         go("report", loc("Export PDF report…"), "⇧⌘E", "doc.richtext") { router.showReport = true }
         go("settings", loc("Settings"), "⌘,", "gearshape") { openSettings() }
         go("welcome", loc("Welcome guide"), "", "questionmark.circle") { router.showWelcome = true }

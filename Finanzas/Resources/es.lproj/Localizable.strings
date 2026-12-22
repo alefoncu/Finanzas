@@ -224,6 +224,13 @@
 "Not enough price history yet. Record price updates to build the chart." = "Aún no hay suficiente histórico de precios. Registra actualizaciones de precio para construir el gráfico.";
 "Not selected" = "No seleccionado";
 "Not specified" = "Sin especificar";
+"Month summary" = "Resumen del mes";
+"You spent" = "Has gastado";
+"Where it went" = "En qué se fue";
+"Keep an eye on" = "Conviene vigilar";
+"No budget is overrun." = "Ningún presupuesto superado.";
+"%@ vs last month" = "%@ respecto al mes pasado";
+"%@ of %@" = "%@ de %@";
 "Go to" = "Ir a";
 "Go to…" = "Ir a…";
 "Go to a screen or run an action…" = "Ir a una pantalla o ejecutar una acción…";

@@ -502,3 +502,25 @@ struct CommandPaletteSearchTests {
         #expect(!CommandPaletteSearch.matches("inversiones", in: "Préstamos Compromisos"))
     }
 }
+
+@Suite("Month report dates")
+struct MonthReportTests {
+    private let calendar: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }()
+    private func date(_ y: Int, _ m: Int, _ d: Int) -> Date { calendar.date(from: DateComponents(year: y, month: m, day: d, hour: 10))! }
+
+    @Test func opensOnTheClosedMonthDuringTheFirstDays() {
+        #expect(MonthReport.defaultMonth(today: date(2027, 1, 3), calendar: calendar) == calendar.startOfMonth(for: date(2026, 12, 1)))
+        #expect(MonthReport.defaultMonth(today: date(2026, 12, 22), calendar: calendar) == calendar.startOfMonth(for: date(2026, 12, 1)))
+    }
+
+    @Test func pastMonthsAreMeasuredToTheirLastDay() {
+        let ref = MonthReport.referenceDate(for: date(2026, 2, 1), today: date(2026, 12, 22), calendar: calendar)
+        #expect(calendar.component(.day, from: ref) == 28)
+        #expect(MonthReport.referenceDate(for: date(2026, 12, 1), today: date(2026, 12, 22), calendar: calendar) == date(2026, 12, 22))
+    }
+
+    @Test func cannotAdvancePastTheCurrentMonth() {
+        #expect(MonthReport.canAdvance(from: date(2026, 11, 1), today: date(2026, 12, 22), calendar: calendar))
+        #expect(!MonthReport.canAdvance(from: date(2026, 12, 1), today: date(2026, 12, 22), calendar: calendar))
+    }
+}

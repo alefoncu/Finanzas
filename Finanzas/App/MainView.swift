@@ -44,6 +44,7 @@ struct MainView: View {
         .sheet(isPresented: $router.showImport) { ImportStatementView() }
         .sheet(isPresented: $router.showReport) { ReportExportView() }
         .sheet(isPresented: $router.showPalette) { CommandPaletteView() }
+        .sheet(isPresented: $router.showMonthReport) { MonthReportView() }
         .onAppear { context.undoManager = undoManager }
         .onChange(of: undoManager) { _, manager in context.undoManager = manager }
     }

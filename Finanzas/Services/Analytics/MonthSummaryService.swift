@@ -6,7 +6,8 @@ enum MonthSummaryService {
     /// `nil` when the store cannot be read. Uses the same formulas as the dashboard.
     static func snapshot(in context: ModelContext, now: Date = Date(), calendar: Calendar = .current,
                          openingBalance: Double = AppPreferences.openingBalance,
-                         savingsTarget: Double = AppPreferences.savingsTarget) -> DashboardSnapshot? {
+                         savingsTarget: Double = AppPreferences.savingsTarget,
+                         includeDetails: Bool = false) -> DashboardSnapshot? {
         do {
             return DashboardSnapshot.make(
                 transactions: try context.fetch(FetchDescriptor<FinanceTransaction>()),
@@ -17,7 +18,7 @@ enum MonthSummaryService {
                 investmentTransactions: try context.fetch(FetchDescriptor<InvestmentTransaction>()),
                 recurring: try context.fetch(FetchDescriptor<RecurringPayment>()),
                 openingBalance: openingBalance, savingsTarget: savingsTarget,
-                now: now, calendar: calendar, includeDetails: false,
+                now: now, calendar: calendar, includeDetails: includeDetails,
                 contributions: try context.fetch(FetchDescriptor<GoalContribution>())
             )
         } catch {

@@ -76,6 +76,8 @@ struct FinanzasApp: App {
                     .keyboardShortcut("n")
                 Button(loc("Import bank statement")) { router.showImport = true }
                     .keyboardShortcut("i")
+                Button(loc("Month summary")) { router.showMonthReport = true }
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
                 Divider()
                 Button(loc("Export PDF report…")) { router.showReport = true }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
