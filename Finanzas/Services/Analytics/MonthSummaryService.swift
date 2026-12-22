@@ -14,6 +14,7 @@ enum MonthSummaryService {
                 loans: try context.fetch(FetchDescriptor<Loan>()),
                 loanPayments: try context.fetch(FetchDescriptor<LoanPayment>()),
                 positions: try context.fetch(FetchDescriptor<InvestmentPosition>()),
+                investmentTransactions: try context.fetch(FetchDescriptor<InvestmentTransaction>()),
                 recurring: try context.fetch(FetchDescriptor<RecurringPayment>()),
                 openingBalance: openingBalance, savingsTarget: savingsTarget,
                 now: now, calendar: calendar, includeDetails: false,

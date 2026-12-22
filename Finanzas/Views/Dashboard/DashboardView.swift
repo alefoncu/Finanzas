@@ -9,6 +9,7 @@ struct DashboardView: View {
     @Query private var loans: [Loan]
     @Query private var loanPayments: [LoanPayment]
     @Query private var positions: [InvestmentPosition]
+    @Query private var investmentTransactions: [InvestmentTransaction]
     @Query private var recurring: [RecurringPayment]
     @Query private var contributions: [GoalContribution]
 
@@ -249,7 +250,7 @@ struct DashboardView: View {
     private func refresh() {
         let updated = DashboardSnapshot.make(
             transactions: transactions, budgets: budgets, loans: loans, loanPayments: loanPayments,
-            positions: positions, recurring: recurring, openingBalance: openingBalance,
+            positions: positions, investmentTransactions: investmentTransactions, recurring: recurring, openingBalance: openingBalance,
             savingsTarget: savingsTarget, now: now, contributions: contributions,
             dismissedRecurringKeys: Set(dismissedRaw.split(separator: "\n").map(String.init))
         )

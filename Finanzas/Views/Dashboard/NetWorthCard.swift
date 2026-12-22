@@ -12,7 +12,7 @@ struct NetWorthCard: View {
                 VStack(spacing: 12) {
                     line(loc("Cash"), summary.cash)
                     line(loc("Investments"), summary.investments)
-                    Text(loc("Not spendable cash")).font(.caption).foregroundStyle(AppTheme.textSecondary)
+                    Text(loc("Includes crypto estimates · not spendable cash")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if summary.otherAssets > 0 { line(loc("Other assets"), summary.otherAssets) }
                     Divider().overlay(AppTheme.separator)

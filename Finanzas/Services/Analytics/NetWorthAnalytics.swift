@@ -25,11 +25,17 @@ enum NetWorthAnalytics {
         cash: Double,
         positions: [InvestmentPosition],
         loans: [Loan],
-        otherAssets: [OtherAsset] = []
+        otherAssets: [OtherAsset] = [],
+        investmentTransactions: [InvestmentTransaction] = []
     ) -> NetWorthSummary {
-        NetWorthSummary(
+        // Confirmed positions plus the estimated value of crypto holdings, the same total the
+        // Investments screen shows. Without transactions only confirmed positions can be valued.
+        let investments = investmentTransactions.isEmpty
+            ? InvestmentAnalytics.portfolioValueEUR(positions)
+            : PortfolioOverview(positions: positions, transactions: investmentTransactions).displayedValueEUR
+        return NetWorthSummary(
             cash: cash,
-            investments: InvestmentAnalytics.portfolioValueEUR(positions),
+            investments: investments,
             otherAssets: otherAssets.reduce(0) { $0 + $1.valueEUR },
             debt: LoanAnalytics.totalDebt(loans)
         )

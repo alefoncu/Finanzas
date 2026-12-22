@@ -224,7 +224,11 @@
 "Not enough price history yet. Record price updates to build the chart." = "Aún no hay suficiente histórico de precios. Registra actualizaciones de precio para construir el gráfico.";
 "Not selected" = "No seleccionado";
 "Not specified" = "Sin especificar";
-"Not spendable cash" = "No es efectivo gastable";
+"Go to" = "Ir a";
+"Go to…" = "Ir a…";
+"Go to a screen or run an action…" = "Ir a una pantalla o ejecutar una acción…";
+"Nothing matches" = "Nada coincide";
+"Includes crypto estimates · not spendable cash" = "Incluye estimación de cripto · no es efectivo gastable";
 "Note" = "Nota";
 "Note (optional)" = "Nota (opcional)";
 "Notes" = "Notas";

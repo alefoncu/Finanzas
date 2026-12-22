@@ -82,6 +82,7 @@ enum ReportBuilder {
         budgets: [Budget] = [],
         loans: [Loan] = [],
         positions: [InvestmentPosition] = [],
+        investmentTransactions: [InvestmentTransaction] = [],
         goals: [SavingsGoal] = [],
         contributions: [GoalContribution] = [],
         openingBalance: Double = 0,
@@ -128,7 +129,7 @@ enum ReportBuilder {
 
         // The balance sheet is a picture of today, not of the period.
         let cash = FinanceAnalytics.cashBalance(transactions, openingBalance: openingBalance)
-        data.netWorth = NetWorthAnalytics.summary(cash: cash, positions: positions, loans: loans)
+        data.netWorth = NetWorthAnalytics.summary(cash: cash, positions: positions, loans: loans, investmentTransactions: investmentTransactions)
         data.loans = loans.filter(\.isActive)
         data.goals = goals.filter { !$0.isArchived }.map { ($0.name, SavingsGoalAnalytics.saved($0, contributions: contributions, now: now), $0.targetAmount) }
         return data

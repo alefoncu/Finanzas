@@ -17,6 +17,7 @@ struct ReportExportView: View {
     @Query private var budgets: [Budget]
     @Query private var loans: [Loan]
     @Query private var positions: [InvestmentPosition]
+    @Query private var investmentTransactions: [InvestmentTransaction]
     @Query private var goals: [SavingsGoal]
     @Query private var contributions: [GoalContribution]
     @Environment(\.dismiss) private var dismiss
@@ -33,7 +34,7 @@ struct ReportExportView: View {
     private var period: ReportPeriod { kind == .month ? .month(month) : .year(year) }
 
     private var data: ReportData {
-        ReportBuilder.make(period: period, transactions: transactions, budgets: budgets, loans: loans, positions: positions,
+        ReportBuilder.make(period: period, transactions: transactions, budgets: budgets, loans: loans, positions: positions, investmentTransactions: investmentTransactions,
                            goals: goals, contributions: contributions, openingBalance: openingBalance)
     }
 
