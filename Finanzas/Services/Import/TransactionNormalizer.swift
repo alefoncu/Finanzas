@@ -25,9 +25,22 @@ enum TransactionNormalizer {
         "\\bWWW\\.[A-Z0-9.-]+\\b"
     ]
 
+    /// Some card feeds mangle characters inside upper-case names: `Ñ` arrives as `ã` and the
+    /// apostrophe as `û` ("SANLUQUEãA", "MCDONALDûS"). Inside a word whose other letters are all
+    /// capitals, a lower-case `ã` or `û` can only be that corruption, so it is repaired. Words with
+    /// normal lower-case text ("través", "Muñoz") are never touched.
+    static func repairBankEncoding(_ text: String) -> String {
+        guard text.contains("ã") || text.contains("û") else { return text }
+        return text.split(separator: " ", omittingEmptySubsequences: false).map { word -> String in
+            let letters = word.filter { $0.isLetter && $0 != "ã" && $0 != "û" }
+            guard letters.count >= 2, letters.allSatisfy(\.isUppercase) else { return String(word) }
+            return String(word).replacingOccurrences(of: "ã", with: "Ñ").replacingOccurrences(of: "û", with: "'")
+        }.joined(separator: " ")
+    }
+
     /// - Parameter context: extra bank text (type, observations) searched for known merchants only.
     static func merchantName(from original: String, context: String? = nil) -> String {
-        let collapsed = original
+        let collapsed = repairBankEncoding(original)
             .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !collapsed.isEmpty else { return original }
