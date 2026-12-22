@@ -220,7 +220,7 @@ struct DashboardView: View {
             }
         }
         .padding(24)
-        .sheetFrame(width: 620, height: 460)
+        .sheetFrame(width: 620, height: 400)
         .sheetActionsTouchBar(cancelTitle: loc("Remind me tomorrow"), confirmTitle: loc("Mark as reviewed"),
                               onCancel: { router.showDashboardNotices = false }, onConfirm: markNoticesReviewed)
         .screenBackground()
