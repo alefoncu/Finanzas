@@ -69,9 +69,10 @@ struct CommandPaletteView: View {
                     ScrollView {
                         LazyVStack(spacing: 2) {
                             ForEach(Array(results.enumerated()), id: \.element.id) { index, command in
-                                row(command, isSelected: index == selected)
+                                Button { run(at: index) } label: { row(command, isSelected: index == selected) }
+                                    .buttonStyle(.plain)
                                     .id(command.id)
-                                    .onTapGesture { run(at: index) }
+                                    .accessibilityAddTraits(index == selected ? .isSelected : [])
                             }
                         }
                         .padding(8)
