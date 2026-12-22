@@ -231,6 +231,7 @@
 "No budget is overrun." = "Ningún presupuesto superado.";
 "%@ vs last month" = "%@ respecto al mes pasado";
 "%@ of %@" = "%@ de %@";
+"Current balance: %@" = "Saldo actual: %@";
 "Go to" = "Ir a";
 "Go to…" = "Ir a…";
 "Go to a screen or run an action…" = "Ir a una pantalla o ejecutar una acción…";

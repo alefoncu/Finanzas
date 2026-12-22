@@ -136,6 +136,9 @@ struct LoanDetailView: View {
                 }
                 .frame(height: 140)
                 .chartYAxis { AxisMarks { value in AxisGridLine().foregroundStyle(AppTheme.separator); AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount)) } }.foregroundStyle(AppTheme.textSecondary) } }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(loc("Debt reduction"))
+                .accessibilityValue(loc("Current balance: %@", CurrencyFormatter.shown(loan.currentBalance)))
                 Text(loc("Dashed line: projection at the current monthly payment."))
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
             }
