@@ -136,12 +136,15 @@ struct InvestmentsView: View {
         let gain = InvestmentAnalytics.totalGainEUR(positions)
         return FinanceCard(padding: 24) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top) {
-                    HeroAmount(label: snapshot.estimatedCryptoValueEUR > 0 ? loc("Portfolio with historical estimates") : loc("Portfolio · valued in EUR"),
-                               amount: snapshot.displayedValueEUR, code: "EUR") {
-                        breakdown(snapshot, gain: gain)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 12) {
+                        portfolioTotal(snapshot, gain: gain)
+                        priceButton
                     }
-                    priceButton
+                    VStack(alignment: .leading, spacing: 12) {
+                        portfolioTotal(snapshot, gain: gain)
+                        priceButton
+                    }
                 }
                 HStack {
                     Text(loc("Confirmed value over time")).font(.system(size: 15, weight: .semibold))
@@ -161,6 +164,13 @@ struct InvestmentsView: View {
                 }
                 if !marketStatus.isEmpty { priceStatus }
             }
+        }
+    }
+
+    private func portfolioTotal(_ snapshot: PortfolioOverview, gain: Double) -> some View {
+        HeroAmount(label: snapshot.estimatedCryptoValueEUR > 0 ? loc("Portfolio with historical estimates") : loc("Portfolio · valued in EUR"),
+                   amount: snapshot.displayedValueEUR, code: "EUR") {
+            breakdown(snapshot, gain: gain)
         }
     }
 

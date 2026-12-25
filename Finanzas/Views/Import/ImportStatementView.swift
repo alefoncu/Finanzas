@@ -135,7 +135,8 @@ struct ImportStatementView: View {
             Text(loc("Nothing is uploaded and the original file is not stored."))
                 .font(.caption).foregroundStyle(AppTheme.textSecondary)
             if let message = model.errorMessage {
-                Text(message).font(.subheadline).foregroundStyle(AppTheme.negative).multilineTextAlignment(.center).frame(maxWidth: 520)
+                Text(message).font(.subheadline).foregroundStyle(AppTheme.negative).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 520)
             }
             Spacer()
         }

@@ -34,7 +34,9 @@ struct TransactionRow: View {
                 Text(transaction.displayTitle)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.textPrimary)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(transaction.displayTitle)
                 HStack(spacing: 6) {
                     Text(DateFormat.dayMonth(transaction.date))
                     Text("·")
@@ -80,7 +82,8 @@ struct TransactionRow: View {
                     Text(transaction.displayTitle)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(AppTheme.textPrimary)
-                        .lineLimit(1)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                         .help(transaction.displayTitle)
                     if transaction.hasAllocatedMonth {
                         Text(loc("Received %@ · budget month %@", DateFormat.full(transaction.date), DateFormat.monthYear(transaction.accountingDate())))

@@ -49,3 +49,8 @@ func loc(_ key: String, _ arguments: CVarArg...) -> String {
     }
     return String(format: format, locale: AppPreferences.locale, arguments: arguments)
 }
+
+extension String {
+    /// Keeps each " · " glued to the text before it, so a wrapped line never starts with the separator.
+    var keepingSeparators: String { replacingOccurrences(of: " · ", with: "\u{00A0}· ") }
+}

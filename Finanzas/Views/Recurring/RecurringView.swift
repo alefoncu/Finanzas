@@ -89,8 +89,8 @@ struct RecurringView: View {
         FinanceCard(padding: 24) {
             AdaptiveColumns(sideMin: 220, sideMax: 300, spacing: 32, primaryMin: 300) {
                 HeroAmount(label: loc("Your monthly commitment"), amount: RecurringAnalytics.monthlyTotal(confirmed)) {
-                    Text(loc("Monthly equivalent · %d confirmed payments", confirmed.count) + " · "
-                         + loc("%@ per year", CurrencyFormatter.shown(RecurringAnalytics.annualTotal(confirmed))))
+                    Text((loc("Monthly equivalent · %d confirmed payments", confirmed.count) + " · "
+                          + loc("%@ per year", CurrencyFormatter.shown(RecurringAnalytics.annualTotal(confirmed)))).keepingSeparators)
                         .font(.callout).foregroundStyle(AppTheme.textSecondary)
                 }
             } secondary: {
@@ -209,7 +209,7 @@ struct RecurringView: View {
                         CategoryIcon(category: candidate.category, size: 32)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(candidate.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.textPrimary)
-                            Text(loc("%d payments · latest %@", candidate.occurrences, CurrencyFormatter.shown(candidate.typicalAmount)) + " · " + frequencyName(candidate.intervalMonths))
+                            Text((loc("%d payments · latest %@", candidate.occurrences, CurrencyFormatter.shown(candidate.typicalAmount)) + " · " + frequencyName(candidate.intervalMonths)).keepingSeparators)
                                 .font(.callout).foregroundStyle(AppTheme.textSecondary)
                         }
                         Spacer()

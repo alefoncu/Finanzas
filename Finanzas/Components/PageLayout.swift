@@ -83,6 +83,26 @@ struct StatTile: View {
     }
 }
 
+/// "Label … value" inside a card: value on the right, or underneath when both don't fit on one line.
+/// (`LabeledContent` outside a `Form` leaves the value glued to its label.)
+struct SummaryRowStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                configuration.label.fixedSize()
+                Spacer(minLength: 12)
+                configuration.content.monospacedDigit().fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                configuration.label.fixedSize(horizontal: false, vertical: true)
+                configuration.content.monospacedDigit().foregroundStyle(AppTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
 /// Equal-width tiles in a row, or stacked when the window is narrow.
 struct TileRow<Content: View>: View {
     var minWidth: CGFloat = 190
@@ -176,7 +196,8 @@ struct AmountRow<Leading: View>: View {
         HStack(spacing: 12) {
             leading
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.medium)).foregroundStyle(AppTheme.textPrimary).lineLimit(1)
+                Text(title).font(.body.weight(.medium)).foregroundStyle(AppTheme.textPrimary).lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true).help(title)
                 if let detail { Text(detail).font(.callout).foregroundStyle(AppTheme.textSecondary).lineLimit(1) }
             }
             Spacer(minLength: 8)

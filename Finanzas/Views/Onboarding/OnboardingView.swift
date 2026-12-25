@@ -90,6 +90,7 @@ struct OnboardingView: View {
                             Text(loc("Automatic backups")).font(.subheadline.weight(.medium))
                             Text(loc("A copy of your data is saved every week; you will be warned if it gets old.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     Toggle(isOn: Binding(get: { lock.isEnabled }, set: { value in Task { await setLock(value) } })) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -97,6 +98,7 @@ struct OnboardingView: View {
                             Text(lockMessage ?? loc("Ask to unlock when you open the app or after a while away.")).font(.caption)
                                 .foregroundStyle(lockMessage == nil ? AppTheme.textSecondary : AppTheme.warning)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .toggleStyle(.switch)

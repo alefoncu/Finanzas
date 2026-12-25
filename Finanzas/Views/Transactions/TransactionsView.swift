@@ -31,9 +31,9 @@ struct TransactionsView: View {
                         EmptyStateView(
                             symbol: "tray", title: loc("Your financial story starts here."),
                             message: loc("Add a movement by hand or import your bank statement."),
-                            actionTitle: loc("Add transaction"), action: { router.showAddTransaction = true }
+                            actionTitle: loc("Add transaction"), action: { router.showAddTransaction = true },
+                            secondaryTitle: loc("Import bank statement"), secondaryAction: { router.showImport = true }
                         )
-                        Button(loc("Import bank statement")) { router.showImport = true }.buttonStyle(SecondaryButtonStyle())
                     }
                 } else if groups.isEmpty {
                     ScrollView {
@@ -359,19 +359,46 @@ struct TransactionsView: View {
         bulkMessage = nil
     }
 
+    /// One row when it fits; in a narrow window the actions move to a second row instead of squeezing the words.
     private var bulkBar: some View {
-        HStack(spacing: 14) {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) {
+                bulkSelection
+                Spacer()
+                bulkActions
+            }
+            VStack(spacing: 8) {
+                HStack(spacing: 14) {
+                    bulkSelection
+                    Spacer(minLength: 0)
+                }
+                HStack(spacing: 14) {
+                    Spacer(minLength: 0)
+                    bulkActions
+                }
+            }
+        }
+        .padding(.horizontal, 20).padding(.vertical, 10)
+        // Controls float above the list on one Liquid Glass layer; the buttons inside stay plain (no glass on glass).
+        .glassEffect(.regular, in: .rect(cornerRadius: 26, style: .continuous))
+        .padding(.horizontal, 24).padding(.bottom, 14).padding(.top, 6)
+        .controlSize(.regular)
+    }
+
+    @ViewBuilder private var bulkSelection: some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text(loc("%d selected", picked.count)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text(loc("%d selected", picked.count)).font(.subheadline.weight(.semibold)).monospacedDigit().fixedSize()
                 if let bulkMessage { Text(bulkMessage).font(.caption).foregroundStyle(AppTheme.textSecondary) }
             }
             Button(picked.count == visible.count ? loc("Clear selection") : loc("Select all")) {
                 picked = picked.count == visible.count ? [] : Set(visible.map(\.id))
                 bulkMessage = nil
             }
-            .buttonStyle(.borderless)
-            Spacer()
-            Group {
+            .buttonStyle(.borderless).fixedSize()
+    }
+
+    private var bulkActions: some View {
+        HStack(spacing: 14) {
             Menu {
                 Section(loc("Expenses")) {
                     ForEach(FinanceCategory.expenseCategories) { category in
@@ -398,14 +425,9 @@ struct TransactionsView: View {
             .menuStyle(.button).fixedSize()
             Button(role: .destructive) { confirmBulkDelete = true } label: { Label(loc("Delete"), systemImage: "trash") }
                 .tint(AppTheme.negative)
-            }
-            .disabled(picked.isEmpty)
         }
-        .padding(.horizontal, 20).padding(.vertical, 10)
-        // Controls float above the list on one Liquid Glass layer; the buttons inside stay plain (no glass on glass).
-        .glassEffect(.regular, in: .capsule)
-        .padding(.horizontal, 24).padding(.bottom, 14).padding(.top, 6)
-        .controlSize(.regular)
+        .fixedSize()
+        .disabled(picked.isEmpty)
     }
 
     private func finishBulk(_ result: BulkEditResult, whatChanged: String) {

@@ -27,7 +27,8 @@ swift test --scratch-path /tmp/finlogic-build
 
 **Reviewing the UI without touching real data** (Debug builds only): launch the built app with `-seedDemo` (throw-away in-memory
 store with sample data), `-appearance light|dark`, and `-importDemoFile <csv>` to open the import wizard on a file without the
-system file picker, and `-demoDraftCurrency USD` to open the new-movement form in a foreign currency.
+system file picker, and `-demoDraftCurrency USD` to open the new-movement form in a foreign currency. With `-seedDemo`,
+`-seedStress` (very long names, very large amounts) and `-seedEmpty` (no data) check that the layouts hold.
 
 ## Layout
 

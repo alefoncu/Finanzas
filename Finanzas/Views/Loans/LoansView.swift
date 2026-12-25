@@ -46,7 +46,7 @@ struct LoansView: View {
                             )
                         } else {
                             summary(wide: geometry.size.width > 760)
-                            portfolio(wide: geometry.size.width > 820)
+                            portfolio(wide: geometry.size.width > 900)
                             cardPayments
                             if activeLoans.count > 1 {
                                 DisclosureGroup(isExpanded: $showDebtPlan) {
@@ -58,7 +58,7 @@ struct LoansView: View {
                             }
                             if !paidOffLoans.isEmpty {
                                 DisclosureGroup(isExpanded: $showPaidOff) {
-                                    loanList(paidOffLoans, wide: geometry.size.width > 820)
+                                    loanList(paidOffLoans, wide: geometry.size.width > 900)
                                         .padding(.top, 12)
                                 } label: {
                                     Text(loc("Paid-off loans (%@)", String(paidOffLoans.count)))
@@ -329,15 +329,18 @@ private struct LoanOverviewRow: View {
 
     private var identity: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(loan.name).font(.headline).foregroundStyle(AppTheme.textPrimary).lineLimit(2)
+            Text(loan.name).font(.headline).foregroundStyle(AppTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
             Text(loan.isRevolving ? loc("%@ · Revolving", loan.lender) : loan.lender)
-                .font(.caption).foregroundStyle(AppTheme.textSecondary).lineLimit(1)
+                .font(.caption).foregroundStyle(AppTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             if loan.originalPrincipalKnown {
                 HStack(spacing: 8) {
                     ProgressBar(progress: LoanAnalytics.percentagePaid(loan), tint: AppTheme.accent, height: 4)
                         .frame(width: wide ? 72 : 48)
                     Text(loc("%@ repaid", CurrencyFormatter.percent(LoanAnalytics.percentagePaid(loan), digits: 0)))
                         .font(.caption2).foregroundStyle(AppTheme.textSecondary)
+                        .fixedSize()
                 }
                 .padding(.top, 2)
             }

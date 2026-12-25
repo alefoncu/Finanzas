@@ -71,7 +71,8 @@ struct ColumnMappingView: View {
                     }
                     .labelsHidden().frame(maxWidth: 280)
                     ForEach(Array(samples), id: \.self) { sample in
-                        Text(sample).font(.caption.monospaced()).foregroundStyle(AppTheme.textSecondary).lineLimit(1)
+                        Text(sample).font(.caption.monospaced()).foregroundStyle(AppTheme.textSecondary)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true).help(sample)
                     }
                 }
                 Spacer()

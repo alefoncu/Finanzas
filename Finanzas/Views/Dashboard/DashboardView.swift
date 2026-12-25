@@ -89,16 +89,15 @@ struct DashboardView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 16) {
-            EmptyStateView(
-                symbol: "chart.pie",
-                title: loc("Your financial story starts here."),
-                message: loc("Add your first transaction or import a bank statement to see your month at a glance."),
-                actionTitle: loc("Add transaction"),
-                action: { router.showAddTransaction = true }
-            )
-            Button(loc("Import bank statement")) { router.showImport = true }.buttonStyle(SecondaryButtonStyle())
-        }
+        EmptyStateView(
+            symbol: "chart.pie",
+            title: loc("Your financial story starts here."),
+            message: loc("Add your first transaction or import a bank statement to see your month at a glance."),
+            actionTitle: loc("Add transaction"),
+            action: { router.showAddTransaction = true },
+            secondaryTitle: loc("Import bank statement"),
+            secondaryAction: { router.showImport = true }
+        )
     }
 
     // Answer first, then the month in three figures, then what needs attention, then analysis.

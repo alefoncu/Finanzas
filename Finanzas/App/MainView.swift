@@ -32,7 +32,7 @@ struct MainView: View {
             .listStyle(.sidebar)
             // Like Reminders or Notes: the main "new" action sits at the bottom of the sidebar.
             .safeAreaInset(edge: .bottom, spacing: 0) { sidebarFooter }
-            .navigationSplitViewColumnWidth(min: 210, ideal: 230, max: 300)
+            .navigationSplitViewColumnWidth(min: 240, ideal: 250, max: 300)
         } detail: {
             GeometryReader { geometry in
                 ZStack {
@@ -58,9 +58,14 @@ struct MainView: View {
     private var sidebarFooter: some View {
         HStack(spacing: 8) {
             Button { router.showAddTransaction = true } label: {
-                Label(loc("Add transaction"), systemImage: "plus")
-                    .frame(maxWidth: .infinity)
+                // A narrower saved sidebar gets the short word instead of a cut-off one.
+                ViewThatFits(in: .horizontal) {
+                    Label(loc("Add transaction"), systemImage: "plus").fixedSize()
+                    Label(loc("Add"), systemImage: "plus")
+                }
+                .frame(maxWidth: .infinity)
             }
+            .accessibilityLabel(loc("Add transaction"))
             .buttonStyle(.borderedProminent)
             .help(loc("Add transaction") + " (⌘N)")
             Button { openSettings() } label: { Image(systemName: "gearshape") }
