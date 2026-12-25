@@ -30,7 +30,7 @@ struct MonthReportView: View {
             }
         }
         .padding(24)
-        .sheetFrame(width: 620, height: 560)
+        .sheetFrame(width: 620, height: 720)
         .screenBackground()
         .task(id: month) { load() }
     }
@@ -39,7 +39,7 @@ struct MonthReportView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text(loc("Month summary")).font(.title2.weight(.semibold))
-                Text(DateFormat.monthYear(month).capitalized).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
+                Text(DateFormat.monthYear(month).uppercasingFirstLetter).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
             }
             Spacer()
             HStack(spacing: 4) {

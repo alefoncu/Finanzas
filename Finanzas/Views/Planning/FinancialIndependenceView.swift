@@ -12,40 +12,29 @@ struct FinancialIndependenceView: View {
     @Environment(AppRouter.self) private var router
     @AppStorage(AppPreferences.savingsTargetKey) private var savingsTarget = 0.0
     @State private var editing = false
-    @State private var showProjection = false
     @State private var error: String?
     @State private var month = Calendar.current.startOfMonth(for: Date())
     private var plan: FinancialIndependencePlan { (try? PlanningStore.value(records, as: FinancialIndependencePlan.self)) ?? FinancialIndependencePlan() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            SectionHeader(title: loc("Your 50/30/20 plan"), actionTitle: loc("Edit independence scenario")) {
-                editing = true
-            }
-            Text(loc("Percentages, emergency coverage and investment assumptions are editable; this is a scenario, not a promise of financial independence."))
-                .font(.callout).foregroundStyle(AppTheme.textSecondary)
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
             if let error { Text(error).foregroundStyle(AppTheme.negative) }
             if plan.monthlyIncome <= 0 {
-                Text(loc("Enter your net monthly income to see your saving, spending and emergency limits."))
-                    .font(.callout).foregroundStyle(AppTheme.textSecondary)
-                Button(loc("Set my income")) { editing = true }.buttonStyle(SecondaryButtonStyle())
+                starter
             } else {
                 numbers
+                projection
                 budgetComparison
                 reserve
-                DisclosureGroup(isExpanded: $showProjection) {
-                    projection.padding(.top, 12)
-                } label: {
-                    Text(loc("Capital projection")).font(.subheadline.weight(.medium))
-                }
-                .tint(AppTheme.accent)
             }
             DisclosureGroup(loc("Calculation sources and assumptions")) {
                 VStack(alignment: .leading, spacing: 10) {
-                    PlanningNote(text: loc("The capital target is annual income divided by the withdrawal percentage you choose. It does not establish a guaranteed yield, dividends or a safe withdrawal rate."))
+                    Text(loc("Percentages, emergency coverage and investment assumptions are editable; this is a scenario, not a promise of financial independence."))
+                    Text(loc("The capital target is annual income divided by the withdrawal percentage you choose. It does not establish a guaranteed yield, dividends or a safe withdrawal rate."))
                     Link(loc("Budgeting guidance · Finanzas para Todos"), destination: URL(string: "https://www.finanzasparatodos.es/gestionar-tus-finanzas-pon-en-practica-la-regla-50-30-20")!)
                     Link(loc("Investment risks · CNMV"), destination: URL(string: "https://www.cnmv.es/portal/inversor/rentavariable-advertencias?lang=es")!)
                 }
+                .font(.callout).foregroundStyle(AppTheme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
             }
         }
@@ -54,30 +43,82 @@ struct FinancialIndependenceView: View {
         }
     }
 
-    private var numbers: some View {
-        let allocation = FinancialIndependenceAnalytics.budget(plan)
-        let target = FinancialIndependenceAnalytics.targetCapital(monthlyIncome: plan.targetIncome, withdrawalPercent: plan.withdrawalPercent) ?? 0
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 230))], alignment: .leading, spacing: 14) {
-            number(loc("1 · Invested capital target"), target,
-                   loc("%@ per month · %@ withdrawal assumption", CurrencyFormatter.shown(plan.targetIncome), CurrencyFormatter.percent(plan.withdrawalPercent / 100)))
-            number(loc("2 · Monthly saving and investment"), allocation.saving,
-                   loc("%@ of your scenario income", CurrencyFormatter.percent(plan.savingPercent / 100)))
-            number(loc("3 · Emergency reserve target"), plan.emergencyTarget,
-                   plan.emergencyBasedOnSalary ? loc("%d months of net income", plan.emergencyMonths) : loc("%d months of essential expenses", plan.emergencyMonths))
-            number(loc("4 · Wants and leisure limit"), allocation.wants,
-                   loc("%@ of your scenario income", CurrencyFormatter.percent(plan.wantsPercent / 100)))
-            number(loc("5 · Needs and fixed essentials limit"), allocation.needs,
-                   loc("%@ of your scenario income", CurrencyFormatter.percent(plan.needsPercent / 100)))
+    /// Before a scenario exists, show what it would look like with the income already on record.
+    private var starter: some View {
+        let observed = IncomeSourceAnalytics.recentCapacity(transactions).income
+        var preview = plan
+        preview.monthlyIncome = observed
+        let allocation = FinancialIndependenceAnalytics.budget(preview)
+        return FinanceCard(padding: 24) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(loc("Your 50/30/20 plan")).font(.title2.weight(.semibold))
+                Text(loc("Split your income into needs, wants and saving, and see how long it would take to live off your investments."))
+                    .foregroundStyle(AppTheme.textSecondary)
+                if observed > 0 {
+                    Text(loc("With your average income on record, %@ a month:", CurrencyFormatter.shown(observed, fractionDigits: 0...0)))
+                        .font(.body.weight(.medium))
+                    splitBar(preview, allocation: allocation)
+                }
+                Button(loc("Set my income")) { editing = true }.buttonStyle(.borderedProminent).controlSize(.large)
+            }
         }
     }
 
-    private func number(_ title: String, _ amount: Double, _ detail: String) -> some View {
-        FinanceCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(title).font(.headline)
-                CurrencyText(amount: amount, font: AppTheme.amountFont(.title2))
-                PlanningNote(text: detail)
-            }.frame(maxWidth: .infinity, alignment: .leading)
+    private func splitBar(_ plan: FinancialIndependencePlan, allocation: PercentageBudget) -> some View {
+        let parts: [(String, Double, Double, Color)] = [
+            (loc("Needs and fixed essentials"), allocation.needs, plan.needsPercent, AppTheme.chartPalette[0]),
+            (loc("Wants and leisure"), allocation.wants, plan.wantsPercent, AppTheme.chartPalette[1]),
+            (loc("Saving and investment"), allocation.saving, plan.savingPercent, AppTheme.chartPalette[2])
+        ]
+        let total = max(parts.reduce(0) { $0 + $1.2 }, 1)
+        return VStack(alignment: .leading, spacing: 10) {
+            GeometryReader { proxy in
+                HStack(spacing: 2) {
+                    ForEach(parts, id: \.0) { part in
+                        part.3.frame(width: max(0, (proxy.size.width - 4) * part.2 / total))
+                    }
+                }
+                .clipShape(Capsule())
+            }
+            .frame(height: 12).accessibilityHidden(true)
+            ColumnsLayout(minWidth: 190, spacing: 12) {
+                ForEach(parts, id: \.0) { part in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Circle().fill(part.3).frame(width: 8, height: 8)
+                            Text(part.0 + " · " + CurrencyFormatter.percent(part.2 / 100, digits: 0)).font(.callout)
+                        }
+                        .foregroundStyle(AppTheme.textSecondary)
+                        Text(CurrencyFormatter.shown(part.1)).font(.title3.weight(.semibold).monospacedDigit())
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private var numbers: some View {
+        let allocation = FinancialIndependenceAnalytics.budget(plan)
+        let target = FinancialIndependenceAnalytics.targetCapital(monthlyIncome: plan.targetIncome, withdrawalPercent: plan.withdrawalPercent) ?? 0
+        let projected = FinancialIndependenceAnalytics.project(plan)
+        return FinanceCard(padding: 24) {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top) {
+                    HeroAmount(label: loc("Invested capital target"), amount: target) {
+                        Text(loc("%@ per month · %@ withdrawal assumption", CurrencyFormatter.shown(plan.targetIncome), CurrencyFormatter.percent(plan.withdrawalPercent / 100)))
+                            .font(.callout).foregroundStyle(AppTheme.textSecondary)
+                        if let month = projected.reachedMonth {
+                            StatusChip(text: loc("Reached in about %d years", Int((Double(month) / 12).rounded(.up))), kind: .good)
+                        } else if projected.error == nil {
+                            StatusChip(text: loc("Not reached within %d years", plan.horizonYears), kind: .warning)
+                        }
+                    }
+                    Button(loc("Edit scenario")) { editing = true }.buttonStyle(.bordered)
+                }
+                Divider().overlay(AppTheme.separator)
+                splitBar(plan, allocation: allocation)
+            }
         }
     }
 
@@ -135,7 +176,7 @@ struct FinancialIndependenceView: View {
                 LabeledContent(loc("Confirmed emergency balance"), value: CurrencyFormatter.shown(plan.emergencySaved))
                 ProgressBar(progress: plan.emergencyTarget > 0 ? plan.emergencySaved / plan.emergencyTarget : 0)
                 PlanningNote(text: plan.emergencyFirst ? loc("The projection fills the emergency reserve first, then invests the same monthly allocation. The reserve never counts as invested capital.") : loc("The projection invests the full monthly allocation immediately. It does not assume the emergency reserve is already funded."))
-                Button(loc("Open my savings plan")) { router.selection = .plan; router.planTab = .goals }.buttonStyle(SecondaryButtonStyle())
+                Button(loc("Open my savings plan")) { router.selection = .goals }.buttonStyle(SecondaryButtonStyle())
             }
         }
     }
@@ -143,7 +184,7 @@ struct FinancialIndependenceView: View {
     private var projection: some View {
         let current = FinancialIndependenceAnalytics.project(plan)
         return VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(title: loc("How long the capital target could take"))
+            Text(loc("How long the capital target could take")).font(.system(size: 15, weight: .semibold))
             PlanningNote(text: loc("%d-year scenario · annual return %@ · fees %@ · inflation %@", plan.horizonYears,
                 CurrencyFormatter.percent(plan.annualReturnPercent / 100), CurrencyFormatter.percent(plan.annualFeePercent / 100), CurrencyFormatter.percent(plan.inflationPercent / 100)))
             if let error = current.error { Text(error).foregroundStyle(AppTheme.negative) }

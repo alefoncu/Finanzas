@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Charts
 
 struct IncomeSourcesView: View {
     let records: [PlanningRecord]
@@ -9,51 +10,98 @@ struct IncomeSourcesView: View {
     @State private var sources: [IncomeSourceSummary] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            SectionHeader(title: loc("Where your recorded income comes from"))
-            PlanningNote(text: loc("Six completed budget months. Transfers between your accounts and purchase refunds are excluded. Confirm payer groups; different payers can belong to the same source."))
-            if sources.isEmpty { PlanningNote(text: loc("No income recorded in the previous six full months. Add history to analyse sources.")) }
-            ForEach(sources) { source in
-                FinanceCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(source.name).font(.headline)
-                                Text(source.confirmed ? loc("Confirmed source") : loc("Suggested payer group")).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                            }
-                            Spacer()
-                            CurrencyText(amount: source.total, font: AppTheme.amountFont(.title2))
-                        }
-                        ProgressBar(progress: source.share)
-                        Text(loc("%@ of recorded income · %d of 6 months with receipts", CurrencyFormatter.percent(source.share), source.monthsWithIncome))
-                        Button(loc("Name and classify source")) { editing = source }.buttonStyle(SecondaryButtonStyle())
-                        DisclosureGroup(loc("Monthly income history")) {
-                            VStack(spacing: 6) {
-                                ForEach(0..<6, id: \.self) { index in
-                                    LabeledContent(DateFormat.monthYear(Calendar.current.addingMonths(index - 6, to: Calendar.current.startOfMonth(for: Date()))), value: CurrencyFormatter.shown(source.monthly[index]))
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
-                        }
-                    }
-                }
-            }
-            if let largest = sources.first {
-                let total = sources.reduce(0) { $0 + $1.total } / 6
-                FinanceCard {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(loc("Income concentration scenario")).font(.headline)
-                        Text(loc("Largest recorded source: %@ (%@).", largest.name, CurrencyFormatter.percent(largest.share)))
-                        Text(loc("Recorded monthly average without this source: %@", CurrencyFormatter.shown(total - largest.total / 6)))
-                        PlanningNote(text: loc("A historical scenario, not a prediction. Months with no receipts may reflect missing statements. Salary allocation can differ from the bank booking month."))
-                    }
-                }
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
+            if sources.isEmpty {
+                EmptyStateView(symbol: "arrow.down.circle", title: loc("No income recorded yet."),
+                               message: loc("No income recorded in the previous six full months. Add history to analyse sources."))
+            } else {
+                overview
+                sourceList
             }
         }
         .refreshOnFinanceSave(id: "income-sources") {
             sources = IncomeSourceAnalytics.sources(transactions, rules: rules)
         }
         .sheet(item: $editing) { IncomeSourceEditor(source: $0, rules: rules) }
+    }
+
+    private struct MonthAmount: Identifiable {
+        let month: Date
+        let source: String
+        let amount: Double
+        var id: String { "\(source)-\(month.timeIntervalSinceReferenceDate)" }
+    }
+
+    private func month(_ index: Int) -> Date {
+        Calendar.current.addingMonths(index - 6, to: Calendar.current.startOfMonth(for: Date()))
+    }
+
+    private var overview: some View {
+        let total = sources.reduce(0) { $0 + $1.total }
+        let average = total / 6
+        let amounts = sources.flatMap { source in
+            (0..<6).map { MonthAmount(month: month($0), source: source.name, amount: source.monthly[$0]) }
+        }
+        return FinanceCard(padding: 24) {
+            VStack(alignment: .leading, spacing: 18) {
+                HeroAmount(label: loc("Average monthly income, last six full months"), amount: average) {
+                    if let largest = sources.first {
+                        StatusChip(text: loc("%@ brings in %@", largest.name, CurrencyFormatter.percent(largest.share, digits: 0)),
+                                   kind: largest.share > 0.8 ? .warning : .neutral)
+                        Text(loc("Recorded monthly average without this source: %@", CurrencyFormatter.shown(average - largest.total / 6)))
+                            .font(.callout).foregroundStyle(AppTheme.textSecondary)
+                    }
+                }
+                Chart(amounts) { item in
+                    BarMark(x: .value(loc("Month"), item.month, unit: .month), y: .value(loc("Income"), item.amount))
+                        .foregroundStyle(by: .value(loc("Source"), item.source))
+                        .cornerRadius(3)
+                }
+                .chartForegroundStyleScale(domain: sources.map(\.name),
+                                           range: sources.indices.map { AppTheme.chartPalette[$0 % AppTheme.chartPalette.count] })
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .month)) { _ in
+                        AxisValueLabel(format: .dateTime.month(.abbreviated).locale(AppPreferences.locale), centered: true)
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading) { value in
+                        AxisGridLine().foregroundStyle(AppTheme.separator)
+                        AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount)) } }
+                    }
+                }
+                .frame(height: 200)
+                .accessibilityLabel(loc("Where your recorded income comes from"))
+                PlanningNote(text: loc("Six completed budget months. Transfers between your accounts and purchase refunds are excluded. Confirm payer groups; different payers can belong to the same source."))
+            }
+        }
+    }
+
+    private var sourceList: some View {
+        Panel(title: loc("Where your recorded income comes from")) {
+            VStack(spacing: 0) {
+                ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
+                    if index > 0 { Divider().overlay(AppTheme.separator) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 12) {
+                            Circle().fill(AppTheme.chartPalette[index % AppTheme.chartPalette.count]).frame(width: 9, height: 9)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(source.name).font(.body.weight(.medium))
+                                Text((source.confirmed ? loc("Confirmed source") : loc("Suggested payer group")) + " · "
+                                     + loc("%@ of recorded income · %d of 6 months with receipts", CurrencyFormatter.percent(source.share, digits: 0), source.monthsWithIncome))
+                                    .font(.callout).foregroundStyle(AppTheme.textSecondary)
+                            }
+                            Spacer(minLength: 8)
+                            Text(CurrencyFormatter.shown(source.total)).font(.body.weight(.semibold).monospacedDigit())
+                            Button(loc("Classify")) { editing = source }.buttonStyle(.bordered).controlSize(.small)
+                                .help(loc("Name and classify source"))
+                        }
+                    }
+                    .padding(.vertical, 10)
+                }
+            }
+        }
     }
 }
 

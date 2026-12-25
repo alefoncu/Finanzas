@@ -11,14 +11,13 @@ struct SavingsPlanningView: View {
     private var plan: SavingsPlan { (try? PlanningStore.value(records, as: SavingsPlan.self)) ?? SavingsPlan() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
             SectionHeader(title: loc("Emergency fund and saving priorities"), actionTitle: loc("Edit savings plan")) {
                 showEditor = true
             }
             if plan.essentialMonthly <= 0 {
                 PlanningNote(text: loc("Confirm your essential monthly expenses to size an emergency fund. You can use a history estimate after checking that all three months are complete."))
             } else { summary }
-            Text(loc("The app plans and reminds; schedule actual transfers with your bank. Goal contributions are allocations, not proof that money moved.")).font(.footnote).foregroundStyle(AppTheme.textSecondary)
             if plan.monthlyContribution > 0 {
                 FinanceCard {
                     VStack(alignment: .leading, spacing: 12) {
@@ -84,6 +83,7 @@ struct SavingsPlanningView: View {
                     LabeledContent(allocation.name, value: CurrencyFormatter.shown(allocation.amount))
                 }
                 PlanningNote(text: loc("One shared monthly amount: emergency fund first, then your ordered goals. This preview does not create contributions or reserve an additional amount."))
+                Text(loc("The app plans and reminds; schedule actual transfers with your bank. Goal contributions are allocations, not proof that money moved.")).font(.footnote).foregroundStyle(AppTheme.textSecondary)
             }
         }
     }

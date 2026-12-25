@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
 
-// Hallmark · native workbench · agenda and review rail · existing AppTheme tokens
-// Pre-emit critique: P4 H5 E4 S5 R4 V4
 /// Subscriptions and other monthly payments: what is confirmed, what is coming up and what the app suspects.
 struct RecurringView: View {
     @Query(sort: \RecurringPayment.name) private var confirmed: [RecurringPayment]
@@ -27,34 +25,26 @@ struct RecurringView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: AppTheme.Spacing.section) {
-                    if confirmed.isEmpty && detected.isEmpty {
-                        EmptyStateView(
-                            symbol: "repeat.circle", title: loc("No recurring payments yet."),
-                            message: loc("Plan rent, car insurance, bills and subscriptions with their payment frequency and due dates."),
-                            actionTitle: loc("Add recurring payment"), action: { showAdd = true }
-                        )
-                    } else {
-                        summary
-                        AdaptiveColumns(sideMin: 280, sideMax: 340, spacing: 20, primaryMin: 430) {
-                            VStack(alignment: .leading, spacing: 24) {
-                                upcomingSection
-                                if !confirmed.isEmpty { confirmedSection }
-                            }
+            PageScroll {
+                if confirmed.isEmpty && detected.isEmpty {
+                    EmptyStateView(
+                        symbol: "repeat.circle", title: loc("No recurring payments yet."),
+                        message: loc("Plan rent, car insurance, bills and subscriptions with their payment frequency and due dates."),
+                        actionTitle: loc("Add recurring payment"), action: { showAdd = true }
+                    )
+                } else {
+                    summary
+                    if !unresolved.isEmpty || !amountReviews.isEmpty { reviewSection }
+                    if !confirmed.isEmpty {
+                        AdaptiveColumns(sideMin: 260, sideMax: 320, spacing: AppTheme.Spacing.section, primaryMin: 440) {
+                            confirmedSection
                         } secondary: {
-                            VStack(alignment: .leading, spacing: 24) {
-                                reviewSection
-                                distributionSection
-                            }
+                            distributionSection
                         }
-                        if !detected.isEmpty { detectedSection }
                     }
+                    if !detected.isEmpty { detectedSection }
                 }
-                .padding(AppTheme.Spacing.screen)
-                .contentColumn(maxWidth: 1200)
             }
-            .screenBackground()
             .financeTouchBar(context: "recurring", items: [
                 .segments(TouchBarSegments(id: "recurringFilter", label: loc("Fixed expenses"),
                     options: [loc("All"), loc("Subscriptions")].map { TouchBarSegment(title: $0) },
@@ -68,7 +58,6 @@ struct RecurringView: View {
                     Button { showAdd = true } label: { Label(loc("Add recurring payment"), systemImage: "plus") }
                 }
             }
-            .settingsToolbar()
             .refreshOnFinanceSave(id: [dismissedRaw.hashValue, refreshDay.hashValue]) { refresh() }
             .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in refreshDay = Calendar.current.startOfDay(for: Date()) }
             .sheet(isPresented: $showAdd) { RecurringEditorView(payment: nil) }
@@ -84,114 +73,64 @@ struct RecurringView: View {
     }
 
     private var unresolved: [UpcomingCharge] { schedule.filter(\.isOverdue) }
+    private func nextDate(_ payment: RecurringPayment) -> Date {
+        schedule.first { $0.payment.id == payment.id }?.date ?? .distantFuture
+    }
+
+    /// One list, soonest charge first, so it doubles as the payment agenda.
     private var filteredPayments: [RecurringPayment] {
         confirmed.filter {
             (!subscriptionsOnly || $0.category == .subscriptions) &&
             (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) || $0.category.displayName.localizedCaseInsensitiveContains(search))
-        }.sorted { $0.monthlyAmount > $1.monthlyAmount }
+        }.sorted { (nextDate($0), $0.name) < (nextDate($1), $1.name) }
     }
 
     private var summary: some View {
         FinanceCard(padding: 24) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 32) {
-                    monthlySummary.frame(maxWidth: .infinity, alignment: .leading)
-                    summaryDetails.frame(maxWidth: .infinity, alignment: .leading)
+            AdaptiveColumns(sideMin: 220, sideMax: 300, spacing: 32, primaryMin: 300) {
+                HeroAmount(label: loc("Your monthly commitment"), amount: RecurringAnalytics.monthlyTotal(confirmed)) {
+                    Text(loc("Monthly equivalent · %d confirmed payments", confirmed.count) + " · "
+                         + loc("%@ per year", CurrencyFormatter.shown(RecurringAnalytics.annualTotal(confirmed))))
+                        .font(.callout).foregroundStyle(AppTheme.textSecondary)
                 }
-                VStack(alignment: .leading, spacing: 24) { monthlySummary; summaryDetails }
-            }
-        }
-    }
-
-    private var monthlySummary: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(loc("Your monthly commitment"), systemImage: "repeat").eyebrowStyle()
-            FittingCurrencyText(amount: RecurringAnalytics.monthlyTotal(confirmed), sizes: (38, 30, 24))
-            Text(loc("Monthly equivalent · %d confirmed payments", confirmed.count))
-                .font(.subheadline).foregroundStyle(AppTheme.textSecondary)
-            Text(loc("%@ per year", CurrencyFormatter.shown(RecurringAnalytics.annualTotal(confirmed))))
-                .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textSecondary)
-        }
-    }
-
-    private var summaryDetails: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(loc("Next 30 days")).eyebrowStyle()
-            CurrencyText(amount: forecast.reduce(0) { $0 + $1.payment.amount }, font: AppTheme.amountFont(.title))
-            Text(loc("%d charges expected", forecast.count)).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
-        }
-    }
-
-    private var upcomingSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                SectionTitle(loc("Payment agenda"))
-                Spacer()
-                Text(loc("Next 30 days")).eyebrowStyle()
-            }
-            FinanceCard(padding: 8) {
-                if forecast.isEmpty {
-                    Label(loc("No payments expected in the next 30 days."), systemImage: "calendar.badge.checkmark")
-                        .font(.subheadline).foregroundStyle(AppTheme.textSecondary).padding(12)
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(forecast) { charge in
-                            Button { editing = charge.payment } label: {
-                                HStack(spacing: 14) {
-                                    VStack(spacing: 2) {
-                                        Text(charge.date, format: .dateTime.day()).font(.title3.weight(.semibold).monospacedDigit())
-                                        Text(charge.date, format: .dateTime.month(.abbreviated)).font(.caption)
-                                    }
-                                    .foregroundStyle(AppTheme.accent).frame(width: 48, height: 48)
-                                    .background(AppTheme.cardSecondary, in: RoundedRectangle(cornerRadius: 10))
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(charge.payment.name).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.textPrimary)
-                                        Text(DateFormat.weekdayDayMonth(charge.date)).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                                    }
-                                    Spacer(minLength: 8)
-                                    CurrencyText(amount: charge.payment.amount, font: .subheadline.weight(.semibold).monospacedDigit())
-                                }.padding(10).contentShape(Rectangle())
-                            }.buttonStyle(.plain).accessibilityHint(loc("Opens the editor"))
-                            if charge.id != forecast.last?.id { Divider().padding(.leading, 72) }
-                        }
-                    }
+            } secondary: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(loc("Next 30 days")).eyebrowStyle()
+                    CurrencyText(amount: forecast.reduce(0) { $0 + $1.payment.amount }, font: AppTheme.amountFont(.title))
+                    Text(loc("%d charges expected", forecast.count)).font(.callout).foregroundStyle(AppTheme.textSecondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
 
     private var reviewSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(loc("Needs a look"))
-            FinanceCard {
-                VStack(alignment: .leading, spacing: 16) {
-                    if unresolved.isEmpty && amountReviews.isEmpty {
-                        Label(loc("No review signals"), systemImage: "checkmark.circle").foregroundStyle(AppTheme.positive)
-                        Text(loc("No discrepancies found in available movements. Checks depend on the history you have added."))
-                            .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    }
-                    if !unresolved.isEmpty {
-                        Label(loc("%d charges not found", unresolved.count), systemImage: "questionmark.circle").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.warning)
-                        Text(loc("A missing charge may mean the statement is incomplete. Review before changing the plan."))
-                            .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                        ForEach(unresolved) { charge in
-                            Button { editing = charge.payment } label: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack { Text(charge.payment.name); Spacer(); Text(CurrencyFormatter.shown(charge.payment.amount)) }
-                                    Text(loc("Expected on %@", DateFormat.dayMonth(charge.date))).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                                }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                            }.buttonStyle(.plain)
+        Panel(title: loc("Needs a look")) {
+            VStack(alignment: .leading, spacing: 0) {
+                if !unresolved.isEmpty {
+                    Text(loc("A missing charge may mean the statement is incomplete. Review before changing the plan."))
+                        .font(.callout).foregroundStyle(AppTheme.textSecondary).padding(.bottom, 4)
+                }
+                ForEach(unresolved) { charge in
+                    Button { editing = charge.payment } label: {
+                        AmountRow(title: charge.payment.name,
+                                  detail: loc("Expected on %@", DateFormat.dayMonth(charge.date)),
+                                  amount: CurrencyFormatter.shown(charge.payment.amount)) {
+                            Image(systemName: "questionmark.circle.fill").foregroundStyle(AppTheme.warning).frame(width: 20)
                         }
                     }
-                    ForEach(amountReviews) { review in
-                        Divider()
-                        Label(loc("Amount differs from your plan"), systemImage: "arrow.up.arrow.down").font(.subheadline.weight(.semibold))
-                        Text(review.payment.name).font(.subheadline.weight(.medium))
-                        Text(loc("Saved %@ · observed %@ on %@", CurrencyFormatter.shown(review.payment.amount), CurrencyFormatter.shown(review.observedAmount), DateFormat.dayMonth(review.observedDate)))
-                            .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                        Button(loc("Review amount")) { editing = review.payment }.buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(.plain).hoverHighlight()
+                }
+                ForEach(amountReviews) { review in
+                    Button { editing = review.payment } label: {
+                        AmountRow(title: review.payment.name,
+                                  detail: loc("Saved %@ · observed %@ on %@", CurrencyFormatter.shown(review.payment.amount), CurrencyFormatter.shown(review.observedAmount), DateFormat.dayMonth(review.observedDate)),
+                                  amount: CurrencyFormatter.shown(review.observedAmount)) {
+                            Image(systemName: "arrow.up.arrow.down.circle.fill").foregroundStyle(AppTheme.warning).frame(width: 20)
+                        }
                     }
-                }.font(.subheadline).foregroundStyle(AppTheme.textPrimary)
+                    .buttonStyle(.plain).hoverHighlight()
+                }
             }
         }
     }
@@ -201,19 +140,16 @@ struct RecurringView: View {
             (category: category, amount: RecurringAnalytics.monthlyTotal(payments))
         }.sorted { $0.amount > $1.amount }
         let total = RecurringAnalytics.monthlyTotal(confirmed)
-        return VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(loc("Where it goes"))
-            FinanceCard {
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach(categories, id: \.category) { item in
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text(item.category.displayName)
-                                Spacer()
-                                Text(CurrencyFormatter.shown(item.amount)).monospacedDigit()
-                            }.font(.caption.weight(.medium))
-                            ProgressView(value: item.amount, total: max(total, 0.01)).tint(item.category.labelColor)
-                        }
+        return Panel(title: loc("Where it goes")) {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(categories, id: \.category) { item in
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Text(item.category.displayName)
+                            Spacer()
+                            Text(CurrencyFormatter.shown(item.amount)).monospacedDigit()
+                        }.font(.callout)
+                        ProgressBar(progress: total > 0 ? item.amount / total : 0, tint: item.category.color, height: 6)
                     }
                 }
             }
@@ -221,83 +157,71 @@ struct RecurringView: View {
     }
 
     private var confirmedSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(loc("Your recurring payments"))
-            TextField(loc("Search payments"), text: $search).textFieldStyle(.plain)
-                .padding(.horizontal, 10).padding(.vertical, 7)
-                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.Radius.small))
-                .overlay(RoundedRectangle(cornerRadius: AppTheme.Radius.small).stroke(AppTheme.separator))
-            paymentFilter
-            FinanceCard(padding: 6) {
+        Panel(title: loc("Your recurring payments")) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    TextField(loc("Search payments"), text: $search).textFieldStyle(.roundedBorder)
+                    Picker(loc("Show"), selection: $subscriptionsOnly) {
+                        Text(loc("All payments")).tag(false)
+                        Text(loc("Subscriptions only")).tag(true)
+                    }.pickerStyle(.segmented).labelsHidden().fixedSize()
+                }
                 VStack(spacing: 0) {
                     if filteredPayments.isEmpty {
-                        Text(loc("No payments match your filters.")).font(.subheadline).foregroundStyle(AppTheme.textSecondary).padding(16)
+                        Text(loc("No payments match your filters.")).font(.callout).foregroundStyle(AppTheme.textSecondary).padding(.vertical, 12)
                     }
                     ForEach(filteredPayments) { payment in
                         Button { editing = payment } label: {
-                            HStack(spacing: 12) {
-                                CategoryIcon(category: payment.category, size: 34)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(payment.name).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textPrimary)
-                                    Text(loc("%@ · day %d", payment.frequencyName, payment.dayOfMonth)).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                                }
-                                Spacer()
-                                VStack(alignment: .trailing, spacing: 2) {
-                                    CurrencyText(amount: payment.amount, font: .subheadline.weight(.semibold).monospacedDigit())
-                                        .fixedSize(horizontal: true, vertical: false)
-                                    Text(loc("%@ / month", CurrencyFormatter.shown(payment.monthlyAmount))).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                                }
+                            AmountRow(title: payment.name, detail: detail(payment),
+                                      amount: CurrencyFormatter.shown(payment.amount)) {
+                                CategoryIcon(category: payment.category, size: 32)
                             }
-                            .padding(10)
-                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityElement(children: .combine)
+                        .hoverHighlight()
                         .accessibilityHint(loc("Opens the editor"))
                         .contextMenu {
                             Button(loc("Edit")) { editing = payment }
                             Button(loc("Delete"), role: .destructive) { pendingDelete = payment }
                         }
-                        if payment.id != filteredPayments.last?.id { Divider().overlay(AppTheme.separator).padding(.leading, 56) }
+                        if payment.id != filteredPayments.last?.id { Divider().overlay(AppTheme.separator).padding(.leading, 44) }
                     }
                 }
             }
         }
     }
 
-    private var paymentFilter: some View {
-        Picker(loc("Show"), selection: $subscriptionsOnly) {
-            Text(loc("All payments")).tag(false)
-            Text(loc("Subscriptions only")).tag(true)
-        }.pickerStyle(.segmented).labelsHidden()
+    private func detail(_ payment: RecurringPayment) -> String {
+        let next = nextDate(payment)
+        var text = payment.frequencyName
+        if next != .distantFuture { text += " · " + loc("next %@", DateFormat.dayMonth(next)) }
+        if payment.frequencyMonths > 1 { text += " · " + loc("%@ / month", CurrencyFormatter.shown(payment.monthlyAmount)) }
+        return text
     }
 
     private var detectedSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: loc("Detected in your movements"))
-            Text(loc("Possible fixed expenses. Review the amount and billing frequency before saving."))
-                .font(.footnote).foregroundStyle(AppTheme.textSecondary)
-            FinanceCard(padding: 6) {
-                VStack(spacing: 0) {
-                    ForEach(detected) { candidate in
-                        HStack(spacing: 12) {
-                            CategoryIcon(category: candidate.category, size: 34)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(candidate.name).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textPrimary)
-                                Text(loc("%d payments · latest %@", candidate.occurrences, CurrencyFormatter.shown(candidate.typicalAmount)) + " · " + frequencyName(candidate.intervalMonths))
-                                    .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                            }
-                            Spacer()
-                            Button(loc("Review")) { reviewing = candidate }.buttonStyle(SecondaryButtonStyle())
-                            Button { dismiss(candidate) } label: { Image(systemName: "xmark") }
-                                .buttonStyle(SecondaryButtonStyle())
-                                .help(loc("Dismiss suggestion"))
-                                .accessibilityLabel(loc("Dismiss suggestion"))
+        Panel(title: loc("Detected in your movements")) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(loc("Possible fixed expenses. Review the amount and billing frequency before saving."))
+                    .font(.callout).foregroundStyle(AppTheme.textSecondary).padding(.bottom, 4)
+                ForEach(detected) { candidate in
+                    HStack(spacing: 12) {
+                        CategoryIcon(category: candidate.category, size: 32)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(candidate.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.textPrimary)
+                            Text(loc("%d payments · latest %@", candidate.occurrences, CurrencyFormatter.shown(candidate.typicalAmount)) + " · " + frequencyName(candidate.intervalMonths))
+                                .font(.callout).foregroundStyle(AppTheme.textSecondary)
                         }
-                        .padding(10)
-                        .contextMenu { Button(loc("Dismiss suggestion")) { dismiss(candidate) } }
-                        if candidate.id != detected.last?.id { Divider().overlay(AppTheme.separator).padding(.leading, 56) }
+                        Spacer()
+                        Button(loc("Review")) { reviewing = candidate }.buttonStyle(SecondaryButtonStyle())
+                        Button { dismiss(candidate) } label: { Image(systemName: "xmark") }
+                            .buttonStyle(.borderless)
+                            .help(loc("Dismiss suggestion"))
+                            .accessibilityLabel(loc("Dismiss suggestion"))
                     }
+                    .padding(.vertical, 7)
+                    .contextMenu { Button(loc("Dismiss suggestion")) { dismiss(candidate) } }
+                    if candidate.id != detected.last?.id { Divider().overlay(AppTheme.separator).padding(.leading, 44) }
                 }
             }
         }

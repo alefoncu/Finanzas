@@ -27,15 +27,6 @@ struct CommandPaletteView: View {
         for section in AppSection.allCases {
             go("s-\(section)", section.title, loc("Go to"), section.symbol) { router.selection = section }
         }
-        for tab in PlanSubsection.allCases {
-            go("p-\(tab.rawValue)", tab.title, AppSection.plan.title, "target") { router.selection = .plan; router.planTab = tab }
-        }
-        for tab in CommitmentSubsection.allCases {
-            go("c-\(tab.rawValue)", tab.title, AppSection.commitments.title, "repeat.circle") { router.selection = .commitments; router.commitmentTab = tab }
-        }
-        for tab in WealthSubsection.allCases {
-            go("w-\(tab.rawValue)", tab.title, AppSection.wealth.title, "chart.line.uptrend.xyaxis") { router.selection = .wealth; router.wealthTab = tab }
-        }
         go("notices", loc("Your financial notices"), AppSection.dashboard.title, "bell") { router.selection = .dashboard; router.showDashboardNotices = true }
         go("month", loc("Month summary"), AppSection.dashboard.title, "calendar") { router.showMonthReport = true }
         go("report", loc("Export PDF report…"), "⇧⌘E", "doc.richtext") { router.showReport = true }
@@ -83,7 +74,7 @@ struct CommandPaletteView: View {
                 }
             }
         }
-        .frame(width: 520, height: 380)
+        .frame(width: 520, height: 420)
         .onAppear { focused = true }
         .onChange(of: query) { selected = 0 }
         .onExitCommand { router.showPalette = false }

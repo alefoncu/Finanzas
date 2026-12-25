@@ -11,10 +11,6 @@ struct GoalsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
-            // The empty state already offers "Create goal"; a second button would duplicate it.
-            SectionHeader(title: loc("Goals"), actionTitle: goals.isEmpty ? nil : loc("Create goal")) {
-                showAdd = true
-            }
             if goals.isEmpty {
                 EmptyStateView(
                     symbol: "target", title: loc("No savings goals yet."),
@@ -23,7 +19,7 @@ struct GoalsView: View {
                 )
             } else {
                 summary
-                VStack(spacing: 14) {
+                ColumnsLayout(minWidth: 340, spacing: AppTheme.Spacing.section) {
                     ForEach(ordered) { goal in
                         NavigationLink(value: goal) { GoalCard(goal: goal, contributions: contributions) }.buttonStyle(PressableStyle())
                     }
@@ -37,14 +33,11 @@ struct GoalsView: View {
         let active = goals.filter { !$0.isArchived }
         let saved = active.reduce(0) { $0 + SavingsGoalAnalytics.saved($1, contributions: contributions) }
         let target = active.reduce(0) { $0 + $1.targetAmount }
-        return FinanceCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(loc("Saved towards your goals")).eyebrowStyle()
-                HStack(alignment: .firstTextBaseline) {
-                    CurrencyText(amount: saved, font: AppTheme.amountFont(.largeTitle))
-                    Text("/ \(CurrencyFormatter.shown(target))").foregroundStyle(AppTheme.textSecondary)
-                }
-                ProgressBar(progress: target > 0 ? saved / target : 0)
+        return FinanceCard(padding: 24) {
+            HeroAmount(label: loc("Saved towards your goals"), amount: saved) {
+                ProgressBar(progress: target > 0 ? saved / target : 0, height: 7).padding(.top, 6)
+                Text(loc("%@ of %@", CurrencyFormatter.shown(saved), CurrencyFormatter.shown(target)))
+                    .font(.callout).foregroundStyle(AppTheme.textSecondary)
             }
         }
     }
@@ -56,7 +49,7 @@ struct GoalCard: View {
 
     var body: some View {
         let progress = SavingsGoalAnalytics.progress(goal, contributions: contributions)
-        FinanceCard {
+        FinanceCard(fillsHeight: true) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(systemName: goal.symbolName)
@@ -77,7 +70,7 @@ struct GoalCard: View {
                     Text(CurrencyFormatter.percent(progress.fraction, digits: 0)).font(.subheadline.weight(.semibold).monospacedDigit())
                 }
                 ProgressBar(progress: progress.fraction, tint: progress.status == .completed ? AppTheme.positive : AppTheme.accent,
-                            marker: progress.status == .completed ? nil : GoalPace.timeFraction(createdAt: goal.createdAt, targetDate: goal.targetDate))
+                            marker: progress.status == .completed ? nil : GoalPace.timeFraction(createdAt: goal.createdAt, targetDate: goal.targetDate).flatMap { $0 >= 0.02 ? $0 : nil })
                 Text(GoalText.guidance(progress)).font(.caption).foregroundStyle(AppTheme.textSecondary)
             }
         }

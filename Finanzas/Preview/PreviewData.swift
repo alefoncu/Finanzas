@@ -93,6 +93,21 @@ enum PreviewData {
             }
         }
 
+        // Goals and fixed expenses, so every screen has content to review.
+        let trip = SavingsGoal(name: "Viaje a Japón", targetAmount: 3_500, targetDate: calendar.addingMonths(8, to: now), symbolName: "airplane", startingAmount: 900)
+        let emergency = SavingsGoal(name: "Fondo de emergencia", targetAmount: 6_000, symbolName: "umbrella", startingAmount: 2_200)
+        for goal in [trip, emergency] {
+            context.insert(goal)
+            for ago in 0...3 {
+                context.insert(GoalContribution(goalID: goal.id, amount: 150, date: calendar.addingMonths(-ago, to: now)))
+            }
+        }
+        for (name, amount, category, day) in [("Alquiler", 650.0, FinanceCategory.housing, 2), ("Netflix", 17.99, .subscriptions, 6),
+                                              ("Spotify", 10.99, .subscriptions, 7), ("iCloud", 2.99, .subscriptions, 20),
+                                              ("Gimnasio", 34.90, .health, 28)] {
+            context.insert(RecurringPayment(merchantKey: TransactionFingerprint.normalize(name), name: name, amount: amount, category: category, dayOfMonth: day))
+        }
+
         context.insert(MerchantCategoryRule(merchantPattern: "El Corte Inglés", category: .clothing))
         try? context.save()
     }

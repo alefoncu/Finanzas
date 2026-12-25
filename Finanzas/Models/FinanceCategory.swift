@@ -7,7 +7,7 @@ enum TransactionType: String, Codable, CaseIterable, Identifiable {
     var displayName: String {
         switch self {
         case .expense: return loc("Expense")
-        case .income: return loc("Income")
+        case .income: return loc("Income (one entry)")
         }
     }
 }
@@ -78,27 +78,34 @@ enum FinanceCategory: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// Vivid category colours (0xRRGGBB), shared with exports; Theme adapts them for dark surfaces.
+    /// Category colours (0xRRGGBB), shared with exports; Theme brightens them for dark surfaces.
+    /// Eight families checked for contrast and colour blindness; the symbol and name tell siblings apart.
     var accentHex: UInt32 {
         switch self {
-        case .housing: return 0x315BFF
-        case .supermarket: return 0x86D92F
-        case .eatingOut: return 0xFF704D
-        case .transport: return 0x24CCEF
-        case .health: return 0xFF55AA
-        case .subscriptions: return 0x985BFF
-        case .clothing: return 0xF05BE4
-        case .leisure: return 0xFFD43B
-        case .travel: return 0x00ADD8
-        case .shopping: return 0xFFAC3D
-        case .savings: return 0x13C985
-        case .salary: return 0x32D85C
-        case .transfers: return 0x7D95C9
-        case .education: return 0x6558FF
-        case .taxes: return 0xF3B31E
-        case .insurance: return 0x3D9CFF
-        case .loans: return 0xFF4564
-        case .other: return 0x8594B5
+        case .housing, .insurance: return 0x2A6FDB
+        case .eatingOut, .shopping: return 0xD9620F
+        case .transport, .travel: return 0x00917A
+        case .leisure, .taxes: return 0xB07D00
+        case .health, .clothing: return 0xCF4F93
+        case .supermarket, .savings, .salary: return 0x3D8C12
+        case .subscriptions, .education: return 0x7A55D9
+        case .loans: return 0xD63C45
+        case .transfers, .other: return 0x73777F
+        }
+    }
+
+    /// The same families, lifted for dark backgrounds.
+    var darkAccentHex: UInt32 {
+        switch self {
+        case .housing, .insurance: return 0x3D8EF0
+        case .eatingOut, .shopping: return 0xE0701F
+        case .transport, .travel: return 0x12A58C
+        case .leisure, .taxes: return 0xBD8A00
+        case .health, .clothing: return 0xDC5A9E
+        case .supermarket, .savings, .salary: return 0x4F9E28
+        case .subscriptions, .education: return 0x9274EE
+        case .loans: return 0xE85A60
+        case .transfers, .other: return 0x8E939C
         }
     }
 

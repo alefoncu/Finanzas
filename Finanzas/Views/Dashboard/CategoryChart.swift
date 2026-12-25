@@ -13,7 +13,7 @@ struct CategoryChart: View {
     }
 
     var body: some View {
-        FinanceCard {
+        FinanceCard(fillsHeight: true) {
             VStack(alignment: .leading, spacing: 16) {
                 Label(loc("Expenses by category"), systemImage: "chart.pie.fill")
                     .font(.headline).foregroundStyle(AppTheme.textPrimary)
@@ -24,8 +24,8 @@ struct CategoryChart: View {
                 } else {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 24) {
-                            donut.frame(width: 230)
-                            legend.frame(minWidth: 220, maxWidth: 300)
+                            donut.frame(width: 170)
+                            legend.frame(minWidth: 180, maxWidth: 300)
                         }
                         .frame(maxWidth: .infinity)
                         VStack(spacing: 20) {
@@ -46,7 +46,7 @@ struct CategoryChart: View {
                 .foregroundStyle(item.category.color)
         }
         .chartLegend(.hidden)
-        .frame(height: 230)
+        .frame(height: 170)
         .chartBackground { proxy in
             GeometryReader { geometry in
                 if let frame = proxy.plotFrame {
@@ -67,21 +67,19 @@ struct CategoryChart: View {
     }
 
     private var legend: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 8) {
             ForEach(visibleCategories) { item in
                 HStack(spacing: 10) {
                     RoundedRectangle(cornerRadius: 3).fill(item.category.color)
                         .frame(width: 10, height: 10).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(item.category.displayName).font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.textPrimary)
-                        Text(CurrencyFormatter.shown(item.amount)).font(.caption.monospacedDigit())
-                            .foregroundStyle(AppTheme.textSecondary)
-                    }
+                    Text(item.category.displayName).font(.callout)
+                        .foregroundStyle(AppTheme.textPrimary).lineLimit(1)
                     Spacer(minLength: 8)
+                    Text(CurrencyFormatter.shown(item.amount)).font(.callout.monospacedDigit())
+                        .foregroundStyle(AppTheme.textSecondary).fixedSize()
                     Text(CurrencyFormatter.percent(item.share, digits: 0))
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(AppTheme.textPrimary)
+                        .font(.callout.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(AppTheme.textPrimary).frame(minWidth: 38, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)
                 .transition(reduceMotion ? .identity : .opacity)

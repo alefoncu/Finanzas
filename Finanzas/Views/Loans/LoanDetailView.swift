@@ -126,8 +126,12 @@ struct LoanDetailView: View {
                         AreaMark(x: .value(loc("Date"), point.date), y: .value(loc("Balance"), point.balance))
                             .foregroundStyle(LinearGradient(colors: [AppTheme.accent.opacity(0.25), .clear], startPoint: .top, endPoint: .bottom))
                     }
+                    // Today closes the recorded line and opens the projected one, so they meet.
+                    LineMark(x: .value(loc("Date"), Date()), y: .value(loc("Balance"), loan.currentBalance), series: .value("s", "actual"))
+                        .foregroundStyle(AppTheme.accent)
                     LineMark(x: .value(loc("Date"), Date()), y: .value(loc("Balance"), loan.currentBalance), series: .value("s", "projection"))
                         .foregroundStyle(AppTheme.textSecondary)
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                     ForEach(schedule) { row in
                         LineMark(x: .value(loc("Date"), row.date), y: .value(loc("Balance"), row.balance), series: .value("s", "projection"))
                             .foregroundStyle(AppTheme.textSecondary)

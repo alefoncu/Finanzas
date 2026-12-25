@@ -8,6 +8,7 @@ private struct FinanceDataRefresh<ID: Hashable>: ViewModifier {
     let id: ID
     let refresh: () -> Void
     @State private var revision = 0
+    @State private var hasRefreshed = false
     @Environment(\.scenePhase) private var scenePhase
 
     private struct Key: Hashable {
@@ -27,9 +28,13 @@ private struct FinanceDataRefresh<ID: Hashable>: ViewModifier {
                 if phase == .active { revision &+= 1 }
             }
             .task(id: Key(id: id, revision: revision)) {
-                do { try await Task.sleep(for: .milliseconds(120)) } catch { return }
+                // The first pass runs at once: waiting would flash zeros and empty states.
+                if hasRefreshed {
+                    do { try await Task.sleep(for: .milliseconds(120)) } catch { return }
+                }
                 guard !Task.isCancelled else { return }
                 refresh()
+                hasRefreshed = true
             }
     }
 }

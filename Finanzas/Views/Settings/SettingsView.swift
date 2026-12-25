@@ -23,7 +23,17 @@ extension UTType {
     static let xlsx = UTType(filenameExtension: "xlsx", conformingTo: .spreadsheet) ?? .spreadsheet
 }
 
+enum SettingsTab: String, CaseIterable {
+    case general, money, security, backups, data
+}
+
 struct SettingsView: View {
+    @State private var tab: SettingsTab
+
+    init(tab: SettingsTab = .general) {
+        _tab = State(initialValue: tab)
+    }
+
     @Environment(\.modelContext) private var context
     @AppStorage(AppPreferences.currencyKey) private var currency = AppPreferences.defaultCurrency
     @AppStorage(AppPreferences.appearanceKey) private var appearance = AppAppearance.system.rawValue
@@ -50,7 +60,8 @@ struct SettingsView: View {
     @State private var showWelcome = false
 
     var body: some View {
-        Form {
+        TabView(selection: $tab) {
+            page(.general, loc("General"), "gearshape") {
             Section(loc("General")) {
                 Picker(loc("Currency"), selection: $currency) {
                     ForEach(AppPreferences.supportedCurrencies, id: \.self) { Text($0).tag($0) }
@@ -66,7 +77,8 @@ struct SettingsView: View {
                     Text("English").tag(AppLanguage.en.rawValue)
                 }
             }
-
+            }
+            page(.money, loc("My situation"), "person.crop.circle") {
             Section(loc("My situation")) {
                 LabeledContent(loc("Opening balance")) {
                     TextField("", value: $openingBalance, format: .number.precision(.fractionLength(0...2)).locale(AppPreferences.locale))
@@ -77,12 +89,13 @@ struct SettingsView: View {
                         .multilineTextAlignment(.trailing).frame(width: 140)
                 }
                 LabeledContent(loc("Banks")) { Text(OwnAccountsConfig.defaultBanks.map(\.name).joined(separator: ", ")).foregroundStyle(AppTheme.textSecondary) }
-                TextField(loc("My name(s) in transfers"), text: $ownNames, prompt: Text("Alejandro Foncubierta"))
+                TextField(loc("My name(s) in transfers"), text: $ownNames, prompt: Text(loc("e.g. First Last")))
                 Text(loc("Separate several names with commas. Transfers between your own accounts are detected and never counted as income or expenses.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                 NavigationLink(loc("Categorization rules")) { CategorizationRulesView() }
                 Button(loc("Re-categorize “Other” movements")) { recategorize() }
             }
-
+            }
+            page(.security, loc("Security"), "lock") {
             Section(loc("Security")) {
                 Toggle(isOn: Binding(get: { lock.isEnabled }, set: { value in Task { await setLock(value) } })) {
                     Text(loc("Lock with Touch ID or password"))
@@ -104,9 +117,11 @@ struct SettingsView: View {
                     Toggle(loc("Upcoming loan and subscription payments"), isOn: $notifyPayments)
                 }
             }
-
-            BackupSettingsSection()
-
+            }
+            page(.backups, loc("Backups"), "externaldrive") {
+                BackupSettingsSection()
+            }
+            page(.data, loc("Data"), "square.and.arrow.up") {
             Section(loc("Data and export")) {
                 Button(loc("Export PDF report…")) { showReport = true }
                 Button(loc("Export to Excel…")) { exportExcel() }
@@ -125,12 +140,8 @@ struct SettingsView: View {
                 Text(loc("Finanzas tracks your finances. It is not a broker and does not give financial advice."))
                     .font(.caption).foregroundStyle(AppTheme.textSecondary)
             }
+            }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(AppTheme.background)
-        
-        .navigationTitle(loc("Settings"))
         .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .json, defaultFilename: exportName) { result in
             if case .failure(let error) = result { message = error.localizedDescription } else { message = loc("Exported.") }
         }
@@ -145,6 +156,19 @@ struct SettingsView: View {
         } message: {
             Text(loc("Transactions, budgets, loans, investments, goals and rules will be permanently deleted. A safety copy is saved first, so you can still restore it."))
         }
+    }
+
+    private func page(_ tag: SettingsTab, _ title: String, _ symbol: String,
+                      @ViewBuilder content: () -> some View) -> some View {
+        NavigationStack {
+            Form { content() }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                .background(AppTheme.background)
+                .navigationTitle(title)
+        }
+        .tabItem { Label(title, systemImage: symbol) }
+        .tag(tag)
     }
 
     private func export(all: Bool) {

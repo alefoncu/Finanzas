@@ -1,27 +1,60 @@
 import SwiftUI
 import Observation
 
-enum AppSection: Hashable, CaseIterable, Identifiable {
-    case dashboard, transactions, plan, commitments, wealth
+/// Every screen is one click away in the sidebar; there are no second-level selectors.
+enum AppSection: String, Hashable, CaseIterable, Identifiable {
+    case dashboard, transactions, budgets, goals, income, recurring, loans, investments, independence
     var id: Self { self }
 
     var title: String {
         switch self {
         case .dashboard: return loc("Dashboard")
         case .transactions: return loc("Transactions")
-        case .plan: return loc("Budget and goals")
-        case .commitments: return loc("Commitments")
-        case .wealth: return loc("Wealth")
+        case .budgets: return loc("Budgets")
+        case .goals: return loc("Goals and savings")
+        case .income: return loc("Income")
+        case .recurring: return loc("Fixed expenses")
+        case .loans: return loc("Loans")
+        case .investments: return loc("Investments")
+        case .independence: return loc("Financial independence")
         }
     }
 
     var symbol: String {
         switch self {
-        case .dashboard: return "house.fill"
+        case .dashboard: return "house"
         case .transactions: return "arrow.left.arrow.right"
-        case .plan: return "target"
-        case .commitments: return "repeat.circle.fill"
-        case .wealth: return "chart.line.uptrend.xyaxis"
+        case .budgets: return "chart.pie"
+        case .goals: return "target"
+        case .income: return "arrow.down.circle"
+        case .recurring: return "repeat"
+        case .loans: return "creditcard"
+        case .investments: return "chart.line.uptrend.xyaxis"
+        case .independence: return "flag.checkered"
+        }
+    }
+}
+
+/// Sidebar headings.
+enum SidebarGroup: CaseIterable, Identifiable {
+    case overview, plan, commitments, wealth
+    var id: Self { self }
+
+    var title: String? {
+        switch self {
+        case .overview: return nil
+        case .plan: return loc("Planning")
+        case .commitments: return loc("Commitments")
+        case .wealth: return loc("Wealth")
+        }
+    }
+
+    var sections: [AppSection] {
+        switch self {
+        case .overview: return [.dashboard, .transactions]
+        case .plan: return [.budgets, .goals, .income]
+        case .commitments: return [.recurring, .loans]
+        case .wealth: return [.investments, .independence]
         }
     }
 }
@@ -31,9 +64,6 @@ enum AppSection: Hashable, CaseIterable, Identifiable {
 @Observable
 final class AppRouter {
     var selection: AppSection = .dashboard
-    var planTab: PlanSubsection = .budgets
-    var commitmentTab: CommitmentSubsection = .recurring
-    var wealthTab: WealthSubsection = .investments
     var showAddTransaction = false
     var showImport = false
     var showReport = false
@@ -43,6 +73,8 @@ final class AppRouter {
     var showMonthReport = false
     /// Pending search request from ⌘F or Touch Bar; Transactions consumes it after focusing.
     var searchRequest = 0
+    /// A movement to show in the detail pane of Movements.
+    var inspectRequest: UUID?
 
     func requestSearch() {
         selection = .transactions
@@ -56,28 +88,9 @@ final class AppRouter {
     }
 }
 
-/// Adds the gear button that opens Settings.
-struct SettingsToolbarModifier: ViewModifier {
-    @Environment(\.openSettings) private var openSettings
-
-    func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { openSettings() } label: {
-                    Image(systemName: "gearshape")
-                }
-                .help(loc("Settings"))
-                .accessibilityLabel(loc("Settings"))
-            }
-        }
-    }
-}
-
 extension View {
-    func settingsToolbar() -> some View { modifier(SettingsToolbarModifier()) }
-
     /// Constrains content to a comfortable reading width on large Mac windows.
-    func contentColumn(maxWidth: CGFloat = 980) -> some View {
+    func contentColumn(maxWidth: CGFloat = AppTheme.contentWidth) -> some View {
         self.frame(maxWidth: maxWidth).frame(maxWidth: .infinity)
     }
 }

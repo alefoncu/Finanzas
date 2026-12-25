@@ -75,13 +75,13 @@ Native Touch Bar checks (synthetic AppKit controls; no hardware or personal data
 
 ## Planning
 
-The sidebar has five sections: **Dashboard**, **Transactions**, **Budget and goals** (Budgets · Goals and savings · Income), **Commitments** (Fixed expenses · Loans) and **Wealth** (Investments · Financial independence). Related screens share one section with a segmented selector at the top.
+The sidebar lists every screen, grouped: **Dashboard**, **Transactions**; *Planning* (Budgets · Goals and savings · Income); *Commitments* (Fixed expenses · Loans); *Wealth* (Investments · Financial independence). Settings (⌘,) and "Add transaction" sit at the bottom of the sidebar.
 
 * **Debt plans** (inside Loans, folded, when there is more than one loan): compare snowball, avalanche and a small-debt-first hybrid with the same monthly budget, freed-payment rollover, a fee assumption, monthly schedules and a balance chart. Confirm fixed rates/payments and no new borrowing before calculating; dates start next month.
 * **Goals and savings** (the first area): create goals, track progress, edit deadlines and record contributions, followed by emergency-fund coverage, optional link to a goal, three contribution scenarios, ordered allocation across goals and optional local reminders. Applying its monthly target replaces the existing target. Current-month goal allocations and the target share one reserve; they are never added twice. No real transfer is executed.
 * **Income**: confirm payer groups and review concentration over six completed budget months, excluding refunds and own-account transfers. Missing receipts can reflect incomplete statements.
 
-**Financial independence** (under Wealth) is an editable 50/30/20 scenario: it compares percentage limits with recorded spending, sets an emergency reserve and a capital target, and folds a capital projection with explicit return, fees, inflation and emergency-first assumptions. It is a scenario, not a promise.
+**Financial independence** (under Wealth) is an editable 50/30/20 scenario: it compares percentage limits with recorded spending, sets an emergency reserve and a capital target, and charts a capital projection with explicit return, fees, inflation and emergency-first assumptions. It is a scenario, not a promise.
 
 Planning documents stay in SwiftData and are included in version-5 JSON backups. Versions 1–4 remain readable; merge preserves existing plans, and replace restores the backup's plans. Unknown or malformed planning payloads are rejected before a restore changes the store.
 
