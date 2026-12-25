@@ -165,11 +165,21 @@ struct ImportPreviewView: View {
                 Button { model.setTransfer(tx.id, true) } label: { Label(loc("It's a transfer between my own accounts"), systemImage: "arrow.left.arrow.right") }
             } label: { Text(loc("What is this?")) }
             .menuStyle(.button).fixedSize()
-            Button(loc("Keep as is")) { model.markReviewed(tx.id) }.buttonStyle(.borderless)
+            Button(loc("Keep as is")) { model.markReviewed(tx.id) }.buttonStyle(.borderless).fixedSize()
         }
     }
 
     private func row(_ tx: ImportedTransaction, review: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            mainRow(tx, review: review)
+            if review { reviewActions(tx).padding(.leading, 44) }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .opacity(tx.shouldImport ? 1 : 0.55)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func mainRow(_ tx: ImportedTransaction, review: Bool) -> some View {
         HStack(spacing: 12) {
             Button { model.toggleImport(tx.id) } label: {
                 Image(systemName: tx.shouldImport ? "checkmark.circle.fill" : "circle")
@@ -182,7 +192,8 @@ struct ImportPreviewView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     statusIcon(tx)
-                    Text(tx.merchantName).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textPrimary).lineLimit(1)
+                    Text(tx.merchantName).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.textPrimary)
+                        .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
                 Group {
                     if tx.isDuplicate {
@@ -194,10 +205,10 @@ struct ImportPreviewView: View {
                         if tx.categorySource == .learned, let reason = tx.categoryReason { Text(reason) }
                     }
                 }
-                .font(.caption).foregroundStyle(tx.needsReview ? AppTheme.warning : AppTheme.textSecondary).lineLimit(1)
+                .font(.caption).foregroundStyle(tx.needsReview ? AppTheme.warning : AppTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            if review { reviewActions(tx) }
             if tx.type == .income && !tx.isInternalTransfer && !review {
                 Text(loc("Budget month: %@", DateFormat.monthYear(tx.accountingDate())))
                     .font(.caption).foregroundStyle(AppTheme.accent)
@@ -211,16 +222,14 @@ struct ImportPreviewView: View {
             }
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(tx.isInternalTransfer ? AppTheme.textSecondary : (tx.amount > 0 ? AppTheme.positive : AppTheme.textPrimary))
-                .frame(width: 110, alignment: .trailing)
+                .fixedSize()
+                .frame(minWidth: 110, alignment: .trailing)
             Button { editing = tx.id } label: { Image(systemName: "slider.horizontal.3") }
                 .buttonStyle(.borderless).help(loc("Edit"))
                 .popover(isPresented: Binding(get: { editing == tx.id }, set: { if !$0 { editing = nil } })) {
                     EditImportedRow(model: model, id: tx.id)
                 }
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .opacity(tx.shouldImport ? 1 : 0.55)
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private func statusIcon(_ tx: ImportedTransaction) -> some View {
@@ -238,7 +247,7 @@ struct ImportPreviewView: View {
                 Label(loc("%d movements need an exchange rate", model.pendingRateCount), systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote).foregroundStyle(AppTheme.warning)
             }
-            if let message = model.errorMessage { Text(message).font(.footnote).foregroundStyle(AppTheme.negative).lineLimit(2) }
+            if let message = model.errorMessage { Text(message).font(.footnote).foregroundStyle(AppTheme.negative).fixedSize(horizontal: false, vertical: true) }
             Spacer()
             Button(loc("Select all")) { model.selectAll(true) }.buttonStyle(.borderless)
             Button(loc("Import %d movements", s.selected)) { model.commit(context: context) }

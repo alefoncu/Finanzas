@@ -34,9 +34,12 @@ struct MonthlySpendingChart: View {
                             }
                         }
                     if let selected {
-                        RuleMark(x: .value(loc("Month"), selected.month, unit: .month))
+                        // Stops just above the tallest bar, so the value sits in the headroom without the line poking through.
+                        RuleMark(x: .value(loc("Month"), selected.month, unit: .month),
+                                 yStart: .value(loc("Expenses"), 0),
+                                 yEnd: .value(loc("Expenses"), (history.map(\.expenses).max() ?? 0) * 1.03))
                             .foregroundStyle(AppTheme.textSecondary.opacity(0.35))
-                            .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                            .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                                 VStack(spacing: 2) {
                                     Text(DateFormat.shortMonth(selected.month)).font(.caption2).foregroundStyle(AppTheme.textSecondary)
                                     CurrencyText(amount: selected.expenses, font: .caption.weight(.semibold).monospacedDigit(),
@@ -52,9 +55,13 @@ struct MonthlySpendingChart: View {
                             .foregroundStyle(AppTheme.textSecondary.opacity(0.7))
                             .annotation(position: .top, alignment: .leading, spacing: 2) {
                                 Text(loc("Average %@", CurrencyFormatter.shownCompact(average))).font(.caption2).foregroundStyle(AppTheme.textSecondary)
+                                    // The label sits over the first bar: make way for the pointer's rule there.
+                                    .opacity(selected?.id == history.first?.id && selected != nil ? 0 : 1)
                             }
                     }
                 }
+                // Headroom so the value shown under the pointer never climbs onto the card's heading.
+                .chartYScale(domain: 0...max(1, (history.map(\.expenses).max() ?? 0) * 1.35))
                 .chartXSelection(value: $selectedDate)
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .month)) { _ in

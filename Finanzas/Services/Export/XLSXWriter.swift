@@ -16,7 +16,7 @@ struct XLSXStyle: Hashable {
     var fontSize: Double = 10
     var bold = false
     var italic = false
-    var fontColor = "1B2B2E"
+    var fontColor = "17181C"
     var fill: String?
     var numFmt: String?          // custom format code
     var builtinNumFmt: Int?      // e.g. 14 = locale short date
@@ -71,7 +71,7 @@ private final class XLSXStyleSheet {
     private static let dxfs = [
         "<dxf><font><color rgb=\"FFD9605A\"/></font></dxf>",
         "<dxf><font><color rgb=\"FF1F9E7E\"/></font></dxf>",
-        "<dxf><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFF3F8F7\"/><bgColor rgb=\"FFF3F8F7\"/></patternFill></fill></dxf>",
+        "<dxf><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFF5F5F2\"/><bgColor rgb=\"FFF5F5F2\"/></patternFill></fill></dxf>",
         "<dxf><font><b/><color rgb=\"FFC0392B\"/></font><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFBE4E2\"/><bgColor rgb=\"FFFBE4E2\"/></patternFill></fill></dxf>"
     ]
 
@@ -364,7 +364,7 @@ final class XLSXWorkbook {
                 pts += "<c:dPt><c:idx val=\"\(k)\"/><c:invertIfNegative val=\"0\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"\(color)\"/></a:solidFill></c:spPr></c:dPt>"
             }
             let labels = horizontal
-                ? "<c:dLbls><c:numFmt formatCode=\"\(XLSXEscape.attr(chart.valueFormat))\" sourceLinked=\"0\"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>\(txPr(size: 800, color: "56686B"))<c:showLegendKey val=\"0\"/><c:showVal val=\"1\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls>"
+                ? "<c:dLbls><c:numFmt formatCode=\"\(XLSXEscape.attr(chart.valueFormat))\" sourceLinked=\"0\"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>\(txPr(size: 800, color: "5F6368"))<c:showLegendKey val=\"0\"/><c:showVal val=\"1\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls>"
                 : ""
             let cat = s.categories.enumerated().map { "<c:pt idx=\"\($0.offset)\"><c:v>\(XLSXEscape.text($0.element))</c:v></c:pt>" }.joined()
             let val = s.values.enumerated().map { "<c:pt idx=\"\($0.offset)\"><c:v>\($0.element)</c:v></c:pt>" }.joined()
@@ -373,13 +373,13 @@ final class XLSXWorkbook {
                 + "<c:cat><c:strRef><c:f>\(XLSXEscape.text(s.categoriesRef))</c:f><c:strCache><c:ptCount val=\"\(s.categories.count)\"/>\(cat)</c:strCache></c:strRef></c:cat>"
                 + "<c:val><c:numRef><c:f>\(XLSXEscape.text(s.valuesRef))</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"\(s.values.count)\"/>\(val)</c:numCache></c:numRef></c:val></c:ser>"
         }
-        let axLine = "<c:spPr><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"C9D6D6\"/></a:solidFill></a:ln></c:spPr>"
-        let catAx = "<c:catAx><c:axId val=\"50010\"/><c:scaling><c:orientation val=\"\(horizontal ? "maxMin" : "minMax")\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"\(horizontal ? "l" : "b")\"/><c:numFmt formatCode=\"General\" sourceLinked=\"0\"/><c:majorTickMark val=\"none\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"low\"/>\(axLine)\(txPr(size: 800, color: "56686B"))<c:crossAx val=\"50020\"/><c:crosses val=\"autoZero\"/><c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/><c:noMultiLvlLbl val=\"0\"/></c:catAx>"
-        let grid = horizontal ? "" : "<c:majorGridlines><c:spPr><a:ln w=\"6350\"><a:solidFill><a:srgbClr val=\"E3ECEC\"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>"
-        let valAx = "<c:valAx><c:axId val=\"50020\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"\(horizontal ? 1 : 0)\"/><c:axPos val=\"\(horizontal ? "b" : "l")\"/>\(grid)<c:numFmt formatCode=\"\(XLSXEscape.attr(chart.valueFormat))\" sourceLinked=\"0\"/><c:majorTickMark val=\"none\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>\(txPr(size: 800, color: "56686B"))<c:crossAx val=\"50010\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"between\"/></c:valAx>"
-        let legend = chart.series.count > 1 ? "<c:legend><c:legendPos val=\"b\"/><c:overlay val=\"0\"/>\(txPr(size: 900, color: "1B2B2E"))</c:legend>" : ""
-        let title = "<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"1100\" b=\"1\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"1100\" b=\"1\"><a:solidFill><a:srgbClr val=\"0F3D3E\"/></a:solidFill>\(font)</a:rPr><a:t>\(XLSXEscape.text(chart.title))</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/></c:title>"
-        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><c:roundedCorners val=\"0\"/><c:chart>\(title)<c:autoTitleDeleted val=\"0\"/><c:plotArea><c:layout/><c:barChart><c:barDir val=\"\(horizontal ? "bar" : "col")\"/><c:grouping val=\"clustered\"/><c:varyColors val=\"0\"/>\(sers)<c:gapWidth val=\"\(horizontal ? 40 : 70)\"/><c:axId val=\"50010\"/><c:axId val=\"50020\"/></c:barChart>\(catAx)\(valAx)<c:spPr><a:noFill/></c:spPr></c:plotArea>\(legend)<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart><c:spPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"E3ECEC\"/></a:solidFill></a:ln></c:spPr>\(txPr(size: 900, color: "1B2B2E"))</c:chartSpace>"
+        let axLine = "<c:spPr><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"D3D3CE\"/></a:solidFill></a:ln></c:spPr>"
+        let catAx = "<c:catAx><c:axId val=\"50010\"/><c:scaling><c:orientation val=\"\(horizontal ? "maxMin" : "minMax")\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"\(horizontal ? "l" : "b")\"/><c:numFmt formatCode=\"General\" sourceLinked=\"0\"/><c:majorTickMark val=\"none\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"low\"/>\(axLine)\(txPr(size: 800, color: "5F6368"))<c:crossAx val=\"50020\"/><c:crosses val=\"autoZero\"/><c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/><c:noMultiLvlLbl val=\"0\"/></c:catAx>"
+        let grid = horizontal ? "" : "<c:majorGridlines><c:spPr><a:ln w=\"6350\"><a:solidFill><a:srgbClr val=\"E9E9E4\"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>"
+        let valAx = "<c:valAx><c:axId val=\"50020\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"\(horizontal ? 1 : 0)\"/><c:axPos val=\"\(horizontal ? "b" : "l")\"/>\(grid)<c:numFmt formatCode=\"\(XLSXEscape.attr(chart.valueFormat))\" sourceLinked=\"0\"/><c:majorTickMark val=\"none\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>\(txPr(size: 800, color: "5F6368"))<c:crossAx val=\"50010\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"between\"/></c:valAx>"
+        let legend = chart.series.count > 1 ? "<c:legend><c:legendPos val=\"b\"/><c:overlay val=\"0\"/>\(txPr(size: 900, color: "17181C"))</c:legend>" : ""
+        let title = "<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"1100\" b=\"1\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"1100\" b=\"1\"><a:solidFill><a:srgbClr val=\"2E2A7A\"/></a:solidFill>\(font)</a:rPr><a:t>\(XLSXEscape.text(chart.title))</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/></c:title>"
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><c:roundedCorners val=\"0\"/><c:chart>\(title)<c:autoTitleDeleted val=\"0\"/><c:plotArea><c:layout/><c:barChart><c:barDir val=\"\(horizontal ? "bar" : "col")\"/><c:grouping val=\"clustered\"/><c:varyColors val=\"0\"/>\(sers)<c:gapWidth val=\"\(horizontal ? 40 : 70)\"/><c:axId val=\"50010\"/><c:axId val=\"50020\"/></c:barChart>\(catAx)\(valAx)<c:spPr><a:noFill/></c:spPr></c:plotArea>\(legend)<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart><c:spPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"E9E9E4\"/></a:solidFill></a:ln></c:spPr>\(txPr(size: 900, color: "17181C"))</c:chartSpace>"
     }
 }
 

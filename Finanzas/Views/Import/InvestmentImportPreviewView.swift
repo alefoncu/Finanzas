@@ -44,7 +44,8 @@ struct InvestmentImportPreviewView: View {
                         }.help(item.notes)
                     }
                 }
-                if let error = model.errorMessage { Text(error).foregroundStyle(AppTheme.negative) }
+                .clipShape(.rect(cornerRadius: AppTheme.Radius.card, style: .continuous))
+                if let error = model.errorMessage { Text(error).fixedSize(horizontal: false, vertical: true).foregroundStyle(AppTheme.negative) }
                 HStack {
                     Button(loc("Start over")) { model.reset() }
                     Spacer()

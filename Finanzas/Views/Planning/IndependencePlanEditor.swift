@@ -37,7 +37,7 @@ struct IndependencePlanEditor: View {
                 }
             }
             Section(loc("Emergency reserve assumptions")) {
-                Toggle(loc("Base the reserve on monthly income, as in the video"), isOn: $plan.emergencyBasedOnSalary)
+                Toggle(loc("Base the reserve on monthly income"), isOn: $plan.emergencyBasedOnSalary)
                 if !plan.emergencyBasedOnSalary {
                     PlanningNumberField(title: loc("Essential monthly expenses"), value: $plan.essentialMonthlyExpenses)
                 }
@@ -46,13 +46,13 @@ struct IndependencePlanEditor: View {
                 Toggle(loc("Fill the emergency reserve before investing new contributions"), isOn: $plan.emergencyFirst)
                 Button(loc("Copy my existing savings plan assumptions")) { copySavingsPlan() }
                     .disabled(!records.contains { $0.kind == SavingsPlan.kind })
-                PlanningNote(text: loc("A salary-based reserve is the video's reference. Expense-based coverage uses your essential costs. Existing goals and savings balances are never added to investment capital."))
+                PlanningNote(text: loc("With income as the basis, the reserve is counted in salaries. Expense-based coverage uses your essential costs. Existing goals and savings balances are never added to investment capital."))
             }
             Section(loc("Capital target and investment horizon")) {
                 Toggle(loc("Use monthly income as the replacement target"), isOn: $plan.useSalaryAsTarget)
                 if !plan.useSalaryAsTarget { PlanningNumberField(title: loc("Desired monthly income in today's money"), value: $plan.desiredMonthlyIncome) }
                 PlanningNumberField(title: loc("Annual withdrawal assumption (%)"), value: $plan.withdrawalPercent)
-                PlanningNote(text: loc("4% gives the video's monthly income ×300. This withdrawal assumption is separate from the return used to accumulate capital."))
+                PlanningNote(text: loc("A 4% withdrawal is the same as multiplying monthly income by 300. This withdrawal assumption is separate from the return used to accumulate capital."))
                 PlanningNumberField(title: loc("Current invested capital"), value: $plan.investedCapital)
                 Button(loc("Use the confirmed portfolio value")) {
                     plan.investedCapital = InvestmentAnalytics.portfolioValueEUR(positions)

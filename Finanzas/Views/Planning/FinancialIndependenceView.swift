@@ -86,7 +86,7 @@ struct FinancialIndependenceView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Circle().fill(part.3).frame(width: 8, height: 8)
-                            Text(part.0 + " · " + CurrencyFormatter.percent(part.2 / 100, digits: 0)).font(.callout)
+                            Text((part.0 + " · " + CurrencyFormatter.percent(part.2 / 100, digits: 0)).keepingSeparators).font(.callout)
                         }
                         .foregroundStyle(AppTheme.textSecondary)
                         Text(CurrencyFormatter.shown(part.1)).font(.title3.weight(.semibold).monospacedDigit())
@@ -158,6 +158,7 @@ struct FinancialIndependenceView: View {
                 }
             }
         }
+        .labeledContentStyle(SummaryRowStyle())
     }
 
     private func comparisonRow(_ title: String, spent: Double, limit: Double) -> some View {
@@ -166,6 +167,7 @@ struct FinancialIndependenceView: View {
             ProgressBar(progress: limit > 0 ? max(0, spent) / limit : 0)
             if spent > limit { Text(loc("Above the chosen limit by %@", CurrencyFormatter.shown(spent - limit))).font(.caption).foregroundStyle(AppTheme.negative) }
         }
+        .labeledContentStyle(SummaryRowStyle())
     }
 
     private var reserve: some View {
@@ -179,6 +181,7 @@ struct FinancialIndependenceView: View {
                 Button(loc("Open my savings plan")) { router.selection = .goals }.buttonStyle(SecondaryButtonStyle())
             }
         }
+        .labeledContentStyle(SummaryRowStyle())
     }
 
     private var projection: some View {
@@ -232,6 +235,7 @@ struct FinancialIndependenceView: View {
             }
             PlanningNote(text: loc("Constant nominal contributions at month end. Returns are compounded monthly after the annual fee assumption; inflation adjusts purchasing power and the target. Taxes on investment sales, market volatility and withdrawal sustainability are not modelled."))
         }
+        .labeledContentStyle(SummaryRowStyle())
     }
 
     private func save(_ value: FinancialIndependencePlan) {

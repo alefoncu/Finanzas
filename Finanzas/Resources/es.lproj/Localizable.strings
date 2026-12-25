@@ -631,7 +631,7 @@
 "Lock with Touch ID or password" = "Bloquear con Touch ID o contraseña";
 "Made on %@" = "Hecha el %@";
 "Matches %d existing movements; %d would change category." = "Coincide con %d movimientos existentes; %d cambiarían de categoría.";
-"Matches movements named" = "Coincide con movimientos llamados";
+"Matches movements named" = "Nombre en movimientos";
 "Merchant or description" = "Comercio o descripción";
 "Money you move between your own accounts (for example BBVA ↔ Revolut) is not income or an expense. To spot those transfers, Finanzas needs your name as it appears in transfers." = "El dinero que mueves entre tus propias cuentas (por ejemplo BBVA ↔ Revolut) no es un ingreso ni un gasto. Para detectar esos traspasos, Finanzas necesita tu nombre tal como aparece en las transferencias.";
 "Month by month" = "Mes a mes";
@@ -1225,16 +1225,16 @@
 "2 · Monthly saving and investment" = "2 · Ahorro e inversión mensual";
 "3 · Emergency reserve target" = "3 · Objetivo del fondo de emergencia";
 "4 · Wants and leisure limit" = "4 · Límite de ocio y deseos";
-"4% gives the video's monthly income ×300. This withdrawal assumption is separate from the return used to accumulate capital." = "El 4 % equivale a multiplicar los ingresos mensuales por 300, como en el vídeo. Esta hipótesis de retirada es independiente de la rentabilidad usada para acumular capital.";
+"A 4% withdrawal is the same as multiplying monthly income by 300. This withdrawal assumption is separate from the return used to accumulate capital." = "Retirar un 4 % equivale a multiplicar los ingresos mensuales por 300. Esta hipótesis de retirada es independiente de la rentabilidad usada para acumular capital.";
 "5 · Needs and fixed essentials limit" = "5 · Límite de necesidades y gastos esenciales";
-"A salary-based reserve is the video's reference. Expense-based coverage uses your essential costs. Existing goals and savings balances are never added to investment capital." = "El vídeo toma el sueldo como referencia para la reserva. La cobertura por gastos usa tus costes esenciales. Las metas y los ahorros existentes nunca se suman al capital invertido.";
+"With income as the basis, the reserve is counted in salaries. Expense-based coverage uses your essential costs. Existing goals and savings balances are never added to investment capital." = "Con los ingresos como base, la reserva se cuenta en sueldos. La cobertura por gastos usa tus costes esenciales. Las metas y los ahorros existentes nunca se suman al capital invertido.";
 "Above the chosen limit by %@" = "Supera el límite elegido en %@";
 "Account fees over the term" = "Comisiones de la cuenta durante el plazo";
 "Annual investment fee assumption (%)" = "Comisión anual de inversión supuesta (%)";
 "Annual withdrawal assumption (%)" = "Retirada anual supuesta (%)";
 "Assumed annual gross return (%)" = "Rentabilidad bruta anual supuesta (%)";
 "Assumed annual inflation (%)" = "Inflación anual supuesta (%)";
-"Base the reserve on monthly income, as in the video" = "Calcular la reserva con los ingresos mensuales, como en el vídeo";
+"Base the reserve on monthly income" = "Calcular la reserva con los ingresos mensuales";
 "Based on the video's 50/30/20 example. Percentages, emergency coverage and investment assumptions are editable; this is a scenario, not a promise of financial independence." = "Basado en el ejemplo 50/30/20 del vídeo. Puedes editar porcentajes, cobertura y supuestos de inversión; es un escenario, no una promesa de independencia financiera.";
 "Budgeting guidance · Finanzas para Todos" = "Guía de presupuesto · Finanzas para Todos";
 "Calculation sources and assumptions" = "Fuentes y supuestos de cálculo";
@@ -1747,3 +1747,4 @@
 "next %@" = "próximo %@";
 "Data" = "Datos";
 "At your current pace you may finish the month about %@ short." = "A tu ritmo actual podrías terminar el mes con un déficit de unos %@.";
+"Rainy day" = "Imprevistos";

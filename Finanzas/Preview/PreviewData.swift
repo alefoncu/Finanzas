@@ -15,6 +15,7 @@ enum PreviewData {
     }
 
     static func populate(_ context: ModelContext, now: Date = Date(), calendar: Calendar = .current) {
+        if CommandLine.arguments.contains("-seedEmpty") { return }     // review the empty states
         let monthStart = calendar.startOfMonth(for: now)
         func day(_ d: Int, monthsAgo: Int = 0) -> Date {
             let base = calendar.addingMonths(-monthsAgo, to: monthStart)
@@ -109,7 +110,35 @@ enum PreviewData {
         }
 
         context.insert(MerchantCategoryRule(merchantPattern: "El Corte Inglés", category: .clothing))
+        if CommandLine.arguments.contains("-seedStress") { stress(context) }
         try? context.save()
+    }
+
+    /// `-seedStress`: very long names and seven-figure amounts, to review layouts where they break first.
+    private static func stress(_ context: ModelContext) {
+        try? context.save()
+        for tx in (try? context.fetch(FetchDescriptor<FinanceTransaction>())) ?? [] {
+            tx.amount *= 1_000
+            tx.merchantName = (tx.merchantName ?? "") + " Internacional de Distribución y Servicios Mediterráneos"
+        }
+        for loan in (try? context.fetch(FetchDescriptor<Loan>())) ?? [] {
+            loan.name += " para la reforma integral de la vivienda habitual"
+            loan.lender += " Establecimiento Financiero de Crédito"
+            loan.originalPrincipal *= 300; loan.currentBalance *= 300; loan.monthlyPayment *= 300
+        }
+        for position in (try? context.fetch(FetchDescriptor<InvestmentPosition>())) ?? [] {
+            position.name += " Accumulating UCITS Shares Class"
+            position.quantity *= 100
+        }
+        for goal in (try? context.fetch(FetchDescriptor<SavingsGoal>())) ?? [] {
+            goal.name += " con toda la familia durante el verano"
+            goal.targetAmount *= 1_000; goal.startingAmount *= 1_000
+        }
+        for payment in (try? context.fetch(FetchDescriptor<RecurringPayment>())) ?? [] {
+            payment.name += " — cuota premium familiar anual"
+            payment.amount *= 1_000
+        }
+        for budget in (try? context.fetch(FetchDescriptor<Budget>())) ?? [] { budget.monthlyLimit *= 1_000 }
     }
 }
 #endif

@@ -88,8 +88,8 @@ struct IncomeSourcesView: View {
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(source.name).font(.body.weight(.medium))
-                                Text((source.confirmed ? loc("Confirmed source") : loc("Suggested payer group")) + " · "
-                                     + loc("%@ of recorded income · %d of 6 months with receipts", CurrencyFormatter.percent(source.share, digits: 0), source.monthsWithIncome))
+                                Text(((source.confirmed ? loc("Confirmed source") : loc("Suggested payer group")) + " · "
+                                      + loc("%@ of recorded income · %d of 6 months with receipts", CurrencyFormatter.percent(source.share, digits: 0), source.monthsWithIncome)).keepingSeparators)
                                     .font(.callout).foregroundStyle(AppTheme.textSecondary)
                             }
                             Spacer(minLength: 8)

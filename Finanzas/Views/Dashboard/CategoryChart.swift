@@ -56,7 +56,7 @@ struct CategoryChart: View {
                         CurrencyText(amount: total, font: AppTheme.amountFont(.title2))
                             .lineLimit(1).minimumScaleFactor(0.65)
                     }
-                    .frame(width: rect.width * 0.65)
+                    .frame(width: min(rect.width, rect.height) * 0.65)
                     .position(x: rect.midX, y: rect.midY)
                 }
             }
