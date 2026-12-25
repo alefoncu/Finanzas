@@ -76,3 +76,6 @@
 "%@ left for %d days after your commitments (estimate) [one:2]" = "%@ left for %d day after your commitments (estimate)";
 "In %d days [one]" = "In %d day";
 "Over the last %d weeks, %@ was your lightest day for everyday spending: about %@ on average. [one]" = "Over the last week, %2$@ was your lightest day for everyday spending: about %3$@ on average.";
+"Income (one entry)" = "Income";
+"Data" = "Data";
+"At your current pace you may finish the month about %@ short." = "At your current pace you may finish the month about %@ short.";

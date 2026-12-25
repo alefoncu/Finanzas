@@ -119,7 +119,7 @@ struct FinanzasApp: App {
         Settings {
             Group {
                 if let container {
-                    NavigationStack { SettingsView() }
+                    SettingsView()
                         .frame(width: 560, height: 680)
                         .modelContainer(container)
                         .environment(router)

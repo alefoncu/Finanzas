@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
 
-// Hallmark · native workbench · existing AppTheme tokens and system typography.
-// Pre-emit critique: philosophy 5, hierarchy 5, execution 4, specificity 5, restraint 5, variety 4.
 struct LoansView: View {
     @Query(sort: \Loan.createdAt) private var loans: [Loan]
     @Query private var transactions: [FinanceTransaction]
@@ -12,7 +10,6 @@ struct LoansView: View {
     @State private var showCardPayments = false
     @State private var filter = 0
     @State private var sortOrder = 0
-    @State private var showMoreDebt = false
     @State private var showDebtPlan = false
     @Query private var records: [PlanningRecord]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -40,7 +37,7 @@ struct LoansView: View {
         NavigationStack {
             GeometryReader { geometry in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
                         if loans.isEmpty {
                             EmptyStateView(
                                 symbol: "creditcard", title: loc("No active loans."),
@@ -49,7 +46,7 @@ struct LoansView: View {
                             )
                         } else {
                             summary(wide: geometry.size.width > 760)
-                            portfolio(wide: geometry.size.width > 1040)
+                            portfolio(wide: geometry.size.width > 820)
                             cardPayments
                             if activeLoans.count > 1 {
                                 DisclosureGroup(isExpanded: $showDebtPlan) {
@@ -61,7 +58,7 @@ struct LoansView: View {
                             }
                             if !paidOffLoans.isEmpty {
                                 DisclosureGroup(isExpanded: $showPaidOff) {
-                                    loanList(paidOffLoans, wide: geometry.size.width > 1040)
+                                    loanList(paidOffLoans, wide: geometry.size.width > 820)
                                         .padding(.top, 12)
                                 } label: {
                                     Text(loc("Paid-off loans (%@)", String(paidOffLoans.count)))
@@ -74,7 +71,7 @@ struct LoansView: View {
                         }
                     }
                     .padding(AppTheme.Spacing.screen)
-                    .contentColumn(maxWidth: 1160)
+                    .contentColumn()
                 }
             }
             .screenBackground()
@@ -84,7 +81,7 @@ struct LoansView: View {
                     selected: filter, select: { filter = $0 }))
             ], primary: TouchBarButton(id: "newLoan", title: loc("Add loan"), symbol: "plus", prominent: true,
                                        action: { showAdd = true }), isPresented: showAdd)
-            .navigationTitle(loc("Loans and credit cards"))
+            .navigationTitle(loc("Loans"))
             .navigationDestination(for: FinanceTransaction.self) { TransactionDetailView(transaction: $0) }
             .navigationDestination(for: Loan.self) { LoanDetailView(loan: $0) }
             .toolbar {
@@ -92,7 +89,6 @@ struct LoansView: View {
                     Button { showAdd = true } label: { Label(loc("Add loan"), systemImage: "plus") }
                 }
             }
-            .settingsToolbar()
             .sheet(isPresented: $showAdd) { AddLoanView() }
         }
     }
@@ -149,55 +145,45 @@ struct LoansView: View {
     }
 
     private func summary(wide: Bool) -> some View {
-        FinanceCard(padding: 24) {
-            VStack(alignment: .leading, spacing: 24) {
-                let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 32))
-                                  : AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
-                layout {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(loc("Total outstanding debt")).eyebrowStyle()
-                        FittingCurrencyText(amount: LoanAnalytics.totalDebt(loans), sizes: (38, 30, 24))
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 24, alignment: .topLeading)], alignment: .leading, spacing: 18) {
-                        summaryMetric(loc("Total monthly payments"), value: CurrencyFormatter.shown(LoanAnalytics.totalMonthlyPayments(loans)), symbol: "calendar")
-                        if let next = nextDueLoan {
-                            summaryMetric(loc("Next payment"), value: DateFormat.dayMonth(next.nextPaymentDate) + " · " + CurrencyFormatter.shown(next.monthlyPayment), symbol: "bell")
-                        }
-                        if let free = LoanAnalytics.debtFreeDate(loans) {
-                            summaryMetric(loc("Debt-free around"), value: DateFormat.monthYear(free).uppercasingFirstLetter, symbol: "flag.checkered")
-                                .help(loc("An estimate at the current payments; it changes if you pay extra."))
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if activeLoans.count > 1 {
-                    DisclosureGroup(isExpanded: $showMoreDebt) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        summaryMetric(loc("Weighted average interest rate"), value: CurrencyFormatter.percent(LoanAnalytics.weightedAverageInterestRate(loans) / 100, digits: 2), symbol: "percent")
-                        Text(loc("Debt distribution")).eyebrowStyle()
-                        GeometryReader { geometry in
-                            HStack(spacing: 3) {
-                                ForEach(Array(activeLoans.enumerated()), id: \.element.id) { index, loan in
-                                    NavigationLink(value: loan) {
-                                        Rectangle().fill(AppTheme.chartPalette[index % AppTheme.chartPalette.count])
-                                            .frame(width: max(0, geometry.size.width - CGFloat(activeLoans.count - 1) * 3) * loan.currentBalance / LoanAnalytics.totalDebt(loans))
-                                    }
-                                    .buttonStyle(.plain)
-                                    .help(loan.name + " · " + CurrencyFormatter.shown(loan.currentBalance))
-                                    .accessibilityLabel(loan.name + " · " + CurrencyFormatter.shown(loan.currentBalance))
-                                }
-                            }.clipShape(Capsule())
-                        }.frame(height: 10)
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 18) { distributionLegend }
-                            VStack(alignment: .leading, spacing: 8) { distributionLegend }
-                        }
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
+            FinanceCard(padding: 24) {
+                HeroAmount(label: loc("Total outstanding debt"), amount: LoanAnalytics.totalDebt(loans)) {
+                    if activeLoans.count > 1 {
+                        Text(loc("Weighted average interest rate") + ": "
+                             + CurrencyFormatter.percent(LoanAnalytics.weightedAverageInterestRate(loans) / 100, digits: 2))
+                            .font(.callout).foregroundStyle(AppTheme.textSecondary)
+                        distributionBar.padding(.top, 8)
                     }
-                    .padding(.top, 10)
-                    } label: {
-                        Text(loc("More data")).font(.subheadline.weight(.medium))
-                    }
-                    .tint(AppTheme.accent)
                 }
+            }
+            TileRow {
+                StatTile(title: loc("Total monthly payments"), value: CurrencyFormatter.shown(LoanAnalytics.totalMonthlyPayments(loans)))
+                if let next = nextDueLoan {
+                    StatTile(title: loc("Next payment"), value: DateFormat.dayMonth(next.nextPaymentDate),
+                             note: next.name + " · " + CurrencyFormatter.shown(next.monthlyPayment))
+                }
+                if let free = LoanAnalytics.debtFreeDate(loans) {
+                    StatTile(title: loc("Debt-free around"), value: DateFormat.monthYear(free).uppercasingFirstLetter,
+                             note: loc("At the current payments"))
+                }
+            }
+        }
+    }
+
+    private var distributionBar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geometry in
+                HStack(spacing: 2) {
+                    ForEach(Array(activeLoans.enumerated()), id: \.element.id) { index, loan in
+                        AppTheme.chartPalette[index % AppTheme.chartPalette.count]
+                            .frame(width: max(0, geometry.size.width - CGFloat(activeLoans.count - 1) * 2) * loan.currentBalance / max(LoanAnalytics.totalDebt(loans), 0.01))
+                    }
+                }.clipShape(Capsule())
+            }
+            .frame(height: 10).accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { distributionLegend }
+                VStack(alignment: .leading, spacing: 6) { distributionLegend }
             }
         }
     }
@@ -213,36 +199,21 @@ struct LoansView: View {
         }
     }
 
-    private func summaryMetric(_ title: String, value: String, symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(title, systemImage: symbol).font(.caption).foregroundStyle(AppTheme.textSecondary)
-                .lineLimit(2, reservesSpace: true)
-            Text(value).font(AppTheme.amountFont(.title2)).foregroundStyle(AppTheme.textPrimary)
-                .lineLimit(1)
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     private func portfolio(wide: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 10) {
             if activeLoans.isEmpty {
                 FinanceCard {
                     Label(loc("All your loans are paid off."), systemImage: "checkmark.circle")
                         .foregroundStyle(AppTheme.positive).padding(.vertical, 12)
                 }
             } else {
-                portfolioControls
+                if activeLoans.count > 1 { portfolioControls }
                 if visibleLoans.isEmpty {
                     FinanceCard {
                         Text(loc("No loans match this filter.")).foregroundStyle(AppTheme.textSecondary).padding(.vertical, 20)
                     }
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 16, alignment: .top)], alignment: .leading, spacing: 16) {
-                        ForEach(visibleLoans) { loan in
-                            NavigationLink(value: loan) { LoanPortfolioCard(loan: loan) }
-                                .buttonStyle(PressableStyle())
-                                .help(loc("Open loan details"))
-                        }
-                    }
+                    loanList(visibleLoans, wide: wide)
                 }
             }
         }
@@ -318,83 +289,6 @@ struct LoansView: View {
     }
 }
 
-private struct LoanPortfolioCard: View {
-    let loan: Loan
-    @State private var hovered = false
-
-    var body: some View {
-        FinanceCard(padding: 22) {
-            VStack(alignment: .leading, spacing: 20) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: loan.isRevolving ? "creditcard" : "building.columns")
-                        .font(.title3).foregroundStyle(AppTheme.accent)
-                        .frame(width: 42, height: 42)
-                        .background(AppTheme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(loan.name).font(.headline).foregroundStyle(AppTheme.textPrimary).lineLimit(2)
-                        Text(loan.isRevolving ? loc("%@ · Revolving", loan.lender) : loan.lender)
-                            .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "arrow.up.right").font(.subheadline.weight(.medium))
-                        .foregroundStyle(hovered ? AppTheme.accent : AppTheme.textSecondary)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(loc("Outstanding debt")).eyebrowStyle()
-                    CurrencyText(amount: loan.currentBalance, font: AppTheme.amountFont(.largeTitle))
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(loc("Repayment progress"))
-                        Spacer()
-                        Text(loan.originalPrincipalKnown ? CurrencyFormatter.percent(LoanAnalytics.percentagePaid(loan), digits: 0) : "—")
-                            .foregroundStyle(AppTheme.accent)
-                    }.font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    ProgressBar(progress: loan.originalPrincipalKnown ? LoanAnalytics.percentagePaid(loan) : 0,
-                                tint: AppTheme.accent, height: 6)
-                    // Always reserve the line so side-by-side cards keep their rows aligned.
-                    Text(loc("Original principal not confirmed")).font(.caption2).foregroundStyle(AppTheme.textSecondary)
-                        .opacity(loan.originalPrincipalKnown ? 0 : 1).accessibilityHidden(loan.originalPrincipalKnown)
-                }
-                HStack {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(loc("Monthly payment")).eyebrowStyle()
-                        CurrencyText(amount: loan.monthlyPayment, font: AppTheme.amountFont(.headline))
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 6) {
-                        Text(loc("TIN")).eyebrowStyle()
-                        Text(CurrencyFormatter.percent(loan.annualInterestRate / 100, digits: 2))
-                            .font(AppTheme.amountFont(.headline)).foregroundStyle(AppTheme.textPrimary)
-                    }
-                }
-                Divider().overlay(AppTheme.separator)
-                HStack {
-                    Label(loc("Next payment"), systemImage: "calendar").foregroundStyle(AppTheme.textSecondary)
-                    Spacer()
-                    let countdown = LoanDueText.make(loan)
-                    HStack(spacing: 6) {
-                        Text(loan.nextPaymentConfirmed ? DateFormat.dayMonth(loan.nextPaymentDate) : loc("Pending confirmation"))
-                            .foregroundStyle(loan.nextPaymentConfirmed ? AppTheme.textPrimary : AppTheme.warning)
-                        if let countdown {
-                            Text(countdown.text).font(.caption2.weight(.semibold))
-                                .padding(.horizontal, 7).padding(.vertical, 2)
-                                .foregroundStyle(countdown.urgent ? AppTheme.warning : AppTheme.textSecondary)
-                                .background((countdown.urgent ? AppTheme.warningFill.opacity(0.18) : AppTheme.cardSecondary), in: Capsule())
-                        }
-                    }
-                }.font(.caption.weight(.medium))
-            }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: AppTheme.Radius.card)
-                .strokeBorder(hovered ? AppTheme.accent.opacity(0.5) : .clear, lineWidth: 1)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: AppTheme.Radius.card))
-        .onHover { hovered = $0 }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 private struct LoanOverviewRow: View {
     let loan: Loan
     let wide: Bool
@@ -426,7 +320,7 @@ private struct LoanOverviewRow: View {
                 }
             }
         }
-        .padding(.horizontal, 22).padding(.vertical, 20)
+        .padding(.horizontal, 22).padding(.vertical, 14)
         .background(hovered ? AppTheme.cardSecondary.opacity(0.55) : AppTheme.card)
         .contentShape(Rectangle())
         .onHover { hovered = $0 }

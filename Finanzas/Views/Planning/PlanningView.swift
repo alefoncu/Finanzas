@@ -11,14 +11,6 @@ enum PlanningTab: String, CaseIterable, Identifiable {
         case .independence: return loc("Financial independence")
         }
     }
-    /// Short label so all five areas fit as segments in a typical window.
-    var shortTitle: String {
-        switch self {
-        case .savings: return loc("Savings")
-        case .income: return loc("Income")
-        case .independence: return loc("Independence")
-        }
-    }
 }
 
 struct PlanningView: View {
@@ -43,22 +35,21 @@ struct PlanningView: View {
     var body: some View {
         @Bindable var router = router
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    if let readError { Text(readError).foregroundStyle(AppTheme.negative) }
-                    else {
-                        content
-                    }
-                }
-                .padding(AppTheme.Spacing.screen)
-                .contentColumn(maxWidth: 1080)
+            PageScroll {
+                if let readError { Text(readError).foregroundStyle(AppTheme.negative) }
+                else { content }
             }
-            .screenBackground()
             .financeTouchBar(context: "planning", primary: planningTouchBarPrimary, isPresented: showCreateGoal)
             .navigationTitle(tab.title)
             .navigationDestination(for: FinanceTransaction.self) { TransactionDetailView(transaction: $0) }
             .navigationDestination(for: SavingsGoal.self) { GoalDetailView(goal: $0) }
-            .settingsToolbar()
+            .toolbar {
+                if tab == .savings {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { showCreateGoal = true } label: { Label(loc("Create goal"), systemImage: "plus") }
+                    }
+                }
+            }
         }
     }
 
@@ -69,19 +60,18 @@ struct PlanningView: View {
                                   action: { showCreateGoal = true })
         case .income:
             return TouchBarButton(id: "planningAction", title: loc("Fixed expenses"), symbol: "repeat",
-                                  action: { router.selection = .commitments; router.commitmentTab = .recurring })
+                                  action: { router.selection = .recurring })
         case .independence:
             return TouchBarButton(id: "planningAction", title: loc("Investments"), symbol: "chart.line.uptrend.xyaxis",
-                                  action: { router.selection = .wealth; router.wealthTab = .investments })
+                                  action: { router.selection = .investments })
         }
     }
 
     @ViewBuilder private var content: some View {
         switch tab {
         case .savings:
-            VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
+            VStack(alignment: .leading, spacing: 32) {
                 GoalsView(showAdd: $showCreateGoal)
-                Divider()
                 SavingsPlanningView(records: records, transactions: transactions, goals: goals, contributions: contributions)
             }
         case .income:

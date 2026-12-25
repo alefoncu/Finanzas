@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
 
-// Hallmark · native ledger · shared blue tokens / system typography.
-// Pre-emit critique: Philosophy 4, Hierarchy 5, Execution 4, Specificity 5, Restraint 5, Variety 4.
 struct TransactionsView: View {
     @Query(sort: \FinanceTransaction.date, order: .reverse) private var transactions: [FinanceTransaction]
     @Environment(\.modelContext) private var context
@@ -23,8 +21,6 @@ struct TransactionsView: View {
     @State private var newTagText = ""
     @State private var bulkMessage: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Short windows get a tighter header so the list keeps room for rows.
-    @State private var compact = false
 
     var body: some View {
         NavigationStack {
@@ -51,7 +47,6 @@ struct TransactionsView: View {
                     list
                 }
             }
-            .onGeometryChange(for: Bool.self) { $0.size.height < 680 } action: { compact = $0 }
             .screenBackground()
             .financeTouchBar(context: "transactions", items: touchBarItems, principal: "period",
                              isPresented: confirmBulkDelete || showNewTag || pendingDelete != nil)
@@ -78,7 +73,12 @@ struct TransactionsView: View {
                         .help(loc("Add transaction"))
                 }
             }
-            .settingsToolbar()
+            .onChange(of: router.inspectRequest, initial: true) { _, request in
+                guard let request else { return }
+                selection = request
+                router.inspectRequest = nil
+            }
+            .onChange(of: filter) { selection = nil }
             .refreshOnFinanceSave(id: filter) {
                 groups = TransactionFilter.groupedByDay(filter.apply(to: transactions))
                 allTags = TagAnalytics.allTags(transactions)
@@ -128,7 +128,7 @@ struct TransactionsView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: compact ? 12 : 20) {
+        VStack(alignment: .leading, spacing: 12) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 32) {
                     monthNavigation
@@ -153,7 +153,7 @@ struct TransactionsView: View {
             }
         }
         .padding(16)
-        .frame(maxWidth: 1160, alignment: .leading)
+        .frame(maxWidth: AppTheme.contentWidth, alignment: .leading)
         .frame(maxWidth: .infinity)
         .background(AppTheme.card)
         .overlay(alignment: .bottom) { AppTheme.separator.frame(height: 1) }
@@ -174,7 +174,7 @@ struct TransactionsView: View {
     private var monthPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                Text(DateFormat.monthYear(filter.month))
+                Text(DateFormat.monthYear(filter.month).uppercasingFirstLetter)
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(AppTheme.textPrimary)
                     .fixedSize()
@@ -229,12 +229,12 @@ struct TransactionsView: View {
         return HStack(spacing: 24) {
             switch filter.kind {
             case .all:
-                total(loc("Income"), amount: income, color: AppTheme.positive)
+                total(loc("Income"), amount: income, color: income > 0 ? AppTheme.positive : AppTheme.textPrimary)
                 total(loc("Expenses"), amount: expenses, color: AppTheme.textPrimary)
                 Rectangle().fill(AppTheme.separator).frame(width: 1, height: 40)
                 total(loc("Net"), amount: income - expenses, color: AppTheme.textPrimary)
             case .income:
-                total(loc("Income"), amount: income, color: AppTheme.positive)
+                total(loc("Income"), amount: income, color: income > 0 ? AppTheme.positive : AppTheme.textPrimary)
             case .expense:
                 total(loc("Expenses"), amount: expenses, color: AppTheme.textPrimary)
             case .transfer:
@@ -252,15 +252,45 @@ struct TransactionsView: View {
         }
     }
 
+    /// Below this width a row opens its detail on top of the list instead of beside it.
+    private static let paneThreshold: CGFloat = 760
+    private static let paneWidth: CGFloat = 320
+
+    private var inspected: FinanceTransaction? {
+        guard !selecting, let selection else { return nil }
+        return transactions.first { $0.id == selection }
+    }
+
     private var list: some View {
         GeometryReader { geometry in
-            let wide = geometry.size.width >= 900
+            let beside = geometry.size.width >= Self.paneThreshold
+            let shown = beside ? inspected : nil
+            HStack(spacing: 0) {
+                listColumn(wide: geometry.size.width - (shown == nil ? 0 : Self.paneWidth) >= 900, beside: beside)
+                if let shown {
+                    AppTheme.separator.frame(width: 1)
+                    TransactionDetailView(transaction: shown, onClose: { selection = nil })
+                        .id(shown.id)
+                        .frame(width: Self.paneWidth)
+                        .background(AppTheme.background)
+                }
+            }
+        }
+    }
+
+    private func listColumn(wide: Bool, beside: Bool) -> some View {
             VStack(spacing: 0) {
                 List(selection: $selection) {
                     ForEach(groups) { group in
-                        Section {
+                            Text(DateFormat.weekdayDayMonth(group.day).uppercasingFirstLetter)
+                                .font(.callout.weight(.semibold))
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .padding(.top, 10)
+                                .listRowSeparator(.hidden)
+                                .selectionDisabled()
+                                .accessibilityAddTraits(.isHeader)
                             ForEach(group.transactions) { tx in
-                                row(tx, wide: wide)
+                                row(tx, wide: wide, beside: beside)
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) { pendingDelete = tx } label: { Label(loc("Delete"), systemImage: "trash") }
                                 }
@@ -268,11 +298,6 @@ struct TransactionsView: View {
                                     Button(role: .destructive) { pendingDelete = tx } label: { Label(loc("Delete"), systemImage: "trash") }
                                 }
                             }
-                        } header: {
-                            Text(DateFormat.weekdayDayMonth(group.day))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(AppTheme.textSecondary)
-                        }
                     }
                 }
                 .listStyle(.inset)
@@ -288,28 +313,33 @@ struct TransactionsView: View {
                 }
             }
             .animation(reduceMotion ? nil : AppTheme.Motion.layout, value: selecting)
-            .frame(maxWidth: 1160)
+            .frame(maxWidth: AppTheme.contentWidth)
             .frame(maxWidth: .infinity)
-        }
     }
 
     @ViewBuilder
-    private func row(_ tx: FinanceTransaction, wide: Bool) -> some View {
+    private func row(_ tx: FinanceTransaction, wide: Bool, beside: Bool) -> some View {
         if selecting {
             Button { togglePicked(tx) } label: {
                 HStack(spacing: 12) {
                     Image(systemName: picked.contains(tx.id) ? "checkmark.circle.fill" : "circle")
                         .font(.title3).foregroundStyle(picked.contains(tx.id) ? AppTheme.accent : AppTheme.textSecondary)
                         .accessibilityHidden(true)
-                    TransactionRow(transaction: tx, showAccount: true, ledgerLayout: true, wideLayout: wide).padding(.vertical, 8)
+                    TransactionRow(transaction: tx, showAccount: true, ledgerLayout: true, wideLayout: wide).padding(.vertical, 3)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(picked.contains(tx.id) ? .isSelected : [])
+        } else if beside {
+            TransactionRow(transaction: tx, showAccount: true, ledgerLayout: true, wideLayout: wide)
+                .padding(.vertical, 3)
+                .contentShape(Rectangle())
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { selection = tx.id }
         } else {
             NavigationLink(value: tx) {
-                TransactionRow(transaction: tx, showAccount: true, ledgerLayout: true, wideLayout: wide).padding(.vertical, 8)
+                TransactionRow(transaction: tx, showAccount: true, ledgerLayout: true, wideLayout: wide).padding(.vertical, 3)
             }
         }
     }

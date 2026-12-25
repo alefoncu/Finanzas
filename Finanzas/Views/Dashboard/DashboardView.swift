@@ -1,5 +1,3 @@
-// Hallmark · Workbench · native macOS · existing teal tokens
-// Pre-emit critique: Philosophy 5 · Hierarchy 5 · Execution 4 · Specificity 5 · Restraint 5 · Variety 4
 import SwiftUI
 import SwiftData
 
@@ -16,7 +14,6 @@ struct DashboardView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppRouter.self) private var router
     @Environment(AppLockController.self) private var lock
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppPreferences.openingBalanceKey) private var openingBalance = 0.0
     @AppStorage(AppPreferences.savingsTargetKey) private var savingsTarget = 0.0
@@ -24,8 +21,6 @@ struct DashboardView: View {
     @State private var snapshot = DashboardSnapshot(month: Date())
     @State private var hasLoadedSnapshot = false
     @State private var now = Date()
-    // Analysis stays folded by default; the choice is remembered.
-    @AppStorage("dashboardDetailExpanded") private var showDetail = false
     @State private var backupPending = false
     @AppStorage("dismissedRecurringSuggestions") private var dismissedRaw = ""
     @AppStorage("dashboard.reviewedNotices") private var reviewedNotices = "[]"
@@ -49,26 +44,22 @@ struct DashboardView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            PageScroll {
                 if !snapshot.hasTransactions && loans.isEmpty && positions.isEmpty {
-                    emptyState.padding(AppTheme.Spacing.screen).contentColumn(maxWidth: 640)
+                    emptyState
                 } else {
-                    VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
-                        dashboardLayout
-                    }
-                    .padding(AppTheme.Spacing.screen)
-                    .contentColumn(maxWidth: 1240)
+                    dashboardLayout
                 }
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
-            .screenBackground()
             .financeTouchBar(context: "dashboard", items: [
                 .button(TouchBarButton(id: "notices", title: loc("Notices"),
                     symbol: noticeCount > 0 ? "bell.badge" : "bell", action: { router.showDashboardNotices = true })),
                 .button(TouchBarButton(id: "importStatement", title: loc("Import statement"), symbol: "square.and.arrow.down",
                     action: { router.showImport = true }))
             ])
-            .navigationTitle(DateFormat.monthYear(now))
+            .navigationTitle(loc("Dashboard"))
+            .navigationSubtitle(DateFormat.monthYear(now).uppercasingFirstLetter)
             .sheet(isPresented: Binding(get: { router.showDashboardNotices }, set: { router.showDashboardNotices = $0 }), onDismiss: {
                 // Closing with Escape postpones interruptions too; the bell stays available.
                 snoozedUntil = Date().addingTimeInterval(24 * 60 * 60).timeIntervalSince1970
@@ -85,12 +76,7 @@ struct DashboardView: View {
                     .help(loc("Review your financial notices"))
                     .accessibilityLabel(noticeCount > 0 ? loc("Notices (%d)", noticeCount) : loc("Notices"))
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button { router.showAddTransaction = true } label: { Label(loc("Add"), systemImage: "plus") }
-                        .help(loc("Add transaction"))
-                }
             }
-            .settingsToolbar()
             .navigationDestination(for: FinanceTransaction.self) { TransactionDetailView(transaction: $0) }
             .refreshOnFinanceSave(id: [now.hashValue, dismissedRaw.hashValue, openingBalance.hashValue, savingsTarget.hashValue]) { refresh() }
             .onChange(of: lock.isLocked) { _, locked in
@@ -115,70 +101,126 @@ struct DashboardView: View {
         }
     }
 
-    // One reading direction: the hero answers the main question, activity and budgets support it,
-    // and everything analytical sits behind one folded block.
+    // Answer first, then the month in three figures, then what needs attention, then analysis.
     @ViewBuilder
     private var dashboardLayout: some View {
-        VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
-            if let result = snapshot.safeToSpend {
-                SafeToSpendCard(result: result, prominent: true, monthSummary: .init(
-                    income: snapshot.income, expenses: snapshot.expenses, available: snapshot.available))
-            }
-
-            AdaptiveColumns(primaryMin: 340) {
-                recentActivity
-            } secondary: {
-                VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
-                    sectionTitle(loc("Plan your month"))
-                    BudgetSummaryCard(cards: snapshot.budgetCards)
-                }
-            }
-
-            DisclosureGroup(isExpanded: $showDetail) {
-                VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
-                    if let comparison = snapshot.comparison {
-                        VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
-                            sectionTitle(loc("Compared with last month"))
-                            MonthComparisonCard(comparison: comparison)
-                        }
-                    }
-                    wealth
-                    VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
-                        sectionTitle(loc("Understand your spending"))
-                        AdaptiveColumns(primaryMin: 420) {
-                            CategoryChart(categories: snapshot.categories, total: snapshot.expenses)
-                        } secondary: {
-                            MonthlySpendingChart(history: snapshot.history)
-                        }
-                    }
-                }
-                .padding(.top, AppTheme.Spacing.item)
-            } label: {
-                sectionTitle(loc("More detail"))
-            }
-            .tint(AppTheme.accent)
-            .animation(reduceMotion ? nil : AppTheme.Motion.layout, value: showDetail)
+        if let result = snapshot.safeToSpend {
+            SafeToSpendCard(result: result, income: snapshot.income, expenses: snapshot.expenses)
         }
-    }
 
-    private var recentActivity: some View {
-        VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
-            sectionTitle(loc("Recent activity"))
-            RecentTransactionsView(transactions: snapshot.monthTransactions, limit: 5) {
-                router.selection = .transactions
-            }
+        TileRow {
+            StatTile(title: loc("Spent this month"), value: CurrencyFormatter.shown(snapshot.expenses),
+                     note: spendingNote.text, noteColor: spendingNote.color)
+            StatTile(title: loc("Income this month"), value: CurrencyFormatter.shown(snapshot.income),
+                     note: loc("Net: %@", CurrencyFormatter.shown(snapshot.available, signed: true)))
+            StatTile(title: loc("Net worth"), value: CurrencyFormatter.shown(snapshot.netWorth.netWorth),
+                     note: loc("Debt: %@", CurrencyFormatter.shown(snapshot.netWorth.debt)))
         }
-    }
 
-    private var wealth: some View {
-        VStack(alignment: .leading, spacing: AppTheme.Spacing.item) {
-            sectionTitle(loc("Your financial position"))
+        ColumnsLayout(minWidth: 270, spacing: AppTheme.Spacing.section) {
+            upcomingPanel
+            budgetsPanel
+            recentPanel
+        }
+
+        ColumnsLayout(minWidth: 400, spacing: AppTheme.Spacing.section) {
+            CategoryChart(categories: snapshot.categories, total: snapshot.expenses)
+            MonthlySpendingChart(history: snapshot.history)
+        }
+
+        AdaptiveColumns(sideMin: 280, sideMax: 340, spacing: AppTheme.Spacing.section, primaryMin: 460) {
+            if let comparison = snapshot.comparison { MonthComparisonCard(comparison: comparison) }
+        } secondary: {
             NetWorthCard(summary: snapshot.netWorth, monthlyDebtPayments: snapshot.monthlyDebtPayments)
         }
     }
 
-    private func sectionTitle(_ title: String) -> some View {
-        SectionTitle(title)
+    private var spendingNote: (text: String?, color: Color) {
+        guard let comparison = snapshot.comparison, comparison.previousExpenses > 0 else { return (nil, AppTheme.textSecondary) }
+        let delta = comparison.expensesDelta
+        if abs(delta) < 1 { return (loc("Same as last month"), AppTheme.textSecondary) }
+        let amount = CurrencyFormatter.shown(abs(delta), fractionDigits: 0...0)
+        return delta > 0
+            ? (loc("%@ more than by this day last month", amount), AppTheme.negative)
+            : (loc("%@ less than by this day last month", amount), AppTheme.positive)
+    }
+
+    private var upcomingPanel: some View {
+        Panel(title: loc("Next 14 days"), actionTitle: loc("Fixed expenses"),
+              action: { router.selection = .recurring }, fillsHeight: true) {
+            if snapshot.upcoming.isEmpty {
+                quiet(loc("No payments expected in the next two weeks."))
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(snapshot.upcoming.prefix(5)) { item in
+                        AmountRow(title: item.title,
+                                  detail: item.isOverdue ? loc("Overdue") + " · " + DateFormat.dayMonth(item.date) : DateFormat.weekdayDayMonth(item.date),
+                                  amount: CurrencyFormatter.shown(item.amount)) {
+                            Image(systemName: item.kind == .loan ? "creditcard" : "repeat")
+                                .foregroundStyle(item.isOverdue ? AppTheme.warning : AppTheme.textSecondary)
+                                .frame(width: 20).accessibilityHidden(true)
+                        }
+                    }
+                }
+                Text(loc("Total: %@", CurrencyFormatter.shown(snapshot.upcoming.reduce(0) { $0 + $1.amount })))
+                    .font(.callout.weight(.medium)).foregroundStyle(AppTheme.textSecondary)
+            }
+        }
+    }
+
+    /// Only what needs a decision; when nothing does, the closest to the limit.
+    private var budgetsPanel: some View {
+        let limited = snapshot.budgets.sorted { $0.fraction > $1.fraction }
+        let atRisk = limited.filter { $0.isOver || $0.isNearLimit }
+        let shown = Array((atRisk.isEmpty ? limited : atRisk).prefix(3))
+        return Panel(title: atRisk.isEmpty ? loc("Budgets") : loc("Budgets to watch"), actionTitle: loc("See all"),
+                     action: { router.selection = .budgets }, fillsHeight: true) {
+            if shown.isEmpty {
+                quiet(loc("Set limits for the categories that matter."))
+                Button(loc("Create budget")) { router.selection = .budgets }.buttonStyle(SecondaryButtonStyle())
+            } else {
+                VStack(spacing: 4) {
+                    ForEach(shown) { item in
+                        BudgetLine(category: item.category, spent: item.spent, limit: item.limit)
+                    }
+                }
+                if atRisk.isEmpty {
+                    Label(loc("All budgets are on track."), systemImage: "checkmark.circle")
+                        .font(.callout).foregroundStyle(AppTheme.positive)
+                }
+            }
+        }
+    }
+
+    private var recentPanel: some View {
+        Panel(title: loc("Recent transactions"), actionTitle: loc("See all"),
+              action: { router.selection = .transactions }, fillsHeight: true) {
+            if snapshot.recent.isEmpty {
+                quiet(loc("No transactions yet."))
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(snapshot.recent) { tx in
+                        NavigationLink(value: tx) {
+                            AmountRow(title: tx.displayTitle,
+                                      detail: DateFormat.dayMonth(tx.date) + " · " + (tx.isInternalTransfer ? loc("Transfers") : tx.category.displayName),
+                                      amount: CurrencyFormatter.shown(tx.signedAmount, signed: true),
+                                      amountColor: tx.isInternalTransfer ? AppTheme.textSecondary : (tx.type == .income ? AppTheme.positive : AppTheme.textPrimary)) {
+                                Image(systemName: tx.isInternalTransfer ? "arrow.left.arrow.right" : tx.category.symbolName)
+                                    .foregroundStyle(tx.isInternalTransfer ? AppTheme.textSecondary : tx.category.color)
+                                    .frame(width: 20).accessibilityHidden(true)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .hoverHighlight()
+                    }
+                }
+            }
+        }
+    }
+
+    private func quiet(_ text: String) -> some View {
+        Text(text).font(.callout).foregroundStyle(AppTheme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
     }
 
     private var noticePanel: some View {
@@ -221,7 +263,7 @@ struct DashboardView: View {
             }
         }
         .padding(24)
-        .sheetFrame(width: 620, height: 400)
+        .sheetFrame(width: 620, height: 580)
         .sheetActionsTouchBar(cancelTitle: loc("Remind me tomorrow"), confirmTitle: loc("Mark as reviewed"),
                               onCancel: { router.showDashboardNotices = false }, onConfirm: markNoticesReviewed)
         .screenBackground()

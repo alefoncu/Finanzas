@@ -30,6 +30,8 @@ struct DashboardSnapshot {
     var netWorth = NetWorthSummary(cash: 0, investments: 0, otherAssets: 0, debt: 0)
     var safeToSpend: SafeToSpendResult?
     var insights: [Insight] = []
+    /// Recurring payments and loan instalments of the next two weeks.
+    var upcoming: [UpcomingItem] = []
     var creditCardPayments = 0.0
     var monthlyDebtPayments = 0.0
     var hasTransactions = false
@@ -87,6 +89,8 @@ struct DashboardSnapshot {
 
         // Callers that only need the totals skip subscription detection, insights and chart history.
         guard includeDetails else { return snapshot }
+        snapshot.upcoming = UpcomingAnalytics.items(recurring: recurring, loans: loans, transactions: transactions,
+                                                    within: 14, now: now, calendar: calendar)
         let confirmed = Set(recurring.map(\.merchantKey))
         let candidates = RecurringDetector.detect(transactions, excluding: confirmed.union(dismissedRecurringKeys), now: now, calendar: calendar)
         snapshot.insights = InsightsEngine.generate(

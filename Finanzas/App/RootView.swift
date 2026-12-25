@@ -18,6 +18,9 @@ struct RootView: View {
             .lockGate(lock)
             .sheet(isPresented: $router.showWelcome) { OnboardingView() }
             .task { await launch(); scheduleReminders() }
+            #if DEBUG
+            .task { await SnapshotRunner.runIfRequested(router: router, context: context, lock: lock) }
+            #endif
             .task {
                 while !Task.isCancelled {
                     _ = await DailyPriceCoordinator.shared.refresh(context: context)

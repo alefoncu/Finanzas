@@ -2,8 +2,6 @@ import SwiftUI
 import SwiftData
 import Charts
 
-// Hallmark · native portfolio workbench · existing AppTheme / system typography
-// Pre-emit critique: philosophy 4, hierarchy 5, execution 4, specificity 5, restraint 5, variety 4.
 struct InvestmentsView: View {
     @Query(sort: \InvestmentPosition.symbol) private var positions: [InvestmentPosition]
     @Query private var transactions: [InvestmentTransaction]
@@ -22,35 +20,27 @@ struct InvestmentsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    if positions.isEmpty && overview.crypto.isEmpty {
-                        EmptyStateView(
-                            symbol: "chart.line.uptrend.xyaxis", title: loc("Track your portfolio in one place."),
-                            message: loc("This app only records your investments. It never trades."),
-                            actionTitle: loc("Add investment"), action: { showAdd = true }
-                        )
-                    } else {
-                        header
-                        AdaptiveColumns(sideMin: 310, sideMax: 350, spacing: 20, primaryMin: 480) {
-                            VStack(alignment: .leading, spacing: 24) {
-                                if !overview.crypto.isEmpty { cryptoHoldings }
-                                positionsList
-                                performance
-                            }
-                        } secondary: {
-                            VStack(spacing: 20) {
-                                PortfolioAllocationView(positions: positions, overview: overview)
-                            }
+            PageScroll {
+                if positions.isEmpty && overview.crypto.isEmpty {
+                    EmptyStateView(
+                        symbol: "chart.line.uptrend.xyaxis", title: loc("Track your portfolio in one place."),
+                        message: loc("This app only records your investments. It never trades."),
+                        actionTitle: loc("Add investment"), action: { showAdd = true }
+                    )
+                } else {
+                    header
+                    AdaptiveColumns(sideMin: 280, sideMax: 340, spacing: AppTheme.Spacing.section, primaryMin: 440) {
+                        VStack(alignment: .leading, spacing: AppTheme.Spacing.section) {
+                            if !overview.crypto.isEmpty { cryptoHoldings }
+                            positionsList
                         }
-                        Text(loc("Informational tracking only. This app does not execute trades or give investment advice."))
-                            .font(.caption).foregroundStyle(AppTheme.textSecondary).multilineTextAlignment(.center)
+                    } secondary: {
+                        PortfolioAllocationView(positions: positions, overview: overview)
                     }
+                    Text(loc("Informational tracking only. This app does not execute trades or give investment advice."))
+                        .font(.caption).foregroundStyle(AppTheme.textSecondary).frame(maxWidth: .infinity)
                 }
-                .padding(AppTheme.Spacing.screen)
-                .contentColumn(maxWidth: 1200)
             }
-            .screenBackground()
             .financeTouchBar(context: "investments", items: [
                 .popover(id: "positionFilter", title: "", symbol: "line.3.horizontal.decrease", label: loc("All positions"), items: [
                     .segments(TouchBarSegments(id: "positions", label: loc("All positions"),
@@ -71,7 +61,6 @@ struct InvestmentsView: View {
                     Button { showAdd = true } label: { Label(loc("Add investment"), systemImage: "plus") }
                 }
             }
-            .settingsToolbar()
             .sheet(isPresented: $showAdd) { AddInvestmentView() }
             .sheet(item: $reviewPosition) { ConfirmHoldingView(position: $0) }
             .refreshOnFinanceSave(id: range) {
@@ -145,22 +134,26 @@ struct InvestmentsView: View {
     private var header: some View {
         let snapshot = overview
         let gain = InvestmentAnalytics.totalGainEUR(positions)
-        return FinanceCard {
-            VStack(alignment: .leading, spacing: 20) {
+        return FinanceCard(padding: 24) {
+            VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(snapshot.estimatedCryptoValueEUR > 0 ? loc("Portfolio with historical estimates") : loc("Portfolio · valued in EUR")).eyebrowStyle()
-                        FittingCurrencyText(amount: snapshot.displayedValueEUR, code: "EUR", sizes: (38, 30, 24))
+                    HeroAmount(label: snapshot.estimatedCryptoValueEUR > 0 ? loc("Portfolio with historical estimates") : loc("Portfolio · valued in EUR"),
+                               amount: snapshot.displayedValueEUR, code: "EUR") {
+                        breakdown(snapshot, gain: gain)
                     }
-                    Spacer()
                     priceButton
                 }
-                Divider()
-                breakdown(snapshot, gain: gain)
+                HStack {
+                    Text(loc("Confirmed value over time")).font(.system(size: 15, weight: .semibold))
+                        .help(loc("Confirmed history only. Historical crypto estimates are excluded. Purchases and sales affect the chart; it does not measure return."))
+                    Spacer()
+                    RangePicker(range: $range)
+                }
+                ValueChart(points: series)
                 // One notice at most: the most important caveat first.
                 if positions.contains(where: { !$0.hasCompleteValuation && $0.assetType != .crypto }) {
-                    Text(loc("Some holdings need confirmation and are excluded from portfolio value and return."))
-                        .font(.caption).foregroundStyle(AppTheme.warning)
+                    Label(loc("Some holdings need confirmation and are excluded from portfolio value and return."), systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout).foregroundStyle(AppTheme.warning)
                 } else if !snapshot.crypto.isEmpty {
                     Label(loc("Historical estimates are not current prices. Unpriced balances are excluded; returns cover confirmed positions only."), systemImage: "info.circle")
                         .font(.caption).foregroundStyle(AppTheme.textSecondary)
@@ -239,22 +232,6 @@ struct InvestmentsView: View {
         }
     }
 
-    private var performance: some View {
-        FinanceCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(loc("Confirmed value over time")).font(.headline)
-                    Spacer()
-                    RangePicker(range: $range)
-                }
-                Text(loc("Confirmed history only. Historical crypto estimates are excluded. Purchases and sales affect the chart; it does not measure return."))
-                    .font(.caption).foregroundStyle(AppTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                ValueChart(points: series)
-            }
-        }
-    }
-
     private var positionsList: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
@@ -281,7 +258,12 @@ struct InvestmentsView: View {
                             FinanceCard(padding: 6) {
                                 VStack(spacing: 0) {
                                     ForEach(Array(items.enumerated()), id: \.element.id) { index, position in
-                                        NavigationLink(value: position) { PositionRow(position: position, share: portfolioShare(of: position)).padding(12) }
+                                        NavigationLink(value: position) { VStack(spacing: 8) {
+                                                PositionRow(position: position, share: portfolioShare(of: position))
+                                                if let share = portfolioShare(of: position) {
+                                                    ProgressBar(progress: share, height: 4).padding(.leading, 58).accessibilityHidden(true)
+                                                }
+                                            }.padding(12) }
                                             .buttonStyle(.plain)
                                         if index < items.count - 1 { Divider().overlay(AppTheme.separator) }
                                     }
@@ -341,14 +323,18 @@ struct ValueChart: View {
                 .frame(maxWidth: .infinity, minHeight: 120)
         } else {
             let tint = AppTheme.accent
+            let values = points.map(\.valueEUR)
+            let low = values.min() ?? 0, high = values.max() ?? 0
+            let margin = max((high - low) * 0.15, high * 0.01, 1)
+            let floor = max(0, low - margin)
             Chart(points) { point in
                 LineMark(x: .value(loc("Date"), point.date), y: .value(loc("Value"), point.valueEUR)).foregroundStyle(tint)
-                AreaMark(x: .value(loc("Date"), point.date), y: .value(loc("Value"), point.valueEUR))
+                AreaMark(x: .value(loc("Date"), point.date), yStart: .value(loc("Value"), floor), yEnd: .value(loc("Value"), point.valueEUR))
                     .foregroundStyle(LinearGradient(colors: [tint.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom))
             }
-            .chartYScale(domain: .automatic(includesZero: false))
+            .chartYScale(domain: floor...(high + margin))
             .chartYAxis { AxisMarks { value in AxisGridLine().foregroundStyle(AppTheme.separator); AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount, code: "EUR")) } }.foregroundStyle(AppTheme.textSecondary) } }
-            .frame(height: 220)
+            .frame(height: 200)
             .accessibilityElement()
             .accessibilityLabel(loc("Value over time"))
             .accessibilityValue("\(CurrencyFormatter.shownCompact(points.first?.valueEUR ?? 0)) → \(CurrencyFormatter.shownCompact(points.last?.valueEUR ?? 0))")

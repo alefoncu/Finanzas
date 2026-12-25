@@ -28,72 +28,59 @@ extension Color {
 }
 
 enum AppTheme {
-    // Hallmark · native workbench · blue accent / solid content surfaces / system typography.
-    // Pre-emit critique: P4 H4 E4 S4 R5 V4 · adaptive light and dark tokens.
-    // Surfaces and text come from the system's semantic colours, so the app follows the user's appearance,
-    // accent colour, increased contrast and the rest of macOS without extra work.
-    static let background = Color(nsColor: .windowBackgroundColor)
-    static let card = Color(nsColor: .controlBackgroundColor)
-    static let cardSecondary = Color(nsColor: .quaternarySystemFill)
-    static let separator = Color(nsColor: .separatorColor)
+    // Surfaces and ink are the app's own, tuned for contrast (body text ≥ 4.5:1 in both appearances).
+    // The accent is the asset catalog's AccentColor, so macOS still honours a colour the user forces system-wide.
+    static let background = Color(light: 0xF5F5F2, dark: 0x111215)
+    static let card = Color(light: 0xFFFFFF, dark: 0x1C1E23)
+    /// Tracks, wells and quiet fills inside a card.
+    static let cardSecondary = Color(light: 0xEFEFEB, dark: 0x282B32)
+    static let separator = Color(light: 0xE4E4DF, dark: 0x32353D)
 
     // Text
-    static let textPrimary = Color(nsColor: .labelColor)
-    static let textSecondary = Color(nsColor: .secondaryLabelColor)
+    static let textPrimary = Color(light: 0x17181C, dark: 0xF2F2F4)
+    static let textSecondary = Color(light: 0x5F6368, dark: 0xAEB0B8)
 
     // Semantic
-    /// The user's accent colour (System Settings › Appearance), not a fixed brand blue.
     static let accent = Color(nsColor: .controlAccentColor)
-    /// Filled controls and tints use the same system accent.
     static let controlAccent = Color(nsColor: .controlAccentColor)
+    static let accentSoft = Color(nsColor: NSColor(name: nil) { _ in NSColor.controlAccentColor.withAlphaComponent(0.12) })
     /// Text and icons placed on top of the accent colour.
     static let onAccent = Color.white
 
-    // Dashboard spotlight: the accent colour, deepened, with a matching high-contrast text pair.
-    static let spotlight = Color(nsColor: NSColor(name: nil) { appearance in
-        let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let base = NSColor.controlAccentColor.usingColorSpace(.sRGB) ?? .systemBlue
-        return base.blended(withFraction: isDark ? 0.62 : 0.70, of: .black) ?? base
-    })
-    static let spotlightText = Color(hex: 0xFFFFFF)
-    static let spotlightSecondary = Color(hex: 0xD2DDEC)
-    static let spotlightWarning = Color(hex: 0xFFF5C2)
-
-    /// Secondary hue used only for ambient glows and the hero gradient.
-    static let glow = Color(light: 0x985BFF, dark: 0x985BFF)
-    static let positive = Color(light: 0x007A42, dark: 0x45E695)
-    static let negative = Color(light: 0xC81945, dark: 0xFF6D91)
-    static let warning = Color(light: 0x895800, dark: 0xFFD43B)
+    static let positive = Color(light: 0x0F7A4D, dark: 0x4CD597)
+    static let negative = Color(light: 0xB42342, dark: 0xFF7A93)
+    static let warning = Color(light: 0x8A5A00, dark: 0xF2B84B)
     /// Amber for bars and tinted surfaces; `warning` is the darker ink for text on light backgrounds.
-    static let warningFill = Color(light: 0xE5A00D, dark: 0xFFD43B)
+    static let warningFill = Color(light: 0xA86D00, dark: 0xF2B84B)
 
-    /// Vivid, distinct hues for portfolio segments and their legends.
+    /// Distinct hues for portfolio segments and their legends, in a fixed order.
     static let chartPalette: [Color] = [
-        Color(nsColor: .systemBlue),
-        Color(light: 0xFF704D, dark: 0xFF704D),
-        Color(light: 0xFFD43B, dark: 0xFFD43B),
-        Color(light: 0x985BFF, dark: 0x985BFF),
-        Color(light: 0x24CCEF, dark: 0x24CCEF),
-        Color(light: 0x98E63B, dark: 0x98E63B),
-        Color(light: 0xFF55AA, dark: 0xFF55AA),
-        Color(light: 0xFFAC3D, dark: 0xFFAC3D)
+        Color(light: 0x2A6FDB, dark: 0x3D8EF0),
+        Color(light: 0xD9620F, dark: 0xE0701F),
+        Color(light: 0x00917A, dark: 0x12A58C),
+        Color(light: 0xB07D00, dark: 0xBD8A00),
+        Color(light: 0xCF4F93, dark: 0xDC5A9E),
+        Color(light: 0x3D8C12, dark: 0x4F9E28),
+        Color(light: 0x7A55D9, dark: 0x9274EE),
+        Color(light: 0x73777F, dark: 0x8E939C)
     ]
 
     enum Radius {
-        static let card: CGFloat = 10
+        static let card: CGFloat = 14
         static let small: CGFloat = 8
-        static let chip: CGFloat = 14
+        static let chip: CGFloat = 6
     }
 
     enum Spacing {
         static let screen: CGFloat = 24
-        static let card: CGFloat = 16
-        static let section: CGFloat = 24
+        static let card: CGFloat = 18
+        static let section: CGFloat = 16
         static let item: CGFloat = 12
     }
 
-    /// Short opacity transitions for navigation; smooth layout changes without bounce.
-    /// Callers disable these animations when Reduce Motion is enabled.
+    /// Every screen shares one reading width, so the left edge never jumps between sections.
+    static let contentWidth: CGFloat = 1120
+
     enum Motion {
         static let navigation = Animation.easeInOut(duration: 0.18)
         static let interaction = Animation.easeOut(duration: 0.20)
@@ -111,26 +98,15 @@ enum AppTheme {
         .system(style, design: .default).weight(.semibold).monospacedDigit()
     }
 
-    static let eyebrow: Font = .caption.weight(.semibold)
+    static let eyebrow: Font = .callout.weight(.medium)
 }
 
 extension FinanceCategory {
-    /// Saturated category colours are used for charts, bars and tinted surfaces.
-    var color: Color { Color(hex: accentHex) }
+    /// Category colour for icons, charts and tinted surfaces.
+    var color: Color { Color(light: accentHex, dark: darkAccentHex) }
 
-    /// Stronger ink on light surfaces, brighter ink on dark surfaces.
-    var labelColor: Color {
-        let components = [16, 8, 0].map { Double((accentHex >> $0) & 0xFF) / 255 }
-        let light = NSColor(srgbRed: components[0] * 0.5,
-                            green: components[1] * 0.5,
-                            blue: components[2] * 0.5, alpha: 1)
-        let dark = NSColor(srgbRed: components[0] * 0.7 + 0.3,
-                           green: components[1] * 0.7 + 0.3,
-                           blue: components[2] * 0.7 + 0.3, alpha: 1)
-        return Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
-        })
-    }
+    /// Icons drawn in the category colour; body text always uses the text colours instead.
+    var labelColor: Color { color }
 }
 
 extension View {
@@ -146,41 +122,24 @@ extension View {
     }
 }
 
-/// A stable canvas keeps charts, forms and financial amounts equally readable.
+/// A flat canvas: cards carry the structure, so nothing competes with the figures.
 struct AmbientBackground: View {
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    var body: some View {
-        ZStack {
-            AppTheme.background
-            // A faint wash that follows the time of day. It never exceeds 6 % and is dropped for Increase Contrast
-            // and Reduce Transparency, so text contrast is unaffected.
-            if contrast == .standard && !reduceTransparency {
-                LinearGradient(colors: [tint.opacity(TimeOfDay.current().tintStrength), .clear], startPoint: .top, endPoint: .center)
-            }
-        }
-    }
-
-    private var tint: Color {
-        switch TimeOfDay.current() {
-        case .morning: return AppTheme.warningFill
-        case .afternoon: return AppTheme.accent
-        case .evening: return AppTheme.glow
-        case .night: return AppTheme.accent
-        }
-    }
+    var body: some View { AppTheme.background }
 }
 
-/// Content surfaces share one fill and border in both appearances.
+/// Content surfaces share one fill, border and soft shadow.
 struct FinanceSurface: ViewModifier {
     var secondary = false
+    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.card, style: .continuous)
         content
-            .background { shape.fill(secondary ? AppTheme.cardSecondary : AppTheme.card) }
-            .overlay { shape.strokeBorder(AppTheme.separator, lineWidth: 0.5) }
+            .background {
+                shape.fill(secondary ? AppTheme.cardSecondary : AppTheme.card)
+                    .shadow(color: .black.opacity(secondary || scheme == .dark ? 0 : 0.04), radius: 8, y: 2)
+            }
+            .overlay { shape.strokeBorder(AppTheme.separator, lineWidth: 1) }
     }
 }
 
@@ -206,7 +165,7 @@ struct PrimaryButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(configuration)
             .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 32)
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: AppTheme.Radius.small))
             .controlSize(.large)
@@ -232,8 +191,8 @@ struct SecondaryButtonStyle: PrimitiveButtonStyle {
             .buttonStyle(.bordered)
             .buttonBorderShape(.roundedRectangle(radius: AppTheme.Radius.small))
             .controlSize(.large)
-            // The control tint is tuned for filled buttons; as text on a dark surface it is too dim.
-            .tint(configuration.role == .destructive ? AppTheme.negative : AppTheme.accent)
+            // Neutral by default: one filled accent button per screen carries the emphasis.
+            .tint(configuration.role == .destructive ? AppTheme.negative : nil)
     }
 }
 
@@ -277,7 +236,7 @@ struct SectionTitle: View {
     init(_ title: String) { self.title = title }
     var body: some View {
         HStack(spacing: 10) {
-            Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(AppTheme.textPrimary)
+            Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppTheme.textPrimary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)

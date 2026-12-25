@@ -19,7 +19,7 @@ struct MonthlySpendingChart: View {
     }
 
     var body: some View {
-        FinanceCard {
+        FinanceCard(fillsHeight: true) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(loc("Spending history")).font(.headline).foregroundStyle(AppTheme.textPrimary)
                 Text(loc("Last six months")).font(.caption).foregroundStyle(AppTheme.textSecondary)
@@ -50,7 +50,7 @@ struct MonthlySpendingChart: View {
                         RuleMark(y: .value(loc("Average"), average))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                             .foregroundStyle(AppTheme.textSecondary.opacity(0.7))
-                            .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                            .annotation(position: .top, alignment: .leading, spacing: 2) {
                                 Text(loc("Average %@", CurrencyFormatter.shownCompact(average))).font(.caption2).foregroundStyle(AppTheme.textSecondary)
                             }
                     }

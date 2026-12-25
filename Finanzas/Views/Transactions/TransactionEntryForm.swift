@@ -21,8 +21,7 @@ struct TransactionEntryForm: View {
             .labelsHidden()
 
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(currencySymbol)
-                    .font(.system(size: 34, weight: .light)).foregroundStyle(AppTheme.textSecondary)
+                if symbolLeads { symbolText }
                 TextField("0", text: $draft.amountText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 52, weight: .semibold).monospacedDigit())
@@ -32,6 +31,7 @@ struct TransactionEntryForm: View {
                     .accessibilityLabel(loc("Amount"))
                     // Hugs the digits so the currency symbol stays next to the number.
                     .frame(width: min(300, max(72, CGFloat(max(draft.amountText.count, 1)) * 34 + 16)))
+                if !symbolLeads { symbolText }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
@@ -137,6 +137,13 @@ struct TransactionEntryForm: View {
         .onChange(of: draft.merchant) { draft.applySuggestion(from: advisor) }
         .onChange(of: draft.note) { draft.applySuggestion(from: advisor) }
         .onChange(of: draft.type) { draft.applySuggestion(from: advisor) }
+    }
+
+    /// "0 €" in Spanish, "€0" in English.
+    private var symbolLeads: Bool { AppPreferences.locale.language.languageCode?.identifier == "en" }
+
+    private var symbolText: some View {
+        Text(currencySymbol).font(.system(size: 34, weight: .light)).foregroundStyle(AppTheme.textSecondary)
     }
 
     private var currencySymbol: String {

@@ -16,7 +16,7 @@ struct PeriodStepper: View {
             Button(action: previous) { Image(systemName: "chevron.left").frame(width: 14, height: 14) }
                 .accessibilityLabel(loc("Previous month"))
                 .help(loc("Previous month"))
-            if let title { Text(title).font(.subheadline.weight(.medium)).frame(minWidth: minTitleWidth) }
+            if let title { Text(title.uppercasingFirstLetter).font(.subheadline.weight(.medium)).frame(minWidth: minTitleWidth) }
             Button(action: next) { Image(systemName: "chevron.right").frame(width: 14, height: 14) }
                 .accessibilityLabel(loc("Next month"))
                 .help(loc("Next month"))

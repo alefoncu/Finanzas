@@ -3,6 +3,8 @@ import SwiftData
 
 struct TransactionDetailView: View {
     let transaction: FinanceTransaction
+    /// Set when the view is the side pane of Movements: it then has its own header and no window toolbar.
+    var onClose: (() -> Void)?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var showEdit = false
@@ -10,6 +12,47 @@ struct TransactionDetailView: View {
     @State private var showTechnical = false
 
     var body: some View {
+        if let onClose {
+            VStack(spacing: 0) {
+                HStack {
+                    Button(action: onClose) { Label(loc("Close"), systemImage: "xmark") }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .keyboardShortcut(.cancelAction)
+                        .help(loc("Close"))
+                    Spacer()
+                    Button(loc("Edit")) { showEdit = true }
+                }
+                .padding(.horizontal, 16).padding(.top, 14)
+                content
+            }
+            .modifier(dialogs)
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
+        content
+        .screenBackground()
+        .financeTouchBar(context: "transactionDetail", items: [
+            .button(TouchBarButton(id: "back", title: "", symbol: "chevron.backward", label: loc("Back"), action: { dismiss() }))
+        ], primary: TouchBarButton(id: "edit", title: loc("Edit"), symbol: "pencil", prominent: true,
+                                   action: { showEdit = true }), isPresented: showEdit || confirmDelete)
+        .navigationTitle(loc("Transaction"))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { Button(loc("Edit")) { showEdit = true } }
+        }
+        .modifier(dialogs)
+    }
+
+    private var dialogs: TransactionDialogs {
+        TransactionDialogs(transaction: transaction, showEdit: $showEdit, confirmDelete: $confirmDelete) {
+            if let onClose { onClose() } else { dismiss() }
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(spacing: 16) {
                 FinanceCard {
@@ -72,24 +115,8 @@ struct TransactionDetailView: View {
                 }
                 .buttonStyle(SecondaryButtonStyle())
             }
-            .padding(AppTheme.Spacing.screen)
+            .padding(onClose == nil ? AppTheme.Spacing.screen : 16)
             .contentColumn(maxWidth: 620)
-        }
-        .screenBackground()
-        .financeTouchBar(context: "transactionDetail", items: [
-            .button(TouchBarButton(id: "back", title: "", symbol: "chevron.backward", label: loc("Back"), action: { dismiss() }))
-        ], primary: TouchBarButton(id: "edit", title: loc("Edit"), symbol: "pencil", prominent: true,
-                                   action: { showEdit = true }), isPresented: showEdit || confirmDelete)
-        .navigationTitle(loc("Transaction"))
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) { Button(loc("Edit")) { showEdit = true } }
-        }
-        .sheet(isPresented: $showEdit) { EditTransactionView(transaction: transaction) }
-        .confirmationDialog(loc("Delete this transaction?"), isPresented: $confirmDelete) {
-            Button(loc("Delete"), role: .destructive) {
-                context.delete(transaction)
-                if context.saveOrRollback("transactions") { dismiss() }
-            }
         }
     }
 
@@ -100,5 +127,24 @@ struct TransactionDetailView: View {
             Text(value).foregroundStyle(AppTheme.textPrimary).multilineTextAlignment(.trailing)
         }
         .font(.subheadline)
+    }
+}
+
+private struct TransactionDialogs: ViewModifier {
+    let transaction: FinanceTransaction
+    @Binding var showEdit: Bool
+    @Binding var confirmDelete: Bool
+    let onDeleted: () -> Void
+    @Environment(\.modelContext) private var context
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $showEdit) { EditTransactionView(transaction: transaction) }
+            .confirmationDialog(loc("Delete this transaction?"), isPresented: $confirmDelete) {
+                Button(loc("Delete"), role: .destructive) {
+                    context.delete(transaction)
+                    if context.saveOrRollback("transactions") { onDeleted() }
+                }
+            }
     }
 }

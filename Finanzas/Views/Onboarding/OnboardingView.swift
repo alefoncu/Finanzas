@@ -72,7 +72,7 @@ struct OnboardingView: View {
             FinanceCard {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(loc("My name(s) in transfers")).eyebrowStyle()
-                    TextField("", text: $ownNames, prompt: Text("Nombre Apellido")).textFieldStyle(.roundedBorder)
+                    TextField("", text: $ownNames, prompt: Text(loc("e.g. First Last"))).textFieldStyle(.roundedBorder)
                     Text(loc("So transfers between your own accounts are not counted as income or expenses. You can change this later in Settings.")).font(.caption).foregroundStyle(AppTheme.textSecondary)
                 }
             }

@@ -31,7 +31,9 @@ enum InsightsEngine {
             let end = CurrencyFormatter.shown(safeToSpend.projectedEndBalance)
             insights.append(Insight(
                 id: "forecast", symbol: "chart.line.uptrend.xyaxis",
-                text: loc("At your current pace you may finish the month with approximately %@ available.", end),
+                text: safeToSpend.projectedEndBalance >= 0
+                    ? loc("At your current pace you may finish the month with approximately %@ available.", end)
+                    : loc("At your current pace you may finish the month about %@ short.", CurrencyFormatter.shown(-safeToSpend.projectedEndBalance)),
                 tone: safeToSpend.projectedEndBalance >= 0 ? .neutral : .attention
             ))
         }

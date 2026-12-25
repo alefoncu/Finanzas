@@ -17,6 +17,9 @@ final class AppIconController: NSObject, NSApplicationDelegate {
             name: UserDefaults.didChangeNotification, object: nil
         )
         applyAppearancePreference()
+        #if DEBUG
+        SnapshotRunner.openWindowIfNeeded()
+        #endif
     }
 
     @objc private func preferencesChanged(_ notification: Notification) {
