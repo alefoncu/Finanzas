@@ -48,7 +48,14 @@ struct DebtPlansView: View {
                         LineMark(x: .value(loc("Month"), row.date), y: .value(loc("Debt balance"), row.balance))
                             .foregroundStyle(by: .value(loc("Strategy"), result.strategy.title))
                     }
-                }.frame(height: 240).accessibilityLabel(loc("Debt balance by repayment strategy"))
+                }
+                .chartYAxis {
+                    AxisMarks { value in
+                        AxisGridLine().foregroundStyle(AppTheme.separator)
+                        AxisValueLabel { if let amount = value.as(Double.self) { Text(CurrencyFormatter.shownCompact(amount)) } }
+                    }
+                }
+                .frame(height: 240).accessibilityLabel(loc("Debt balance by repayment strategy"))
             }
             Picker(loc("Monthly schedule"), selection: $selected) {
                 ForEach(DebtStrategy.allCases) { Text($0.title).tag($0) }
@@ -80,6 +87,7 @@ struct DebtPlansView: View {
             }
             PlanningNote(text: loc("A mathematical scenario. Contract fees, changing rates and payment dates can change the actual outcome. No payment is made by the app."))
         }
+        .labeledContentStyle(SummaryRowStyle())
         .task(id: signature) {
             settings = (try? PlanningStore.value(records, as: DebtPlanSettings.self)) ?? DebtPlanSettings()
             results = DebtStrategy.allCases.map { DebtPayoffPlanner.simulate(loans, settings: settings, strategy: $0) }

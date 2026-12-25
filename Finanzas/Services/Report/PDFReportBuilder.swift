@@ -23,13 +23,13 @@ enum PDFReportBuilder {
     // MARK: Drawing
 
     private struct Palette {
-        static let ink = CGColor(srgbRed: 0.055, green: 0.106, blue: 0.122, alpha: 1)
-        static let muted = CGColor(srgbRed: 0.337, green: 0.412, blue: 0.431, alpha: 1)
-        static let accent = CGColor(srgbRed: 0.043, green: 0.478, blue: 0.459, alpha: 1)
+        static let ink = CGColor(srgbRed: 23.0 / 255, green: 24.0 / 255, blue: 28.0 / 255, alpha: 1)
+        static let muted = CGColor(srgbRed: 95.0 / 255, green: 99.0 / 255, blue: 104.0 / 255, alpha: 1)
+        static let accent = CGColor(srgbRed: 75.0 / 255, green: 69.0 / 255, blue: 198.0 / 255, alpha: 1)
         static let positive = CGColor(srgbRed: 0.18, green: 0.545, blue: 0.239, alpha: 1)
         static let negative = CGColor(srgbRed: 0.784, green: 0.251, blue: 0.247, alpha: 1)
-        static let rule = CGColor(srgbRed: 0.83, green: 0.878, blue: 0.878, alpha: 1)
-        static let tint = CGColor(srgbRed: 0.945, green: 0.961, blue: 0.961, alpha: 1)
+        static let rule = CGColor(srgbRed: 228.0 / 255, green: 228.0 / 255, blue: 223.0 / 255, alpha: 1)
+        static let tint = CGColor(srgbRed: 245.0 / 255, green: 245.0 / 255, blue: 242.0 / 255, alpha: 1)
     }
 
     private struct Page {
@@ -88,10 +88,9 @@ enum PDFReportBuilder {
 
         @discardableResult
         func draw(_ text: String, size: CGFloat, bold: Bool = false, color: CGColor = Palette.ink, x: CGFloat, y: CGFloat,
-                  align: Align = .left, maxWidth: CGFloat? = nil) -> CGFloat {
+                  align: Align = .left) -> CGFloat {
             let font = CTFontCreateWithName((bold ? "Helvetica-Bold" : "Helvetica") as CFString, size, nil)
-            let shown = maxWidth.map { fit(text, font: font, width: $0) } ?? text
-            let attributed = NSAttributedString(string: shown, attributes: [
+            let attributed = NSAttributedString(string: text, attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,
                 NSAttributedString.Key(kCTForegroundColorAttributeName as String): color
             ])
@@ -111,15 +110,42 @@ enum PDFReportBuilder {
             return textWidth
         }
 
-        private func fit(_ text: String, font: CTFont, width: CGFloat) -> String {
-            func measure(_ s: String) -> CGFloat {
-                let a = NSAttributedString(string: s, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
-                return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(a), nil, nil, nil))
+        private func measure(_ text: String, size: CGFloat, bold: Bool = false) -> CGFloat {
+            let font = CTFontCreateWithName((bold ? "Helvetica-Bold" : "Helvetica") as CFString, size, nil)
+            let a = NSAttributedString(string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
+            return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(a), nil, nil, nil))
+        }
+
+        /// Breaks a name between words so it is shown whole; only a word wider than the column is split.
+        func wrap(_ text: String, size: CGFloat, width: CGFloat) -> [String] {
+            var lines: [String] = [], current = ""
+            for word in text.split(whereSeparator: \.isWhitespace).map(String.init) {
+                let candidate = current.isEmpty ? word : current + " " + word
+                if measure(candidate, size: size) <= width { current = candidate; continue }
+                if !current.isEmpty { lines.append(current) }
+                current = ""
+                for character in word {
+                    if !current.isEmpty, measure(current + String(character), size: size) > width {
+                        lines.append(current); current = ""
+                    }
+                    current.append(character)
+                }
             }
-            guard measure(text) > width else { return text }
-            var chars = Array(text)
-            while !chars.isEmpty, measure(String(chars) + "…") > width { chars.removeLast() }
-            return String(chars) + "…"
+            if !current.isEmpty { lines.append(current) }
+            return lines
+        }
+
+        private let wrapLeading: CGFloat = 12
+
+        /// Draws a wrapped name and returns the height its extra lines add to the row.
+        mutating func drawName(_ text: String, rowHeight: CGFloat, width: CGFloat, x: CGFloat = 40, color: CGColor = Palette.ink) -> CGFloat {
+            let lines = wrap(text, size: 10, width: width)
+            let extra = CGFloat(max(lines.count - 1, 0)) * wrapLeading
+            ensure(rowHeight + extra)
+            for (index, line) in lines.enumerated() {
+                draw(line, size: 10, color: color, x: x, y: y + CGFloat(index) * wrapLeading)
+            }
+            return extra
         }
 
         func rect(_ r: CGRect, fill: CGColor, radius: CGFloat = 0) {
@@ -168,7 +194,9 @@ enum PDFReportBuilder {
                 let x = margin + CGFloat(index) * (boxWidth + gap)
                 rect(CGRect(x: x, y: y, width: boxWidth, height: 56), fill: Palette.tint, radius: 8)
                 draw(item.0.uppercased(), size: 7.5, bold: true, color: Palette.muted, x: x + 10, y: y + 10)
-                draw(item.1, size: 14, bold: true, color: item.2, x: x + 10, y: y + 28, maxWidth: boxWidth - 16)
+                var size: CGFloat = 14
+                while size > 8, measure(item.1, size: size, bold: true) > boxWidth - 16 { size -= 0.5 }
+                draw(item.1, size: size, bold: true, color: item.2, x: x + 10, y: y + 28)
             }
             y += 64
             let extra = loc("%d movements", data.movementCount)
@@ -187,13 +215,12 @@ enum PDFReportBuilder {
             let barX = margin + 150, barMax = contentWidth - 150 - 120
             let top = shown.first?.amount ?? 1
             for item in shown {
-                ensure(20)
-                draw(item.category.displayName, size: 10, x: margin, y: y, maxWidth: 140)
+                let extra = drawName(item.category.displayName, rowHeight: 20, width: 140)
                 let color = hexColor(item.category.accentHex)
                 rect(CGRect(x: barX, y: y + 1, width: max(2, barMax * CGFloat(item.amount / top)), height: 9), fill: color, radius: 3)
                 draw(money(item.amount), size: 10, x: width - margin - 44, y: y, align: .right)
                 draw(CurrencyFormatter.percent(item.share, digits: 0), size: 9, color: Palette.muted, x: width - margin, y: y + 0.5, align: .right)
-                y += 18
+                y += 18 + extra
             }
             if !rest.isEmpty {
                 draw(loc("Other categories"), size: 10, color: Palette.muted, x: margin, y: y)
@@ -232,47 +259,43 @@ enum PDFReportBuilder {
         mutating func merchants() {
             section(loc("Where the money went"), needs: 60 + CGFloat(data.topMerchants.count) * 17)
             for item in data.topMerchants {
-                ensure(17)
-                draw(item.name, size: 10, x: margin, y: y, maxWidth: contentWidth - 150)
+                let extra = drawName(item.name, rowHeight: 17, width: contentWidth - 150)
                 draw(loc("%d payments", item.count), size: 9, color: Palette.muted, x: width - margin - 80, y: y + 0.5, align: .right)
                 draw(money(item.amount), size: 10, x: width - margin, y: y, align: .right)
-                y += 17
+                y += 17 + extra
             }
         }
 
         mutating func largest() {
             section(loc("Largest expenses"), needs: 60 + CGFloat(data.largestExpenses.count) * 17)
             for item in data.largestExpenses {
-                ensure(17)
+                let extra = drawName(item.title, rowHeight: 17, width: contentWidth - 230, x: margin + 56)
                 draw(DateFormat.dayMonth(item.date), size: 9, color: Palette.muted, x: margin, y: y + 0.5)
-                draw(item.title, size: 10, x: margin + 56, y: y, maxWidth: contentWidth - 230)
                 draw(item.category.displayName, size: 9, color: Palette.muted, x: width - margin - 80, y: y + 0.5, align: .right)
                 draw(money(item.amount), size: 10, x: width - margin, y: y, align: .right)
-                y += 17
+                y += 17 + extra
             }
         }
 
         mutating func budgets() {
             section(loc("Budgets"), needs: 60 + CGFloat(data.budgets.count) * 22)
             for item in data.budgets {
-                ensure(22)
-                draw(item.category.displayName, size: 10, x: margin, y: y, maxWidth: 140)
+                let extra = drawName(item.category.displayName, rowHeight: 22, width: 140)
                 let barX = margin + 150, barWidth = contentWidth - 150 - 150
                 rect(CGRect(x: barX, y: y + 2, width: barWidth, height: 8), fill: Palette.rule, radius: 4)
                 rect(CGRect(x: barX, y: y + 2, width: max(2, barWidth * CGFloat(min(item.fraction, 1))), height: 8), fill: item.isOver ? Palette.negative : Palette.accent, radius: 4)
                 draw("\(money(item.spent)) / \(money(item.limit))", size: 9.5, color: item.isOver ? Palette.negative : Palette.ink, x: width - margin, y: y, align: .right)
-                y += 22
+                y += 22 + extra
             }
         }
 
         mutating func tags() {
             section(loc("Tags"), needs: 60 + CGFloat(data.tags.count) * 17)
             for item in data.tags {
-                ensure(17)
-                draw("#\(item.tag)", size: 10, x: margin, y: y, maxWidth: contentWidth - 150)
+                let extra = drawName("#\(item.tag)", rowHeight: 17, width: contentWidth - 150)
                 draw(loc("%d movements", item.count), size: 9, color: Palette.muted, x: width - margin - 80, y: y + 0.5, align: .right)
                 draw(money(item.expenses), size: 10, x: width - margin, y: y, align: .right)
-                y += 17
+                y += 17 + extra
             }
         }
 
@@ -293,11 +316,10 @@ enum PDFReportBuilder {
             if !data.loans.isEmpty {
                 draw(loc("Loans"), size: 9, bold: true, color: Palette.muted, x: margin, y: y); y += 14
                 for loan in data.loans {
-                    ensure(16)
-                    draw(loan.name, size: 10, x: margin, y: y, maxWidth: contentWidth - 200)
+                    let extra = drawName(loan.name, rowHeight: 16, width: contentWidth - 200)
                     draw(loc("%@ per month", money(loan.monthlyPayment)), size: 9, color: Palette.muted, x: width - margin - 90, y: y + 0.5, align: .right)
                     draw(money(loan.currentBalance), size: 10, x: width - margin, y: y, align: .right)
-                    y += 16
+                    y += 16 + extra
                 }
             }
             if !data.goals.isEmpty {
@@ -305,10 +327,9 @@ enum PDFReportBuilder {
                 y += 4
                 draw(loc("Savings goals"), size: 9, bold: true, color: Palette.muted, x: margin, y: y); y += 14
                 for goal in data.goals {
-                    ensure(16)
-                    draw(goal.name, size: 10, x: margin, y: y, maxWidth: contentWidth - 200)
+                    let extra = drawName(goal.name, rowHeight: 16, width: contentWidth - 200)
                     draw("\(money(goal.saved)) / \(money(goal.target))", size: 10, x: width - margin, y: y, align: .right)
-                    y += 16
+                    y += 16 + extra
                 }
             }
         }

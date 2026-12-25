@@ -4,8 +4,8 @@ import Foundation
 /// plus one clean, filterable data sheet per record type. Pure (no UI / SwiftData) so it is unit tested.
 enum ExcelReportBuilder {
     // MARK: Palette (matches the app's teal-neutral theme)
-    private static let ink = "1B2B2E", muted = "6B7F82", deep = "0F3D3E", mid = "2A6F6B", accent = "1FAE8E"
-    private static let tint = "EAF4F2", card = "F3F8F7", line = "DCE7E6", inputFill = "FFF4C2", inputInk = "0000FF"
+    private static let ink = "17181C", muted = "5F6368", deep = "2E2A7A", mid = "4B45C6", accent = "4B45C6", income = "2E8B3D"
+    private static let tint = "EEEDFA", card = "F5F5F2", line = "E4E4DF", inputFill = "FFF4C2", inputInk = "0000FF"
 
     // MARK: Layout constants
     private static let headerRow = 5, firstRow = 6, totalsRow = 4
@@ -48,7 +48,7 @@ enum ExcelReportBuilder {
         let activity = wb.addSheet(loc("Investment activity"))
         let guide = wb.addSheet(loc("Guide"))
         summary.tabColor = deep; moves.tabColor = accent; budgets.tabColor = accent
-        loans.tabColor = mid; payments.tabColor = mid; positions.tabColor = mid; activity.tabColor = mid; guide.tabColor = "9AAEB0"
+        loans.tabColor = mid; payments.tabColor = mid; positions.tabColor = mid; activity.tabColor = mid; guide.tabColor = "9A9CA6"
 
         let yesLabel = loc("Yes"), noLabel = loc("No")
         let expenseLabel = TransactionType.expense.displayName, incomeLabel = TransactionType.income.displayName
@@ -69,7 +69,7 @@ enum ExcelReportBuilder {
             let fill = style { $0.fill = deep }
             for r in 1...3 { for c in 1...lastCol { sheet.set(r, c, .blank, fill) } }
             sheet.set(2, 2, .text(title), style { $0.fill = deep; $0.fontColor = "FFFFFF"; $0.bold = true; $0.fontSize = 18 })
-            sheet.set(3, 2, .text(subtitle), style { $0.fill = deep; $0.fontColor = "9FD6C9"; $0.fontSize = 9 })
+            sheet.set(3, 2, .text(subtitle), style { $0.fill = deep; $0.fontColor = "C9C6F5"; $0.fontSize = 9 })
             sheet.rowHeights[1] = 8; sheet.rowHeights[2] = 32; sheet.rowHeights[3] = 20
             sheet.columnWidths[1] = 2.5
         }
@@ -90,9 +90,11 @@ enum ExcelReportBuilder {
                 sheet.set(headerRow, c, .text(col.title), style {
                     $0.fill = col.calculated ? mid : deep; $0.fontColor = "FFFFFF"; $0.bold = true; $0.fontSize = 9
                     $0.h = col.right ? .right : .left; $0.wrap = true
+                    // Right-aligned titles step in so the filter button does not sit on them.
+                    if col.right { $0.indent = 2 }
                     $0.left = XLSXBorder(style: "thin", color: "FFFFFF")
                 })
-                sheet.columnWidths[c] = col.width
+                sheet.columnWidths[c] = max(col.width, Double(col.title.count) + 5)
             }
             sheet.rowHeights[headerRow] = 30
             sheet.freezeRows = headerRow
@@ -145,7 +147,7 @@ enum ExcelReportBuilder {
         band(moves, lastCol: 14, title: loc("Transactions"), subtitle: subtitleText)
         let moveCols = [
             Column(title: loc("Date"), width: 12), Column(title: loc("Description"), width: 40), Column(title: loc("Merchant"), width: 22),
-            Column(title: loc("Category"), width: 16), Column(title: loc("Type"), width: 11),
+            Column(title: loc("Category"), width: 22), Column(title: loc("Type"), width: 22),
             Column(title: loc("Amount"), width: 14, right: true), Column(title: loc("Effect on balance"), width: 16, right: true, calculated: true),
             Column(title: loc("Bank"), width: 12), Column(title: loc("Account"), width: 10), Column(title: loc("Source"), width: 13),
             Column(title: loc("Own transfer"), width: 11), Column(title: loc("Note"), width: 28), Column(title: loc("Budget month"), width: 16)
@@ -411,8 +413,8 @@ enum ExcelReportBuilder {
         let totalIncome = monthIncome.reduce(0, +), totalExpense = monthExpense.reduce(0, +)
         let net = totalIncome - totalExpense
         let rate = totalIncome == 0 ? 0 : net / totalIncome
-        kpi(row: 7, col: 2, label: loc("Income"), value: totalIncome, formula: "C29", numFmt: fmt.money0, sub: loc("Selected year · excl. own transfers"), accentColor: accent)
-        kpi(row: 7, col: 5, label: loc("Expenses"), value: totalExpense, formula: "D29", numFmt: fmt.money0, sub: loc("Selected year · excl. own transfers"), accentColor: "E8845A")
+        kpi(row: 7, col: 2, label: loc("Income"), value: totalIncome, formula: "C29", numFmt: fmt.money0, sub: loc("Selected year · excl. own transfers"), accentColor: income)
+        kpi(row: 7, col: 5, label: loc("Expenses"), value: totalExpense, formula: "D29", numFmt: fmt.money0, sub: loc("Selected year · excl. own transfers"), accentColor: accent)
         kpi(row: 7, col: 8, label: loc("Net savings"), value: net, formula: "E29", numFmt: fmt.money0, sub: loc("Income minus expenses"), accentColor: "2BB5C4")
         kpi(row: 7, col: 11, label: loc("Savings rate"), value: rate, formula: "F29", numFmt: "0.0%;[Red]-0.0%", sub: loc("Share of income you kept"), accentColor: "8E7CE0")
         kpi(row: 11, col: 2, label: loc("Investments"), value: value, formula: "SUM(\(positions.quotedName)!$L$\(firstRow):$L$\(dataLast))", numFmt: fmt.money0, sub: loc("Current value, kept apart from cash"), accentColor: mid)
@@ -420,7 +422,7 @@ enum ExcelReportBuilder {
             formula: "IF(SUM(\(positions.quotedName)!$K$\(firstRow):$K$\(dataLast))=0,0,SUM(\(positions.quotedName)!$M$\(firstRow):$M$\(dataLast))/SUM(\(positions.quotedName)!$K$\(firstRow):$K$\(dataLast)))",
             numFmt: "0.0%;[Red]-0.0%", sub: loc("Measured in EUR, FX included"), accentColor: mid)
         kpi(row: 11, col: 8, label: loc("Outstanding debt"), value: loanTotals[1], formula: "SUM(\(loans.quotedName)!$E$\(firstRow):$E$\(dataLast))", numFmt: fmt.money0, sub: loc("Sum of current loan balances"), accentColor: "D9605A")
-        kpi(row: 11, col: 11, label: loc("Records"), value: Double(bundle.transactions.count), formula: "COUNT(\(mr("B")))", numFmt: "#,##0", sub: loc("Transactions in this workbook"), accentColor: "9AAEB0")
+        kpi(row: 11, col: 11, label: loc("Records"), value: Double(bundle.transactions.count), formula: "COUNT(\(mr("B")))", numFmt: "#,##0", sub: loc("Transactions in this workbook"), accentColor: "9A9CA6")
         for r in [7, 11] { summary.rowHeights[r] = 18; summary.rowHeights[r + 1] = 34; summary.rowHeights[r + 2] = 16 }
         summary.rowHeights[10] = 10
 
@@ -468,9 +470,9 @@ enum ExcelReportBuilder {
             kind: .column, title: loc("Income vs expenses"),
             series: [
                 XLSXChartSeries(name: loc("Income"), nameRef: "\(summary.quotedName)!$C$16", categoriesRef: "\(summary.quotedName)!$B$17:$B$28",
-                                valuesRef: "\(summary.quotedName)!$C$17:$C$28", categories: monthNames, values: monthIncome, color: accent, pointColors: nil),
+                                valuesRef: "\(summary.quotedName)!$C$17:$C$28", categories: monthNames, values: monthIncome, color: income, pointColors: nil),
                 XLSXChartSeries(name: loc("Expenses"), nameRef: "\(summary.quotedName)!$D$16", categoriesRef: "\(summary.quotedName)!$B$17:$B$28",
-                                valuesRef: "\(summary.quotedName)!$D$17:$D$28", categories: monthNames, values: monthExpense, color: "E8845A", pointColors: nil)],
+                                valuesRef: "\(summary.quotedName)!$D$17:$D$28", categories: monthNames, values: monthExpense, color: accent, pointColors: nil)],
             from: (6, 15), to: (13, 30)))
 
         // Category table (expenses only)
@@ -508,7 +510,7 @@ enum ExcelReportBuilder {
                     formula: "IF(F\(catTotalRow)=0,\"\",D\(catTotalRow)/MAX(1,$C$30)/F\(catTotalRow))")
         summary.conditionals.append(("G\(firstCat):G\(catTotalRow)", [
             "<cfRule type=\"expression\" dxfId=\"\(XLSXDxf.alert)\" priority=\"%P\"><formula>AND(ISNUMBER(G\(firstCat)),G\(firstCat)&gt;1)</formula></cfRule>"]))
-        summary.conditionals.append(("E\(firstCat):E\(lastCat)", ["<cfRule type=\"dataBar\" priority=\"%P\"><dataBar><cfvo type=\"num\" val=\"0\"/><cfvo type=\"num\" val=\"1\"/><color rgb=\"FF9FD6C9\"/></dataBar></cfRule>"]))
+        summary.conditionals.append(("E\(firstCat):E\(lastCat)", ["<cfRule type=\"dataBar\" priority=\"%P\"><dataBar><cfvo type=\"num\" val=\"0\"/><cfvo type=\"num\" val=\"1\"/><color rgb=\"FFC9C6F5\"/></dataBar></cfRule>"]))
 
         summary.charts.append(XLSXChart(
             kind: .bar, title: loc("Where the money went"),

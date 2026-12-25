@@ -58,6 +58,7 @@ struct GoalCard: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(goal.name).font(.headline).foregroundStyle(AppTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         if let date = goal.targetDate { Text(loc("By %@", DateFormat.full(date))).font(.caption).foregroundStyle(AppTheme.textSecondary) }
                     }
                     Spacer()
@@ -224,13 +225,14 @@ struct GoalEditorView: View {
         case "gift.fill": return loc("Gift")
         case "heart.fill": return loc("Health")
         case "shield.fill": return loc("Emergency fund")
+        case "umbrella": return loc("Rainy day")
         case "banknote.fill": return loc("Cash")
         case "figure.walk": return loc("Activity")
         case "camera.fill": return loc("Camera")
         default: return name
         }
     }
-    private static let symbols = ["target", "airplane", "house.fill", "car.fill", "laptopcomputer", "graduationcap.fill", "gift.fill", "heart.fill", "shield.fill", "banknote.fill", "figure.walk", "camera.fill"]
+    private static let symbols = ["target", "airplane", "house.fill", "car.fill", "laptopcomputer", "graduationcap.fill", "gift.fill", "heart.fill", "shield.fill", "umbrella", "banknote.fill", "figure.walk", "camera.fill"]
     private var target: Double? { AmountParser.parse(targetText).map(abs).flatMap { $0 > 0 ? $0 : nil } }
     private var starting: Double { AmountParser.parse(startText).map(abs) ?? 0 }
     private var isValid: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && target != nil }

@@ -35,6 +35,7 @@ struct SavingsPlanningView: View {
                 allocations
             }
         }
+        .labeledContentStyle(SummaryRowStyle())
         .sheet(isPresented: $showEditor) { SavingsPlanEditor(plan: plan, transactions: transactions, goals: goals) }
     }
 
@@ -72,6 +73,7 @@ struct SavingsPlanningView: View {
                 }
             }
         }
+        .labeledContentStyle(SummaryRowStyle())
     }
 
     private var allocations: some View {
@@ -86,6 +88,7 @@ struct SavingsPlanningView: View {
                 Text(loc("The app plans and reminds; schedule actual transfers with your bank. Goal contributions are allocations, not proof that money moved.")).font(.footnote).foregroundStyle(AppTheme.textSecondary)
             }
         }
+        .labeledContentStyle(SummaryRowStyle())
     }
 }
 
