@@ -1,5 +1,9 @@
 # Finanzas (macOS)
 
+App de finanzas personales para macOS: gastos, presupuestos, préstamos, inversiones y planes, a partir de los extractos del banco. Sin cuenta ni servidor: los datos se quedan en el Mac.
+
+📄 **[Briefing de producto (PDF)](Finanzas-Briefing-de-producto.pdf)**
+
 Native personal-finance app for **macOS 26+** — SwiftUI, SwiftData, Swift Charts, CryptoKit. No backend,
 no login. Financial records stay on the Mac. Optional daily market prices request public symbols from Yahoo Finance.
 
